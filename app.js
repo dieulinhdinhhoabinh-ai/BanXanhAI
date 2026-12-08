@@ -30,6 +30,8 @@
   const ghiLuu = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
   const homNay = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
   const gioVN = (t) => new Date(t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+  const gioKham = (t) => { const d = new Date(t), h = (n) => String(n).padStart(2, '0');
+    return `${h(d.getHours())}:${h(d.getMinutes())}, ngày ${h(d.getDate())}/${h(d.getMonth() + 1)}/${d.getFullYear()}`; };
   const soVN = (v, sl = 1) => v.toLocaleString('vi-VN', { maximumFractionDigits: v < 10 ? sl : 0 });
   const tienVN = (v) => Math.round(v).toLocaleString('vi-VN') + ' đ';
 
@@ -270,8 +272,9 @@
       <div class="kq-dau muc-${lan.muc}">
         <img src="${lan.anh}" alt="Ảnh cây vừa khám">
         <div>
-          <p class="kq-cay">${esc(TEN_CAY[CAY_CUA_LOP(lan.nhan)])}${moLai ? ', khám lúc ' + esc(gioVN(lan.t)) : ''}</p>
+          <p class="kq-cay">${esc(TEN_CAY[CAY_CUA_LOP(lan.nhan)])}</p>
           ${chuaNhanRa ? `<h2>Chưa nhận ra chắc chắn</h2><p class="co-the">Có thể là: ${esc(e.ten)}</p>` : `<h2>${esc(e.ten)}</h2>`}
+          <p class="gio-kham">🕒 Khám lúc ${esc(gioKham(lan.t, true))}</p>
         </div>
         <div class="thanh-tin">
           <p class="muc-chu">AI chắc chắn ${pt}%, ${tenMuc}</p>
@@ -436,7 +439,7 @@
     const li = (a) => (a || []).map((x) => `<li>${esc(x)}</li>`).join('');
     el.innerHTML = `
       <div style="display:flex;align-items:center;gap:10px;border-bottom:3px solid #8DBF3F;padding-bottom:6px;margin-bottom:10px">
-        <img src="img/icon-192.png" style="width:40px;height:40px;border-radius:8px"><div><b style="font-size:16pt">Báo cáo khám cây – Bản Xanh AI</b><br><span style="font-size:10pt">Thời gian: ${esc(gioVN(lan.t))}</span></div></div>
+        <img src="img/icon-192.png" style="width:40px;height:40px;border-radius:8px"><div><b style="font-size:16pt">Báo cáo khám cây – Bản Xanh AI</b><br><span style="font-size:10pt">Khám lúc ${esc(gioKham(lan.t))}</span></div></div>
       <img src="${lan.anh}" style="max-height:80mm;max-width:100%;border-radius:6px;margin-bottom:8px">
       <p><b>Kết quả:</b> ${esc(e.ten)}</p>
       <p><b>Độ chắc chắn của AI:</b> ${Math.floor(lan.tinCay * 100)}% (mức ${muc})</p>
@@ -470,11 +473,22 @@
         <div class="diem-manh"><span>📶 Dùng được khi mất sóng</span><span>💧 Máy tính pha thuốc đúng liều</span><span>🔊 Đọc to kết quả</span><span>📒 Sổ vườn ghi chi phí</span></div>
       </div>`;
     if (!ls.length) { vung.innerHTML = ''; return; }
-    vung.innerHTML = `<h3>Các lần khám trước</h3><ol>${ls.map((l) => `<li><button type="button" data-id="${l.id}">
-      <img src="${l.anh}" alt=""><span><span class="ls-ten">${(l.khongKhop || l.tinCay < 0.4) ? 'Chưa nhận ra' : esc(tenLop(l.nhan))}</span><br><span class="ls-gio">${esc(gioVN(l.t))}</span></span>
+    vung.innerHTML = `<div class="ls-dau"><h3>Các lần khám trước</h3><button type="button" class="xoa-ls" data-xoals>🗑️ Xóa lịch sử</button></div><ol>${ls.map((l) => `<li><button type="button" data-id="${l.id}">
+      <img src="${l.anh}" alt=""><span><span class="ls-ten">${(l.khongKhop || l.tinCay < 0.4) ? 'Chưa nhận ra' : esc(tenLop(l.nhan))}</span><br><span class="ls-gio">${esc(gioKham(l.t))}</span></span>
       <span class="ls-pt">${Math.floor(l.tinCay * 100)}%</span></button></li>`).join('')}</ol>`;
   }
   $('lichSu').addEventListener('click', (ev) => {
+    if (ev.target.closest('[data-xoals]')) {
+      if (confirm('Xóa toàn bộ các lần khám trước trên điện thoại này?')) {
+        try { localStorage.removeItem(KHOA_LICH_SU); } catch (e) { /* bỏ qua */ }
+        $('ketQua').innerHTML = ''; veLichSu();
+        document.querySelector('input[name=cay][value=tatca]').checked = true;      // về trạng thái ban đầu
+        document.querySelectorAll('#goiY li').forEach((li) => li.classList.remove('dang-chon'));
+        moMan('man-kham'); window.scrollTo({ top: 0, behavior: 'smooth' });
+        thongBao('Đã xóa lịch sử khám.');
+      }
+      return;
+    }
     const b = ev.target.closest('[data-id]'); if (!b) return;
     const l = docLuu(KHOA_LICH_SU, []).find((x) => String(x.id) === b.dataset.id);
     if (l) { veKetQua(l, true); $('ketQua').scrollIntoView({ behavior: 'smooth' }); }
