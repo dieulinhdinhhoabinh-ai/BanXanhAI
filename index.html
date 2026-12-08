@@ -84,14 +84,23 @@ legend{font-weight:800;font-size:18px;margin-bottom:10px}
 .kq-dau img{width:132px;height:132px;object-fit:cover;border-radius:var(--r-vua)}
 .kq-cay{font-size:14px;font-weight:700;color:var(--doi)}
 .kq h2{font-size:24px;font-weight:800;margin:2px 0 10px}
-.do-tin{position:relative;height:14px;border-radius:99px;background:#E7ECE3;overflow:hidden}
-.do-tin .day{position:absolute;inset:0 auto 0 0;border-radius:99px}
-.do-tin .moc{position:absolute;top:0;bottom:0;width:2px;background:#fff}
+.do-tin{position:relative;height:16px;border-radius:99px;margin-top:4px;
+  background:linear-gradient(90deg,#D93A2B 0%,#EE6A2C 35%,#FFB81C 60%,#FFC93C 72%,#7CC242 80%,#18A34A 100%);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.18)}
+.do-tin .phu{position:absolute;top:0;bottom:0;right:0;background:rgba(255,255,255,.78);border-radius:0 99px 99px 0}
+.do-tin .moc{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.9)}
+.do-tin .kim{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;border:4px solid var(--chu);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.thanh-tin{grid-column:1/-1}
+.thanh-tin .muc-chu{font-size:16.5px;margin:0 0 6px}
+.nhan-muc{position:relative;height:18px;font-size:12px;font-weight:700;margin-top:4px}
+.nhan-muc span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;width:auto!important}
+.nhan-muc span:first-child{left:30%}.nhan-muc span:nth-child(2){left:70%}.nhan-muc span:last-child{left:90%}
+.nhan-muc span:first-child{color:#B23224}.nhan-muc span:nth-child(2){color:#9A6A00}.nhan-muc span:last-child{color:var(--rung-2)}
 .muc-chu{font-size:15px;font-weight:700;margin-top:6px}
 .kq-dau.muc-CAO{background:#E2F7E7}.kq-dau.muc-TB{background:#FFF4D6}.kq-dau.muc-THAP{background:#FDE7E4}
-.muc-CAO .day{background:var(--doi)} .muc-CAO .muc-chu{color:var(--rung-2)}
-.muc-TB .day{background:var(--lua)} .muc-TB .muc-chu{color:#8A6400}
-.muc-THAP .day{background:var(--do)} .muc-THAP .muc-chu{color:var(--do)}
+.muc-CAO .muc-chu{color:var(--rung-2)}
+.muc-TB .muc-chu{color:#8A6400}
+.muc-THAP .muc-chu{color:var(--do)}
 .muc-CAO h2{color:var(--rung-2)} .muc-THAP h2{color:#A3271C}
 .kq-than{padding:0 16px 18px}
 .bao{border-radius:var(--r-vua);padding:12px 14px;margin:0 0 12px;font-size:15.5px;border-left:6px solid}
@@ -175,7 +184,7 @@ input[type=number],input[type=date],input[type=text],select{min-height:46px;bord
 .so-lieu .noi-bat span{color:#F2FFE9}
 .form-so{background:var(--giay);border:1px solid var(--vien);border-radius:var(--r-lon);padding:16px;margin-bottom:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .form-so h3{grid-column:1/-1;font-size:19px;font-weight:800}
-.form-so label{font-size:14.5px;font-weight:700;display:block;margin-bottom:4px}
+.form-so label{font-size:14.5px;font-weight:700;display:block;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .form-so .rong{grid-column:1/-1}
 .form-so .nut{grid-column:1/-1}
 .dong-so{background:var(--giay);border:1px solid var(--vien);border-radius:var(--r-vua);padding:12px;margin-bottom:8px;font-size:15.5px}
@@ -253,6 +262,34 @@ nav.duoi button[aria-current="page"] svg{background:var(--ma-nhat);border-radius
   nav.duoi button[aria-current="page"] svg{background:rgba(255,255,255,.22);width:auto;padding:3px 10px;box-sizing:content-box}
   .thong-bao{bottom:24px}
 }
+
+/* ---------- Tối ưu điện thoại ---------- */
+#ketQua{scroll-margin-top:96px}
+@media (max-width:1023px){
+  #man-kham.hien{display:flex;flex-direction:column}
+  .cot-trai,.cot-phai{display:contents}
+  #trangThai{order:0} #man-kham fieldset{order:1} .khu-chup{order:2}
+  #ketQua{order:3} #goiY{order:4} #lichSu{order:6}
+  #ketQua:has(.chao){order:5}
+  .khu-chup{margin-bottom:14px}
+}
+@media (max-width:700px){
+  .chao{padding:18px 16px;text-align:left}
+  .chao-logo,.ba-buoc{display:none}
+  .chao h2{font-size:21px}
+  .chao p{font-size:15.5px;margin-left:0}
+  .chao .rieng-tu{font-size:13.5px;margin-bottom:4px}
+  .diem-manh{justify-content:flex-start;margin-top:10px}
+  .diem-manh span{font-size:13px;padding:4px 10px}
+  .bac{margin-left:calc(var(--i) * 6px);padding:12px 12px 12px 12px}
+  .bac h4{font-size:16.5px}
+  .hanh-dong .nut{font-size:14.5px}
+  .form-so{grid-template-columns:1fr 1fr!important;gap:10px;padding:14px}
+  .may-tinh{grid-template-columns:1fr 1fr!important}
+  .may-tinh .o-nhap select{padding:6px 4px}
+  .chon-cay span{min-height:44px;padding:6px 14px}
+  .kq-than{padding:0 14px 16px}
+}
 @media (max-width:480px){ .chao{padding:22px 16px} .chao-logo{width:72px;height:72px;border-radius:18px} .chao h2{font-size:23px} }
 @media (max-width:700px){ .ba-buoc{grid-template-columns:1fr} .ba-buoc li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center} .ba-buoc b{margin:0} }
 
@@ -261,7 +298,6 @@ nav.duoi button[aria-current="page"] svg{background:var(--ma-nhat);border-radius
   .kq-dau img{width:96px;height:96px}
   .kq h2{font-size:21px}
   .khu-chup{grid-template-columns:1fr}
-  .may-tinh,.form-so{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.dau,nav.duoi,.hanh-dong{display:none}}
@@ -344,14 +380,14 @@ nav.duoi button[aria-current="page"] svg{background:var(--ma-nhat);border-radius
       <div class="rong"><label for="soVanDe">Cây bị gì</label><input type="text" id="soVanDe" placeholder="Ví dụ: Ngô cháy lá"></div>
       <div class="rong"><label for="soCach">Đã xử lý bằng</label>
         <select id="soCach">
-          <option value="canh_tac">Chỉ biện pháp canh tác (không dùng thuốc)</option>
+          <option value="canh_tac">Không dùng thuốc (canh tác)</option>
           <option value="sinh_hoc">Thuốc sinh học</option>
           <option value="hoa_hoc">Thuốc hóa học</option>
         </select></div>
       <div class="rong"><label for="soThuoc">Tên thuốc (nếu có)</label><input type="text" id="soThuoc" list="dsThuoc" placeholder="Để trống nếu không dùng thuốc"><datalist id="dsThuoc"></datalist></div>
-      <div><label for="soBinh">Số bình 16 lít đã phun</label><input type="number" id="soBinh" min="0" step="0.5" inputmode="decimal" placeholder="0"></div>
-      <div><label for="soDienTich">Diện tích (sào)</label><input type="number" id="soDienTich" min="0" step="0.1" inputmode="decimal" placeholder="0"></div>
-      <div class="rong"><label for="soTien">Tiền thuốc (đồng)</label><input type="number" id="soTien" min="0" step="1000" inputmode="numeric" placeholder="0"></div>
+      <div><label for="soBinh">Số bình 16 lít</label><input type="number" id="soBinh" min="0" step="0.5" inputmode="decimal" placeholder="0"></div>
+      <div><label for="soDienTich">Diện tích, sào</label><input type="number" id="soDienTich" min="0" step="0.1" inputmode="decimal" placeholder="0"></div>
+      <div class="rong"><label for="soTien">Tiền thuốc, đồng</label><input type="number" id="soTien" min="0" step="1000" inputmode="numeric" placeholder="0"></div>
       <div class="rong"><label for="soGhiChu">Ghi chú</label><input type="text" id="soGhiChu" placeholder="Ví dụ: chỉ phun góc ruộng bị bệnh"></div>
       <button type="submit" class="nut chinh">Lưu vào sổ</button>
     </form>

@@ -193,6 +193,7 @@
       dem.kham++; if (kho[lan.nhan] && kho[lan.nhan].loai === 'khoe' && lan.muc !== 'THAP') dem.khoe++;
       ghiLuu(KHOA_DEM, dem);
       veKetQua(lan); veLichSu();
+      $('ketQua').scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (e) {
       console.error(e);
       veLoi('Không đọc được ảnh này. Hãy chọn ảnh JPG hoặc PNG, chụp rõ nét rồi thử lại.');
@@ -271,10 +272,15 @@
         <div>
           <p class="kq-cay">${esc(TEN_CAY[CAY_CUA_LOP(lan.nhan)])}${moLai ? ', khám lúc ' + esc(gioVN(lan.t)) : ''}</p>
           ${chuaNhanRa ? `<h2>Chưa nhận ra chắc chắn</h2><p class="co-the">Có thể là: ${esc(e.ten)}</p>` : `<h2>${esc(e.ten)}</h2>`}
-          <div class="do-tin" role="img" aria-label="Độ chắc chắn ${pt}%">
-            <div class="day" style="width:${Math.max(pt, 3)}%"></div><div class="moc" style="left:60%"></div><div class="moc" style="left:80%"></div>
-          </div>
+        </div>
+        <div class="thanh-tin">
           <p class="muc-chu">AI chắc chắn ${pt}%, ${tenMuc}</p>
+          <div class="do-tin" role="img" aria-label="Độ chắc chắn ${pt}%">
+            <div class="phu" style="left:${pt}%"></div>
+            <div class="moc" style="left:60%"></div><div class="moc" style="left:80%"></div>
+            <span class="kim" style="left:${Math.min(Math.max(pt, 2), 98)}%"></span>
+          </div>
+          <div class="nhan-muc" aria-hidden="true"><span style="width:60%">Thấp</span><span style="width:20%">Trung bình</span><span style="width:20%">Cao</span></div>
         </div>
       </div>
       <div class="kq-than">
@@ -282,8 +288,8 @@
         ${khac}
         <div class="hanh-dong">
           <button type="button" class="nut nut-nho" data-hd="doc">${ICON.loa}Đọc to</button>
-          <button type="button" class="nut nut-nho" data-hd="so">${ICON.so}Ghi vào sổ</button>
-          <button type="button" class="nut nut-nho" data-hd="pdf">${ICON.pdf}Tải báo cáo</button>
+          <button type="button" class="nut nut-nho" data-hd="so">${ICON.so}Ghi sổ</button>
+          <button type="button" class="nut nut-nho" data-hd="pdf">${ICON.pdf}Lưu PDF</button>
         </div>
         ${e.loai === 'khoe' ? '' : (chuaNhanRa
           ? `<details class="tham-khao-them"><summary>Xem hướng dẫn cho “${esc(e.ten)}” để tham khảo</summary>${veChiTiet(e, lan)}</details>`
