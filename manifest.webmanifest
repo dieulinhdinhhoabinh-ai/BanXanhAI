@@ -1,0 +1,16 @@
+{
+  "name": "Bản Xanh AI – Chẩn đoán bệnh cây trồng, điều trị an toàn, tiết kiệm",
+  "short_name": "Bản Xanh AI",
+  "description": "Biết đúng bệnh – Phun đúng liều",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1F4D2B",
+  "theme_color": "#1F4D2B",
+  "lang": "vi",
+  "icons": [
+    {"src": "img/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "img/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

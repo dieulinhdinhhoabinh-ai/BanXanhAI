@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Bản Xanh AI – Chẩn đoán bệnh cây trồng, điều trị an toàn, tiết kiệm</title>
+<meta name="description" content="Bản Xanh AI: chụp một tấm ảnh lá là biết cây bị bệnh gì và nên xử lý thế nào cho an toàn, tiết kiệm. Chạy ngay trên điện thoại, dùng được khi mất sóng.">
+<meta name="theme-color" content="#1F4D2B">
+<link rel="icon" type="image/png" href="img/icon-64.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{
+  --rung:#0E7C3A; --rung-2:#0A6230; --doi:#18A34A; --ma:#5FCB4B; --ma-nhat:#DDF6E3;
+  --lua:#FFB81C; --lua-nhat:#FFF3D1; --do:#D93A2B; --do-nhat:#FDE4E1;
+  --chu:#14261A; --chu-2:#3F5646; --suong:#EDF8F0; --giay:#FFFFFF; --vien:#C6E5CF;
+  --r-lon:20px; --r-vua:14px; --r-nho:8px;
+  --nav-h:68px;
+  --nen-dau:linear-gradient(115deg,#0A6A33 0%,#12A04A 55%,#3DCB63 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:17px;line-height:1.55;color:var(--chu);background:var(--suong);min-height:100vh;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom))}
+img{max-width:100%;display:block}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--lua);outline-offset:2px}
+a{color:var(--rung-2)}
+
+/* ---------- Đầu trang ---------- */
+.dau{background:var(--nen-dau);color:#fff;position:sticky;top:0;z-index:20}
+.dau-trong{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 18px 10px}
+.dau img{width:46px;height:46px;border-radius:12px;box-shadow:0 2px 8px rgba(0,40,15,.35)}
+.ten-app{font-weight:800;font-size:22px;letter-spacing:-.01em;line-height:1.1}
+.ten-app span{background:var(--lua);color:var(--rung);border-radius:6px;padding:0 6px;margin-left:4px;font-size:17px;vertical-align:2px}
+.khau-hieu{font-size:13.5px;color:#F2FFE9;font-weight:600}
+.tho-cam{height:12px;background-color:#0A5A2C;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M12 1 19 6 12 11 5 6Z' fill='%23E8B630'/%3E%3Cpath d='M12 4 15.5 6 12 8 8.5 6Z' fill='%23B8322A'/%3E%3C/svg%3E");background-repeat:repeat-x;background-position:center;border-bottom:3px solid var(--lua)}
+
+main{max-width:720px;margin:0 auto;padding:18px 16px 28px}
+.man{display:none}
+.man.hien{display:block}
+h1,h2,h3{line-height:1.25;letter-spacing:-.01em}
+.tieu-de-man{font-size:24px;font-weight:800;margin-bottom:4px}
+.phu{color:var(--chu-2);font-size:15.5px}
+
+/* ---------- Trạng thái mô hình ---------- */
+.trang-thai{background:var(--giay);border:1px solid var(--vien);border-radius:var(--r-vua);padding:10px 14px;font-size:15px;font-weight:600;color:var(--rung-2);margin-bottom:16px}
+.trang-thai.loi{color:var(--do);border-color:#E9B9B3;background:var(--do-nhat)}
+.thanh-tai{height:6px;background:var(--ma-nhat);border-radius:99px;overflow:hidden;margin-top:8px}
+.thanh-tai>div{height:100%;width:0;background:var(--doi);transition:width .2s}
+
+/* ---------- Chọn cây ---------- */
+fieldset{border:0}
+legend{font-weight:800;font-size:18px;margin-bottom:10px}
+.chon-cay{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chon-cay label{position:relative}
+.chon-cay input{position:absolute;opacity:0;inset:0}
+.chon-cay span{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:8px 16px;border-radius:99px;border:2px solid var(--vien);background:var(--giay);font-weight:600;cursor:pointer}
+.chon-cay input:checked+span{background:var(--doi);border-color:var(--doi);color:#fff;box-shadow:0 3px 10px rgba(24,163,74,.35)}
+.chon-cay input:focus-visible+span{outline:3px solid var(--lua);outline-offset:2px}
+
+/* ---------- Nút chụp ---------- */
+.khu-chup{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-bottom:8px}
+.nut{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:var(--r-vua);border:2px solid var(--rung);font-weight:700;font-size:17px;cursor:pointer;text-align:center;padding:10px 14px;background:var(--giay);color:var(--rung)}
+.nut.chinh{background:linear-gradient(115deg,#0E7C3A,#19A94E);border-color:#0E7C3A;color:#fff;min-height:64px;font-size:18px;box-shadow:0 6px 16px rgba(14,124,58,.35)}
+.nut[aria-disabled="true"]{opacity:.5;pointer-events:none}
+.nut svg{width:24px;height:24px;flex-shrink:0}
+.nut-nho{min-height:46px;font-size:15.5px;padding:8px 12px}
+.an-di{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.goi-y{font-size:15px;color:var(--chu-2);margin-bottom:20px}
+
+/* ---------- Kết quả ---------- */
+.dang-xem{display:flex;align-items:center;gap:12px;padding:20px;color:var(--rung-2);font-weight:700}
+.vong{width:24px;height:24px;border:3px solid var(--ma-nhat);border-top-color:var(--rung);border-radius:50%;animation:quay .8s linear infinite}
+@keyframes quay{to{transform:rotate(360deg)}}
+.kq{background:var(--giay);border:2px solid var(--vien);box-shadow:0 8px 24px rgba(14,124,58,.12);border-radius:var(--r-lon);overflow:hidden;margin-bottom:22px}
+.kq-dau{display:grid;grid-template-columns:132px 1fr;gap:16px;padding:16px;margin-bottom:14px}
+.kq-dau img{width:132px;height:132px;object-fit:cover;border-radius:var(--r-vua)}
+.kq-cay{font-size:14px;font-weight:700;color:var(--doi)}
+.kq h2{font-size:24px;font-weight:800;margin:2px 0 10px}
+.do-tin{position:relative;height:14px;border-radius:99px;background:#E7ECE3;overflow:hidden}
+.do-tin .day{position:absolute;inset:0 auto 0 0;border-radius:99px}
+.do-tin .moc{position:absolute;top:0;bottom:0;width:2px;background:#fff}
+.muc-chu{font-size:15px;font-weight:700;margin-top:6px}
+.kq-dau.muc-CAO{background:#E2F7E7}.kq-dau.muc-TB{background:#FFF4D6}.kq-dau.muc-THAP{background:#FDE7E4}
+.muc-CAO .day{background:var(--doi)} .muc-CAO .muc-chu{color:var(--rung-2)}
+.muc-TB .day{background:var(--lua)} .muc-TB .muc-chu{color:#8A6400}
+.muc-THAP .day{background:var(--do)} .muc-THAP .muc-chu{color:var(--do)}
+.muc-CAO h2{color:var(--rung-2)} .muc-THAP h2{color:#A3271C}
+.kq-than{padding:0 16px 18px}
+.bao{border-radius:var(--r-vua);padding:12px 14px;margin:0 0 12px;font-size:15.5px;border-left:6px solid}
+.bao strong{display:block;margin-bottom:2px}
+.bao.do{background:var(--do-nhat);border-color:var(--do)}
+.bao.vang{background:var(--lua-nhat);border-color:var(--lua)}
+.bao.xanh{background:var(--ma-nhat);border-color:var(--doi)}
+.co-the{font-size:15.5px;font-weight:600;color:var(--chu-2);margin:-6px 0 10px}
+.tham-khao-them>summary{color:var(--chu-2)}
+.kha-nang-khac{font-size:15px;color:var(--chu-2);margin-bottom:14px}
+.hanh-dong{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.hanh-dong .nut{min-height:52px;font-size:15px;padding:6px 8px;flex-direction:column;gap:2px}
+.hanh-dong .nut svg{width:22px;height:22px}
+details{border-top:1px solid var(--vien);padding:12px 0}
+summary{font-weight:700;cursor:pointer;min-height:32px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px;color:var(--doi);font-weight:600}
+details[open] summary::after{content:"–"}
+details ul{padding-left:20px;margin-top:8px}
+details li{margin-bottom:4px}
+details p{margin-top:8px}
+
+/* ---------- Bậc thang xử lý (ruộng bậc thang) ---------- */
+.bac-thang{margin:6px 0 10px}
+.bac-thang>h3{font-size:19px;font-weight:800;margin-bottom:4px}
+.bac-thang>p{font-size:15px;color:var(--chu-2);margin-bottom:12px}
+.bac{position:relative;margin-left:calc(var(--i) * 14px);border-radius:0 var(--r-vua) var(--r-vua) var(--r-vua);padding:14px 14px 14px 16px;margin-bottom:10px;border-left:8px solid}
+.bac::before{content:"";position:absolute;left:-8px;top:-10px;width:calc(22px + var(--i) * 0px);height:10px;border-left:8px solid;border-top-left-radius:6px;border-color:inherit;display:var(--bac-noi,block)}
+.bac:first-of-type::before{display:none}
+.bac h4{font-size:17.5px;font-weight:800;display:flex;gap:10px;align-items:baseline;margin-bottom:6px}
+.bac h4 b{flex-shrink:0;width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-size:15px;color:#fff;transform:translateY(-2px)}
+.bac ul{padding-left:20px}
+.bac li{margin-bottom:5px}
+.bac-1{--i:0;background:#DDF5E2;border-color:#22B455} .bac-1 h4 b{background:var(--doi)}
+.bac-2{--i:1;background:#EEF8DA;border-color:#8BC34A} .bac-2 h4 b{background:#689F38}
+.bac-3{--i:2;background:#FFF3D1;border-color:var(--lua)} .bac-3 h4 b{background:#D98E00}
+.bac .ghi{font-size:14.5px;color:var(--chu-2);margin-top:6px}
+.khoa{background:#fff;border:2px dashed var(--lua);border-radius:var(--r-vua);padding:12px;font-size:15.5px}
+.khoa .nut{margin-top:10px;min-height:46px;font-size:15px}
+
+/* máy tính pha thuốc */
+.may-tinh{background:#fff;border:1px solid #EAD9A0;border-radius:var(--r-vua);padding:12px;margin:8px 0 12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.may-tinh label{font-size:14px;font-weight:700;display:block;margin-bottom:4px}
+.o-nhap{display:flex;gap:6px}
+input[type=number],input[type=date],input[type=text],select{min-height:46px;border:2px solid var(--vien);border-radius:var(--r-nho);padding:6px 10px;background:#fff;width:100%;font-size:16px}
+.o-nhap input{flex:1;min-width:0}
+.o-nhap select{width:auto}
+.may-tinh .ghi{grid-column:1/-1;margin:0}
+.loc-benh{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.loc-benh button{min-height:42px;border-radius:99px;border:2px solid #D9C27A;background:#fff;padding:4px 14px;font-weight:700;cursor:pointer}
+.loc-benh button[aria-pressed="true"]{background:#D98E00;border-color:#D98E00;color:#fff}
+.thuoc{background:#fff;border:1px solid #EAD9A0;border-radius:var(--r-vua);padding:12px;margin-bottom:10px}
+.thuoc h5{font-size:17px;font-weight:800}
+.thuoc .hc{font-size:14px;color:var(--chu-2);margin-bottom:8px}
+.thuoc dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15.5px}
+.thuoc dt{color:var(--chu-2)}
+.thuoc dd{font-weight:600}
+.thuoc .tong{background:var(--lua-nhat);border-radius:var(--r-nho);padding:8px 10px;margin-top:8px;font-weight:700}
+.thuoc .cam{background:var(--do-nhat);color:var(--do);border-radius:var(--r-nho);padding:8px 10px;margin-top:8px;font-weight:700}
+.thuoc .nguon{font-size:13px;margin-top:6px;word-break:break-all}
+.tham-khao{font-size:14px;color:var(--chu-2);border-top:1px solid var(--vien);padding-top:12px;margin-top:4px}
+
+/* ---------- Lịch sử ---------- */
+.lich-su h3{font-size:18px;font-weight:800;margin:6px 0 10px}
+.lich-su ol{list-style:none}
+.lich-su button{width:100%;display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--giay);border:1px solid var(--vien);border-radius:var(--r-vua);padding:8px;margin-bottom:8px;cursor:pointer}
+.lich-su img{width:56px;height:56px;object-fit:cover;border-radius:var(--r-nho)}
+.lich-su .ls-ten{font-weight:700}
+.lich-su .ls-gio{font-size:13.5px;color:var(--chu-2)}
+.lich-su .ls-pt{font-weight:800}
+.trong{border:2px dashed var(--vien);border-radius:var(--r-lon);padding:22px;text-align:center;color:var(--chu-2)}
+.trong img{width:92px;margin:0 auto 10px}
+
+/* ---------- Sổ vườn ---------- */
+.so-lieu{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--vien);border:1px solid var(--vien);border-radius:var(--r-lon);overflow:hidden;margin:16px 0 20px}
+.so-lieu div{background:var(--giay);padding:14px}
+.so-lieu b{display:block;font-size:30px;font-weight:800;line-height:1.1;color:var(--rung)}
+.so-lieu span{font-size:14.5px;color:var(--chu-2)}
+.so-lieu .noi-bat{grid-column:1/-1;background:var(--nen-dau);color:#fff}
+.so-lieu .noi-bat b{color:#fff}
+.so-lieu .noi-bat span{color:#F2FFE9}
+.form-so{background:var(--giay);border:1px solid var(--vien);border-radius:var(--r-lon);padding:16px;margin-bottom:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-so h3{grid-column:1/-1;font-size:19px;font-weight:800}
+.form-so label{font-size:14.5px;font-weight:700;display:block;margin-bottom:4px}
+.form-so .rong{grid-column:1/-1}
+.form-so .nut{grid-column:1/-1}
+.dong-so{background:var(--giay);border:1px solid var(--vien);border-radius:var(--r-vua);padding:12px;margin-bottom:8px;font-size:15.5px}
+.dong-so .ds-dau{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.dong-so .ds-loai{font-size:13.5px;font-weight:700;border-radius:99px;padding:1px 10px;white-space:nowrap}
+.ds-canh_tac{background:var(--ma-nhat);color:var(--rung-2)} .ds-sinh_hoc{background:#EEF3DA;color:#5E7A1E} .ds-hoa_hoc{background:var(--lua-nhat);color:#7A5900}
+.dong-so p{color:var(--chu-2);font-size:14.5px}
+.dong-so .xoa{background:none;border:0;color:var(--do);font-weight:700;cursor:pointer;min-height:36px;padding:0}
+.nut-hang{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.nut-hang .nut{flex:1;min-width:200px}
+
+/* ---------- Giới thiệu ---------- */
+.gt section{background:var(--giay);border:1px solid var(--vien);border-radius:var(--r-lon);padding:16px;margin-bottom:14px}
+.gt h3{font-size:19px;font-weight:800;margin-bottom:6px}
+.gt ul{padding-left:20px}
+.gt li{margin-bottom:4px}
+.gt .logo-lon{max-width:420px;margin:4px 0 8px}
+
+/* ---------- Thanh điều hướng ---------- */
+nav.duoi{position:fixed;left:0;right:0;bottom:0;background:var(--giay);border-top:1px solid var(--vien);padding-bottom:env(safe-area-inset-bottom);z-index:30}
+nav.duoi ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);max-width:720px;margin:0 auto}
+nav.duoi button{width:100%;height:var(--nav-h);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:14px;color:var(--chu-2);cursor:pointer}
+nav.duoi svg{width:26px;height:26px}
+nav.duoi button[aria-current="page"]{color:var(--doi)}
+nav.duoi button[aria-current="page"] svg{background:var(--ma-nhat);border-radius:99px;width:52px;padding:2px 13px}
+.thong-bao{position:fixed;left:50%;bottom:calc(var(--nav-h) + 14px);transform:translateX(-50%);background:var(--chu);color:#fff;padding:10px 16px;border-radius:var(--r-vua);font-size:15px;font-weight:600;max-width:90vw;z-index:40;display:none}
+
+
+/* hướng dẫn khi chưa khám */
+.huong-dan{background:var(--giay);border:2px dashed var(--vien);border-radius:var(--r-lon);padding:20px}
+.huong-dan h2{font-size:20px;font-weight:800;margin-bottom:12px;color:var(--rung-2)}
+.huong-dan ol{list-style:none;display:grid;gap:12px}
+.huong-dan li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center}
+.huong-dan li b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:#fff;background:var(--doi)}
+.huong-dan li:nth-child(2) b{background:#689F38}.huong-dan li:nth-child(3) b{background:#D98E00}
+.huong-dan li span{font-weight:600}
+.huong-dan li small{display:block;font-weight:400;color:var(--chu-2);font-size:14.5px}
+@media (min-width:1024px){
+  body{padding-bottom:0}
+  .dau-trong{max-width:1240px;padding:12px 28px 10px}
+  main{max-width:1240px;padding:26px 28px 40px}
+  #man-kham.hien{display:grid;grid-template-columns:400px 1fr;gap:32px;align-items:start}
+  .cot-trai{position:sticky;top:110px}
+  .khu-chup{grid-template-columns:1fr}
+  #man-so.hien,#man-gt.hien{max-width:820px;margin:0 auto}
+  nav.duoi{position:fixed;top:0;bottom:auto;left:auto;right:max(28px,calc((100vw - 1240px)/2 + 28px));background:none;border:0;padding:0;z-index:40}
+  nav.duoi ul{display:flex;gap:6px;max-width:none}
+  nav.duoi button{height:68px;flex-direction:row;gap:8px;color:#EFFFF2;font-size:15.5px;padding:0 14px}
+  nav.duoi button[aria-current="page"]{color:#fff}
+  nav.duoi button[aria-current="page"] svg{background:rgba(255,255,255,.22);width:auto;padding:3px 10px;box-sizing:content-box}
+  .thong-bao{bottom:24px}
+}
+
+@media (max-width:480px){
+  .kq-dau{grid-template-columns:96px 1fr;gap:12px;padding:14px}
+  .kq-dau img{width:96px;height:96px}
+  .kq h2{font-size:21px}
+  .khu-chup{grid-template-columns:1fr}
+  .may-tinh,.form-so{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.dau,nav.duoi,.hanh-dong{display:none}}
+</style>
+</head>
+<body>
+<header class="dau">
+  <div class="dau-trong">
+    <img src="img/icon-192.png" alt="">
+    <div>
+      <div class="ten-app">Bản Xanh<span>AI</span></div>
+      <div class="khau-hieu">Biết đúng bệnh – Phun đúng liều</div>
+    </div>
+  </div>
+  <div class="tho-cam" aria-hidden="true"></div>
+</header>
+
+<main>
+  <!-- ================= KHÁM CÂY ================= -->
+  <section class="man hien" id="man-kham" aria-labelledby="td-kham">
+    <h1 class="an-di" id="td-kham">Khám cây</h1>
+    <div class="cot-trai">
+    <div class="trang-thai" id="trangThai" role="status">
+      <span id="trangThaiChu">Đang chuẩn bị AI…</span>
+      <div class="thanh-tai"><div id="thanhTai"></div></div>
+    </div>
+
+    <fieldset>
+      <legend>Bà con đang khám cây gì?</legend>
+      <div class="chon-cay" id="chonCay">
+        <label><input type="radio" name="cay" value="lua"><span>🌾 Lúa</span></label>
+        <label><input type="radio" name="cay" value="ngo"><span>🌽 Ngô</span></label>
+        <label><input type="radio" name="cay" value="mia"><span>🎋 Mía</span></label>
+        <label><input type="radio" name="cay" value="cammuoi"><span>🍊 Cam, chanh</span></label>
+        <label><input type="radio" name="cay" value="tatca" checked><span>Chưa rõ</span></label>
+      </div>
+    </fieldset>
+
+    <div class="khu-chup">
+      <label class="nut chinh" id="nutChup" aria-disabled="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        Chụp ảnh cây
+        <input type="file" accept="image/*" capture="environment" id="anhChup" class="an-di">
+      </label>
+      <label class="nut" id="nutChon" aria-disabled="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>
+        Chọn ảnh có sẵn
+        <input type="file" accept="image/*" id="anhChon" class="an-di">
+      </label>
+    </div>
+    <p class="goi-y" id="goiY">Chụp gần, rõ vết bệnh, đủ sáng. Mỗi ảnh chỉ một lá hoặc một đoạn thân.</p>
+    <div class="lich-su" id="lichSu"></div>
+    </div>
+    <div class="cot-phai">
+      <div id="ketQua" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ================= SỔ VƯỜN ================= -->
+  <section class="man" id="man-so" aria-labelledby="td-so">
+    <h1 class="tieu-de-man" id="td-so">Sổ vườn</h1>
+    <p class="phu">Ghi lại mỗi lần xử lý để biết mình đã bớt được bao nhiêu thuốc và tiền. Sổ chỉ lưu trên điện thoại này.</p>
+    <div class="so-lieu" id="soLieu"></div>
+
+    <form class="form-so" id="formSo">
+      <h3>Ghi một lần xử lý</h3>
+      <div><label for="soNgay">Ngày</label><input type="date" id="soNgay" required></div>
+      <div><label for="soCay">Cây</label>
+        <select id="soCay"><option value="Lúa">Lúa</option><option value="Ngô">Ngô</option><option value="Mía">Mía</option><option value="Cam">Cam</option><option value="Chanh">Chanh</option><option value="Khác">Khác</option></select></div>
+      <div class="rong"><label for="soVanDe">Cây bị gì</label><input type="text" id="soVanDe" placeholder="Ví dụ: Ngô cháy lá"></div>
+      <div class="rong"><label for="soCach">Đã xử lý bằng</label>
+        <select id="soCach">
+          <option value="canh_tac">Chỉ biện pháp canh tác (không dùng thuốc)</option>
+          <option value="sinh_hoc">Thuốc sinh học</option>
+          <option value="hoa_hoc">Thuốc hóa học</option>
+        </select></div>
+      <div class="rong"><label for="soThuoc">Tên thuốc (nếu có)</label><input type="text" id="soThuoc" list="dsThuoc" placeholder="Để trống nếu không dùng thuốc"><datalist id="dsThuoc"></datalist></div>
+      <div><label for="soBinh">Số bình 16 lít đã phun</label><input type="number" id="soBinh" min="0" step="0.5" inputmode="decimal" placeholder="0"></div>
+      <div><label for="soDienTich">Diện tích (sào)</label><input type="number" id="soDienTich" min="0" step="0.1" inputmode="decimal" placeholder="0"></div>
+      <div class="rong"><label for="soTien">Tiền thuốc (đồng)</label><input type="number" id="soTien" min="0" step="1000" inputmode="numeric" placeholder="0"></div>
+      <div class="rong"><label for="soGhiChu">Ghi chú</label><input type="text" id="soGhiChu" placeholder="Ví dụ: chỉ phun góc ruộng bị bệnh"></div>
+      <button type="submit" class="nut chinh">Lưu vào sổ</button>
+    </form>
+
+    <div id="dsSo"></div>
+    <div class="nut-hang">
+      <button type="button" class="nut" id="taiSo">Tải sổ về máy (mở bằng Excel)</button>
+      <button type="button" class="nut" id="xoaSo" style="border-color:var(--do);color:var(--do)">Xóa toàn bộ sổ</button>
+    </div>
+  </section>
+
+  <!-- ================= GIỚI THIỆU ================= -->
+  <section class="man gt" id="man-gt" aria-labelledby="td-gt">
+    <h1 class="tieu-de-man" id="td-gt">Về Bản Xanh AI</h1>
+    <section>
+      <img src="img/logo-ngang.png" class="logo-lon" alt="Logo Bản Xanh AI">
+      <p>Bản Xanh AI giúp bà con vùng cao biết cây đang bị bệnh gì chỉ bằng một tấm ảnh, rồi xử lý theo thứ tự an toàn và tiết kiệm: làm biện pháp canh tác trước, dùng thuốc sinh học khi cần, và chỉ dùng thuốc hóa học đúng loại, đúng liều, đúng diện tích.</p>
+    </section>
+    <section>
+      <h3>AI nhận ra những gì</h3>
+      <ul>
+        <li>Lúa: khỏe mạnh, bị nấm (đạo ôn, khô vằn), sâu cuốn lá, sâu đục thân</li>
+        <li>Ngô: khỏe mạnh, cháy lá</li>
+        <li>Mía: khỏe mạnh, gỉ sắt, thối đỏ</li>
+        <li>Cam, chanh: cam khỏe, cam xì mủ, chanh khỏe, chanh vàng lá, bệnh loét</li>
+      </ul>
+      <p class="phu" style="margin-top:8px">Cây khác ngoài 5 loại trên, AI chưa nhận ra được.</p>
+    </section>
+    <section>
+      <h3>Đọc mức độ chắc chắn</h3>
+      <ul>
+        <li><strong style="color:var(--rung-2)">Cao (từ 80%)</strong>: có thể làm theo hướng dẫn, vẫn nên đối chiếu thực tế.</li>
+        <li><strong style="color:#8A6400">Trung bình (60–80%)</strong>: chụp thêm ảnh ở góc khác trước khi dùng thuốc.</li>
+        <li><strong style="color:var(--do)">Thấp (dưới 60%)</strong>: AI ẩn liều thuốc hóa học, bà con nên hỏi cán bộ kỹ thuật.</li>
+      </ul>
+    </section>
+    <section>
+      <h3>An toàn và nguồn thông tin</h3>
+      <ul>
+        <li>Chỉ gợi ý thuốc có trong Danh mục thuốc BVTV được phép sử dụng tại Việt Nam (Thông tư 75/2025/TT-BNNMT và văn bản sửa đổi), đăng ký đúng cây, đúng bệnh.</li>
+        <li>Lượng thuốc được quy đổi từ liều đăng ký. Khi pha, luôn làm theo nhãn in trên bao bì.</li>
+        <li>Nội dung điều trị đang chờ cán bộ BVTV thẩm định. Kết quả chỉ để tham khảo.</li>
+        <li>Ảnh được phân tích ngay trên điện thoại, không gửi đi đâu.</li>
+      </ul>
+    </section>
+    <section>
+      <h3>Nhóm thực hiện</h3>
+      <p>Dự án của học sinh lớp 9B1, Trường THCS Lạc Lương, xã Lạc Lương, tỉnh Phú Thọ. Giáo viên hướng dẫn: cô Đinh Thị Diệu Linh.</p>
+      <p class="phu" style="margin-top:6px">Mô hình AI kế thừa đề tài KHKT “AI chẩn đoán bệnh cây trồng” (giải Nhất cấp tỉnh năm học 2025 – 2026) của nhóm Bùi Thanh Hà, Bùi Đức Giang.</p>
+    </section>
+  </section>
+</main>
+
+<nav class="duoi" aria-label="Chuyển màn hình">
+  <ul>
+    <li><button type="button" data-man="man-kham" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21c-5-3-7-7-7-11 3-1 6 0 7 2 1-2 4-3 7-2 0 4-2 8-7 11z"/><path d="M12 12v9"/></svg>Khám cây</button></li>
+    <li><button type="button" data-man="man-so">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg>Sổ vườn</button></li>
+    <li><button type="button" data-man="man-gt">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5" stroke-linecap="round"/></svg>Giới thiệu</button></li>
+  </ul>
+</nav>
+<div class="thong-bao" id="thongBao" role="status"></div>
+
+<script src="vendor/tf.min.js"></script>
+<script src="vendor/html2pdf.bundle.min.js" defer></script>
+<script src="app.js"></script>
+</body>
+</html>

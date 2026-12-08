@@ -1,0 +1,702 @@
+{
+ "_thong_tin": {
+  "phien_ban": "3.0",
+  "ngay_cap_nhat": "2026-12-09",
+  "mo_ta": "Kho tri thức Bản Xanh AI theo 3 bậc: Bậc 1 canh tác (luôn làm trước) – Bậc 2 sinh học – Bậc 3 thuốc hóa học (chỉ khi cần). Gộp từ dieu_tri.json (hướng dẫn canh tác, thuốc sinh học) và dieu_tri_v2.json (thuốc tra theo đăng ký, có liều và thời gian cách ly).",
+  "can_cu": "Thông tư 75/2025/TT-BNNMT (Danh mục thuốc BVTV được phép và cấm sử dụng tại Việt Nam), sửa đổi bởi Thông tư 28/2026/TT-BNNMT",
+  "nguon_danh_muc": [
+   "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/12/75-bnnmt.pdf",
+   "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/12/75-bnnmt-pl1.pdf",
+   "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/12/75-bnnmt-pl2.pdf",
+   "https://ppd.gov.vn/FileUpload/Documents/Thuoc%20BVTV/26.07.03_PL%20TT28__01072026152914_signed.pdf"
+  ],
+  "trang_thai": "CHƯA ĐƯỢC CÁN BỘ BVTV THẨM ĐỊNH. Mọi liều lượng cần đối chiếu nhãn thuốc và xác nhận với cán bộ BVTV/khuyến nông trước khi đưa vào sử dụng chính thức.",
+  "thuoc_da_loai_bo": {
+   "Carbendazim": "Đã bị loại khỏi Danh mục thuốc BVTV được phép sử dụng (Quyết định 03/QĐ-BNN-BVTV ngày 03/01/2017), không có trong Phụ lục I Thông tư 75/2025. Không được sử dụng.",
+   "Benomyl": "Đã bị loại khỏi Danh mục (Quyết định 03/QĐ-BNN-BVTV ngày 03/01/2017), không có trong Phụ lục I Thông tư 75/2025. Không được sử dụng.",
+   "Kocide 46.1WG": "Có trong danh mục nhưng KHÔNG đăng ký cho bệnh loét trên cây có múi, nên đã thay bằng thuốc đăng ký đúng bệnh.",
+   "Ridomil Gold 68WG": "Có trong danh mục nhưng KHÔNG đăng ký trên cam/chanh, nên đã bỏ khỏi bệnh xì mủ cam.",
+   "Score 250EC": "Không đăng ký trên lúa, nên đã bỏ.",
+   "Tilt 250EC": "Không tìm thấy trong Phụ lục I Thông tư 75/2025, nên đã bỏ.",
+   "Folicur 250EW, Azoxystrobin, Mancozeb (cho mía)": "Không có thuốc nào đăng ký trừ gỉ sắt hoặc thối đỏ trên mía, nên đã bỏ.",
+   "Proclaim 1.9EC, Abamectin (cho sâu đục thân lúa)": "Proclaim không đăng ký sâu đục thân trên lúa; Abamectin là tên hoạt chất, không phải tên thuốc. Đã thay bằng thuốc đăng ký đúng đối tượng.",
+   "Aliette / Fosetyl-Al": "Aliette là tên thương phẩm, Fosetyl-Al (Fosetyl-aluminium) là hoạt chất của nó. Dữ liệu cũ liệt kê thành 2 thuốc, nay gộp thành 1."
+  }
+ },
+ "benh_loet_chanh": {
+  "ten": "Bệnh loét (cây có múi)",
+  "cay": "cammuoi",
+  "loai": "benh",
+  "nguyen_nhan": "Bệnh loét do vi khuẩn Xanthomonas citri gây ra, phát triển mạnh trong điều kiện ẩm ướt, mưa nhiều và nhiệt độ cao 25-30°C. Vi khuẩn lây qua nước mưa, gió và xâm nhập qua vết thương (vết sâu vẽ bùa đục lá, vết xước do gió).",
+  "dau_hieu": [
+   "Lá xuất hiện các đốm loét nhỏ màu vàng nâu, có viền vàng nổi bật.",
+   "Đốm bệnh có dạng sần sùi, nổi cao so với bề mặt lá.",
+   "Quả bị loét, xuất hiện các vết nứt nẻ, giảm giá trị thương phẩm.",
+   "Cành non và thân có thể bị loét, gây chết ngọn, ảnh hưởng năng suất."
+  ],
+  "bac1_canh_tac": [
+   "Cắt bỏ cành, lá, quả bị bệnh, gom lại tiêu hủy xa vườn; lau kéo bằng cồn sau mỗi cây.",
+   "Trừ sâu vẽ bùa trên lộc non, vì vết đục của sâu giúp vi khuẩn xâm nhập.",
+   "Trồng cây chắn gió, không tưới phun lên tán khi cây đang bệnh, bón phân cân đối, không thừa đạm."
+  ],
+  "bac2_sinh_hoc": {
+   "thuoc": [
+    "Serenade SC (hoạt chất sinh học Bacillus amyloliquefaciens chủng QST 713) – thuốc sinh học"
+   ],
+   "cach_lam": "Ưu tiên Serenade SC (đăng ký trừ bệnh loét trên cam).",
+   "lieu": "Liều theo nhãn trên bao bì; cần xác nhận với cán bộ BVTV."
+  },
+  "bac3_thuoc": [
+   {
+    "ten": "Kasumin 2SL",
+    "hoat_chat": "Kasugamycin",
+    "cach_dung": "phun",
+    "lieu_moi_binh_16l": "32-40 ml (nồng độ đăng ký 0,20-0,25%)",
+    "cach_ly_ngay": 7,
+    "ghi_chu": "Đăng ký trên cam (bệnh ung thư/loét), phun ướt đều khi tỷ lệ bệnh khoảng 5%. Nhãn đăng ký cho cam, chưa ghi chanh: cần xác nhận với cán bộ BVTV trước khi dùng cho chanh.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/kasumin-2sl.html"
+   },
+   {
+    "ten": "Miksabe 100WP",
+    "hoat_chat": "Oxytetracycline 50g/kg + Streptomycin 50g/kg",
+    "cach_dung": "phun",
+    "lieu_moi_binh_16l": "20-32 g (quy đổi từ 1,0-1,2 kg/ha, 600-800 lít nước/ha)",
+    "cach_ly_ngay": 5,
+    "ghi_chu": "Đăng ký trên cam (loét, sẹo), phun khi bệnh mới xuất hiện. Nhãn đăng ký cho cam, chưa ghi chanh: cần xác nhận với cán bộ BVTV trước khi dùng cho chanh.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/miksabe-100wp.html"
+   },
+   {
+    "ten": "Anti-xo 200WP",
+    "hoat_chat": "Bismerthiazol",
+    "cach_dung": "phun",
+    "lieu_moi_binh_16l": "60 g (nồng độ đăng ký 0,375%)",
+    "cach_ly_ngay": null,
+    "ghi_chu": "Đăng ký trên cam (loét vi khuẩn). Nhãn ghi thời gian cách ly 'không xác định vì trừ bệnh trước giai đoạn đậu quả': chỉ phun trước khi đậu quả. Dùng cho chanh cần xác nhận với cán bộ BVTV.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/anti-xo-200wp.html"
+   }
+  ],
+  "luu_y": [
+   "Các thuốc trên được đăng ký cho bệnh loét trên CAM. Dùng cho CHANH cần xác nhận với cán bộ BVTV. Không tự ý dùng thuốc kháng sinh Streptomycin."
+  ],
+  "thoi_tiet_tranh": [
+   "Không phun khi trời đang mưa hoặc dự báo sắp mưa (thuốc bị rửa trôi).",
+   "Không phun khi gió to (thuốc bay sang nơi khác, vào người phun).",
+   "Không phun lúc nắng gắt giữa trưa; phun sáng sớm hoặc chiều mát."
+  ],
+  "bao_ho": [
+   "Đeo khẩu trang, găng tay, kính, mặc áo dài tay, quần dài, đi ủng khi pha và phun.",
+   "Đứng đầu gió khi phun, không ăn uống, hút thuốc trong lúc phun.",
+   "Tắm rửa, giặt quần áo ngay sau khi phun. Vỏ chai, gói thuốc bỏ vào nơi thu gom, không vứt xuống suối, ruộng.",
+   "Học sinh không tự pha và phun thuốc; việc này do người lớn thực hiện."
+  ],
+  "nguon": [
+   "Thông tư 75/2025/TT-BNNMT, Phụ lục I: https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/12/75-bnnmt-pl1.pdf (Serenade SC: loét/cam; Kasumin 2SL: loét vi khuẩn/cam)",
+   "Kasumin 2SL (đại lý, cần đối chiếu nhãn): https://www.anbio.vn/products/kasumin-2sl",
+   "Kasumin 2SL: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/kasumin-2sl.html",
+   "Miksabe 100WP: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/miksabe-100wp.html",
+   "Anti-xo 200WP: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/anti-xo-200wp.html"
+  ]
+ },
+ "cam_bi_xi_mu": {
+  "ten": "Cam bị xì mủ (thối gốc chảy nhựa)",
+  "cay": "cammuoi",
+  "loai": "benh",
+  "nguyen_nhan": "Bệnh xì mủ (còn gọi là thối gốc chảy nhựa, gummosis) do nấm Phytophthora spp. gây ra, phát triển trong điều kiện ẩm ướt, tưới nước úng gốc, đất thoát nước kém, vết thương trên thân và gốc cây.",
+  "dau_hieu": [
+   "Thân cây xuất hiện vết thương, tiết ra chất nhựa dính màu vàng nâu hoặc đen.",
+   "Vỏ cây bị nứt nẻ, thối ướt, có mùi hôi.",
+   "Vùng nhiễm bệnh lan rộng dần, có thể bao quanh thân làm cây chết.",
+   "Lá vàng rụng, cây sinh trưởng kém, năng suất giảm."
+  ],
+  "bac1_canh_tac": [
+   "Làm rãnh thoát nước, không tưới úng gốc, không để nước đọng quanh gốc.",
+   "Không vun đất, rác lấp kín cổ rễ; tránh làm xây xát gốc khi làm cỏ.",
+   "Bón thêm phân hữu cơ hoai mục để đất tơi xốp."
+  ],
+  "bac2_sinh_hoc": {
+   "thuoc": [
+    "TricôĐHCT-Phytoph (nấm đối kháng Trichoderma virens + Trichoderma hamatum) – chế phẩm sinh học"
+   ],
+   "cach_lam": "Rải hoặc tưới nấm đối kháng Trichoderma quanh gốc theo hướng dẫn trên bao bì.",
+   "lieu": "Liều theo nhãn trên bao bì; cần xác nhận với cán bộ BVTV."
+  },
+  "bac3_thuoc": [
+   {
+    "ten": "Aliette 800WG",
+    "hoat_chat": "Fosetyl-aluminium 800g/kg",
+    "cach_dung": "bôi",
+    "lieu_moi_binh_16l": "Không pha bình 16 lít. Pha 20 g thuốc với 1 lít nước để quét lên vết bệnh.",
+    "cach_ly_ngay": 5,
+    "ghi_chu": "Đăng ký trên cam, quýt, bưởi (thối gốc chảy nhựa). Cạo sạch vết bệnh rồi quét dung dịch đã pha lên vết bệnh; xử lý lần đầu khi tỷ lệ bệnh khoảng 5%.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/aliette-800wg.html"
+   },
+   {
+    "ten": "Orande 280SC",
+    "hoat_chat": "Mandipropamid 250g/l + Oxathiapiprolin 30g/l",
+    "cach_dung": "tưới gốc",
+    "lieu_moi_binh_16l": "12,8 ml (nồng độ đăng ký 0,08%); tưới 5-7 lít dung dịch/cây",
+    "cach_ly_ngay": 5,
+    "ghi_chu": "Đăng ký trên cam (xì mủ). Tưới đều quanh gốc khi bệnh chớm xuất hiện, tưới lại lần 2 sau 15 ngày.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/orande-280sc.html"
+   },
+   {
+    "ten": "Sprayphos 620SL",
+    "hoat_chat": "Phosphorous acid",
+    "cach_dung": "phun",
+    "lieu_moi_binh_16l": "56 ml (nồng độ đăng ký 0,35%)",
+    "cach_ly_ngay": 7,
+    "ghi_chu": "Đăng ký trên cam, quýt (xì mủ). Phun khi bệnh mới xuất hiện, tỷ lệ bệnh khoảng 5%; lượng nước 600-800 lít/ha.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/sprayphos-620sl.html"
+   }
+  ],
+  "luu_y": [
+   "Aliette 800WG được đăng ký cho bệnh thối gốc chảy nhựa trên cam, quýt, bưởi. Chế phẩm TricôĐHCT-Phytoph được đăng ký trên bưởi; dùng cho cam cần xác nhận với cán bộ BVTV."
+  ],
+  "thoi_tiet_tranh": [
+   "Không bôi, phun hoặc tưới thuốc khi trời đang mưa hoặc sắp mưa.",
+   "Chọn ngày khô ráo để vết bôi kịp khô.",
+   "Không phun lúc nắng gắt giữa trưa hoặc khi gió to."
+  ],
+  "bao_ho": [
+   "Đeo găng tay, khẩu trang, kính khi cạo vỏ và bôi thuốc; mặc áo dài tay, quần dài, đi ủng.",
+   "Dao cạo vỏ bệnh phải rửa sạch sau khi dùng; vỏ bệnh cạo ra gom lại tiêu hủy.",
+   "Rửa tay, tắm rửa sau khi làm xong. Không vứt vỏ thuốc xuống nguồn nước.",
+   "Học sinh không tự pha và dùng thuốc; việc này do người lớn thực hiện."
+  ],
+  "nguon": [
+   "Thông tư 75/2025/TT-BNNMT, Phụ lục I: https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/12/75-bnnmt-pl1.pdf (Aliette 800WG: thối gốc chảy nhựa/bưởi, cam, quýt; TricôĐHCT-Phytoph: xì mủ/bưởi)",
+   "Aliette 800WG (đại lý, cần đối chiếu nhãn): https://www.anbio.vn/products/aliette-800wg ; https://quocvietagri.com/products/thuoc-tru-benh-aliette-800wg-100g-bayer-tri-xi-mu-thoi-goc",
+   "Aliette 800WG: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/aliette-800wg.html",
+   "Orande 280SC: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/orande-280sc.html",
+   "Sprayphos 620SL: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/sprayphos-620sl.html"
+  ]
+ },
+ "cam_khoe_manh": {
+  "ten": "Cam khỏe mạnh",
+  "cay": "cammuoi",
+  "loai": "khoe",
+  "nguyen_nhan": "",
+  "dau_hieu": [],
+  "loi_khuyen": "Không cần xử lý, cây cam đang khỏe mạnh. Duy trì chế độ chăm sóc hợp lý."
+ },
+ "chanh_khoe_manh": {
+  "ten": "Chanh khỏe mạnh",
+  "cay": "cammuoi",
+  "loai": "khoe",
+  "nguyen_nhan": "",
+  "dau_hieu": [],
+  "loi_khuyen": "Không cần xử lý, cây chanh đang khỏe mạnh. Duy trì chế độ chăm sóc hợp lý."
+ },
+ "chanh_vang_la": {
+  "ten": "Chanh vàng lá",
+  "cay": "cammuoi",
+  "loai": "vang_la",
+  "nguyen_nhan": "Thiếu dinh dưỡng (Fe, Zn, Mg, K, N), đất pH không phù hợp, tưới nước không hợp lý (úng hoặc hạn kéo dài), hoặc do bệnh hại rễ, bệnh virus. Vàng lá không phải lúc nào cũng do thiếu chất, nên cần xác định đúng nguyên nhân trước khi bón.",
+  "dau_hieu": [
+   "Thiếu sắt/kẽm: Lá non vàng, gân vẫn xanh.",
+   "Thiếu magie: Lá già vàng hình chữ V, có đốm nâu dọc gân.",
+   "Thiếu kali: Lá cháy khô từ mép lá vào trong.",
+   "Thiếu đạm (nitơ): Lá vàng đều toàn bộ.",
+   "Cây sinh trưởng chậm, lá yếu, năng suất giảm."
+  ],
+  "bac1_canh_tac": [
+   "Quan sát lá non hay lá già bị vàng; kiểm tra rễ (rễ thối là do bệnh, không phải thiếu chất); nếu nghi bệnh virus (lá vàng lốm đốm, cây còi) hãy báo cán bộ BVTV.",
+   "Kiểm tra pH đất (bằng giấy quỳ hoặc nhờ trạm khuyến nông); đất chua có thể bón vôi theo hướng dẫn của cán bộ khuyến nông. Cải thiện tưới tiêu, tránh úng kéo dài. Bón phân hữu cơ hoai mục quanh gốc."
+  ],
+  "bac2_sinh_hoc": null,
+  "bac3_thuoc": [],
+  "luu_y": [],
+  "thoi_tiet_tranh": [
+   "Không phun phân bón lá khi trời mưa hoặc sắp mưa.",
+   "Không phun lúc nắng gắt giữa trưa (dễ cháy lá); phun sáng sớm hoặc chiều mát."
+  ],
+  "bao_ho": [
+   "Đeo găng tay, khẩu trang khi pha và phun phân bón lá.",
+   "Rửa tay sau khi làm xong."
+  ],
+  "phan_bon": {
+   "ghi_chu": "Đây là phân bón, không phải thuốc BVTV nên không tra trong danh mục thuốc BVTV. Liều dưới đây giữ nguyên từ dữ liệu cũ, chưa có nguồn: cần xác nhận với cán bộ BVTV/khuyến nông. Nếu vàng lá do nấm hoặc virus (như bệnh vàng lá gân xanh) thì phân bón không chữa được, cần cán bộ BVTV xác định.",
+   "danh_sach": [
+    "Phân chelate sắt Fe-EDTA 13% (thiếu Fe)",
+    "Kẽm sulfat ZnSO4 (thiếu Zn)",
+    "Magie sulfat MgSO4 (thiếu Mg)",
+    "Kali sulfat K2SO4 (thiếu K)",
+    "Phân NPK cao N như 30-10-10 (thiếu N)",
+    "Phân vi lượng tổng hợp (phòng ngừa)"
+   ],
+   "lieu_luong_cu": "Phun lá: Fe-EDTA 2–3g/lít, ZnSO4 2g/lít, MgSO4 5–10g/lít, K2SO4 5g/lít (tùy loại thiếu). Bón gốc: 50–100g phân vi lượng/cây, hoặc 100–200g MgSO4/cây, hoặc 100–150g K2SO4/cây.",
+   "trang_thai": "cần xác nhận với cán bộ BVTV"
+  },
+  "nguon": [
+   "Dấu hiệu thiếu chất giữ theo bản gốc; liều phân đã bỏ vì chưa có nguồn, cần xác nhận với cán bộ khuyến nông/BVTV."
+  ],
+  "canh_bao": {
+   "tieu_de": "Cẩn thận: có thể là bệnh vàng lá gân xanh (greening)",
+   "noi_dung": "Nếu lá vàng loang lổ không đều hai bên gân chính, lá nhỏ, dựng đứng, quả nhỏ và méo lệch thì có thể là bệnh vàng lá gân xanh do vi khuẩn, lây qua rầy chổng cánh. Bệnh này không chữa được bằng phân bón hay thuốc. Báo ngay cán bộ BVTV để xác định; nếu đúng là bệnh thì nhổ bỏ cây bệnh và trừ rầy chổng cánh để không lây sang cây khác."
+  }
+ },
+ "lua_bi_nam": {
+  "ten": "Lúa bị nấm (đạo ôn hoặc khô vằn)",
+  "cay": "lua",
+  "loai": "benh",
+  "nguyen_nhan": "Bệnh do các loại nấm như Pyricularia oryzae (gây bệnh đạo ôn), Rhizoctonia solani (gây bệnh khô vằn) phát triển mạnh trong điều kiện ẩm độ cao, ruộng rậm rạp, bón thừa đạm.",
+  "dau_hieu": [
+   "Đạo ôn lá: Vết bệnh hình thoi hoặc bầu dục, ở giữa có màu xám trắng, viền nâu đỏ.",
+   "Khô vằn: Xuất hiện vết sọc dài màu nâu, có hình dạng vằn vèo trên bẹ lá và thân lúa.",
+   "Bệnh thường phát triển nhanh trong điều kiện ruộng ẩm thấp, rậm rạp và bón nhiều đạm."
+  ],
+  "bac1_canh_tac": [
+   "Dùng giống lúa chống chịu bệnh được khuyến cáo ở địa phương.",
+   "Gieo cấy mật độ vừa phải, không để ruộng quá rậm.",
+   "Bón phân cân đối, KHÔNG bón thừa đạm; khi thấy đạo ôn thì ngừng bón đạm và phân bón lá.",
+   "Giữ nước ruộng hợp lý; dọn sạch cỏ bờ, tàn dư rơm rạ bệnh."
+  ],
+  "bac2_sinh_hoc": {
+   "thuoc": [
+    "Khô vằn (sinh học): TricôĐHCT-Lúa von (nấm đối kháng Trichoderma asperellum)"
+   ],
+   "cach_lam": "Có thể dùng chế phẩm Trichoderma đã đăng ký cho khô vằn lúa.",
+   "lieu": "Liều theo nhãn trên bao bì; cần xác nhận với cán bộ BVTV."
+  },
+  "bac3_thuoc": [
+   {
+    "ten": "Beam 75WP",
+    "hoat_chat": "Tricyclazole 75%",
+    "doi_tuong": "đạo ôn (lá và cổ bông)",
+    "cach_dung": "phun",
+    "lieu_moi_binh_16l": "5,3-12 g (quy đổi từ 0,2-0,3 kg/ha, 400-600 lít nước/ha)",
+    "cach_ly_ngay": 21,
+    "ghi_chu": "Phun khi bệnh chớm xuất hiện.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/beam-75wp.html",
+    "dung_cho": [
+     "dao_on"
+    ]
+   },
+   {
+    "ten": "Filia 525SE",
+    "hoat_chat": "Propiconazole 125g/l + Tricyclazole 400g/l",
+    "doi_tuong": "đạo ôn",
+    "cach_dung": "phun",
+    "lieu_moi_binh_16l": "16-20 ml (quy đổi từ 0,5 lít/ha, 400-500 lít nước/ha)",
+    "cach_ly_ngay": 14,
+    "ghi_chu": "Phun lần đầu khi bệnh mới xuất hiện.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/filia-525se.html",
+    "dung_cho": [
+     "dao_on"
+    ]
+   },
+   {
+    "ten": "Validacin 5SL",
+    "hoat_chat": "Validamycin (Validamycin A)",
+    "doi_tuong": "khô vằn",
+    "cach_dung": "phun",
+    "lieu_moi_binh_16l": "",
+    "lieu_dang_ky": "0,7-1,0 lít/ha",
+    "cach_ly_ngay": 7,
+    "ghi_chu": "Hồ sơ đăng ký không ghi lượng nước/ha nên chưa quy đổi được liều/bình 16 lít: cần xác nhận với cán bộ BVTV hoặc xem nhãn trên chai.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/validacin-5sl.html",
+    "dung_cho": [
+     "kho_van"
+    ]
+   },
+   {
+    "ten": "Tilt Super 300EC",
+    "hoat_chat": "Difenoconazole 150g/l + Propiconazole 150g/l",
+    "doi_tuong": "khô vằn",
+    "cach_dung": "phun",
+    "lieu_moi_binh_16l": "6,7-9,6 ml (quy đổi từ 0,25-0,3 lít/ha, 500-600 lít nước/ha)",
+    "cach_ly_ngay": 14,
+    "ghi_chu": "Phun khi tỷ lệ bệnh khoảng 8%. Không đăng ký trừ đạo ôn.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/tilt-super-300ec.html",
+    "dung_cho": [
+     "kho_van"
+    ]
+   },
+   {
+    "ten": "Quilt 200SE",
+    "hoat_chat": "Azoxystrobin 75g/l + Propiconazole 125g/l",
+    "doi_tuong": "đạo ôn, khô vằn",
+    "cach_dung": "phun",
+    "lieu_moi_binh_16l": "24-30 ml (quy đổi từ 0,75 lít/ha, 400-500 lít nước/ha)",
+    "cach_ly_ngay": 7,
+    "ghi_chu": "Phun khi tỷ lệ bệnh khoảng 5-10%.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/quilt-200se.html",
+    "dung_cho": [
+     "dao_on",
+     "kho_van"
+    ]
+   }
+  ],
+  "luu_y": [
+   "Mỗi lần chỉ dùng 1 loại thuốc, phun ướt đều; đổi thuốc khác nhóm nếu phải phun lại."
+  ],
+  "thoi_tiet_tranh": [
+   "Không phun khi trời đang mưa hoặc sắp mưa.",
+   "Không phun khi gió to.",
+   "Không phun lúc nắng gắt giữa trưa; phun sáng sớm hoặc chiều mát, khi lá đã ráo sương."
+  ],
+  "bao_ho": [
+   "Đeo khẩu trang, găng tay, kính, mặc áo dài tay, quần dài, đi ủng khi pha và phun.",
+   "Đi giật lùi hoặc đứng đầu gió để không đi vào màn thuốc vừa phun.",
+   "Tắm rửa, giặt quần áo ngay sau khi phun; không rửa bình phun xuống mương, suối.",
+   "Học sinh không tự pha và phun thuốc; việc này do người lớn thực hiện."
+  ],
+  "nguon": [
+   "Thông tư 75/2025/TT-BNNMT, Phụ lục I: https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/12/75-bnnmt-pl1.pdf",
+   "Filia 525SE: https://www.syngenta.com.vn/product/crop-protection/thuoc-tru-benh/filia-525se/1000",
+   "Amistar Top 325SC: https://www.syngenta.com.vn/product/crop-protection/thuoc-tru-benh/amistar-top-325sc/1000",
+   "Anvil 5SC: https://www.syngenta.com.vn/product/crop-protection/thuoc-tru-benh/anvil-5sc/1000",
+   "Beam 75WP: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/beam-75wp.html",
+   "Filia 525SE: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/filia-525se.html",
+   "Validacin 5SL: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/validacin-5sl.html",
+   "Tilt Super 300EC: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/tilt-super-300ec.html",
+   "Quilt 200SE: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/quilt-200se.html"
+  ],
+  "phan_biet": {
+   "tieu_de": "Phân biệt đạo ôn và khô vằn trước khi chọn thuốc",
+   "lua_chon": [
+    {
+     "ma": "dao_on",
+     "ten": "Đạo ôn",
+     "dau_hieu": "Vết hình thoi trên lá, giữa màu xám trắng, viền nâu đỏ; có thể làm thối cổ bông."
+    },
+    {
+     "ma": "kho_van",
+     "ten": "Khô vằn",
+     "dau_hieu": "Vết loang lổ như da hổ trên bẹ lá sát gốc, lan dần lên trên."
+    }
+   ]
+  }
+ },
+ "lua_binh_thuong": {
+  "ten": "Lúa khỏe mạnh",
+  "cay": "lua",
+  "loai": "khoe",
+  "nguyen_nhan": "",
+  "dau_hieu": [],
+  "loi_khuyen": "Không cần xử lý, cây lúa đang khỏe mạnh. Tiếp tục theo dõi và chăm sóc thường xuyên."
+ },
+ "lua_sau_cuon_la": {
+  "ten": "Lúa bị sâu cuốn lá",
+  "cay": "lua",
+  "loai": "sau",
+  "nguyen_nhan": "Bệnh do ấu trùng của loài sâu cuốn lá nhỏ (Cnaphalocrocis medinalis) gây ra. Giai đoạn gây hại: Ấu trùng gây hại mạnh nhất ở giai đoạn lúa đẻ nhánh đến làm đòng.",
+  "dau_hieu": [
+   "Lá bị cuốn dọc thành ống do ấu trùng nhả tơ và ăn phần thịt lá.",
+   "Xuất hiện các vệt trắng dài trên lá, giảm khả năng quang hợp.",
+   "Lá cuốn nhiều làm cây sinh trưởng kém, năng suất giảm.",
+   "Sâu trưởng thành là bướm nhỏ, đẻ trứng trên lá vào ban đêm.",
+   "Ấu trùng màu xanh, đầu vàng nâu; vòng đời 3–4 tuần.",
+   "Phát triển mạnh khi thời tiết nóng ẩm và ruộng bón thừa đạm."
+  ],
+  "bac1_canh_tac": [
+   "Bón phân cân đối, không bón thừa đạm.",
+   "Bảo vệ thiên địch (nhện, bọ rùa, ong ký sinh): không phun thuốc sớm khi mật độ sâu còn thấp.",
+   "Thăm đồng thường xuyên; chỉ phun khi mật độ sâu đạt ngưỡng do trạm BVTV địa phương khuyến cáo."
+  ],
+  "bac2_sinh_hoc": {
+   "thuoc": [
+    "Enasin 32WP (vi khuẩn Bacillus thuringiensis – Bt) – thuốc sinh học",
+    "Proclaim 1.9EC (hoạt chất Emamectin benzoate 19 g/l) – nguồn gốc sinh học"
+   ],
+   "cach_lam": "Ưu tiên thuốc Bt (Enasin 32WP) hoặc Proclaim 1.9EC, phun khi sâu non mới nở (tuổi 1-2).",
+   "lieu": "Liều theo nhãn trên bao bì; cần xác nhận với cán bộ BVTV."
+  },
+  "bac3_thuoc": [
+   {
+    "ten": "Virtako 40WG",
+    "hoat_chat": "Chlorantraniliprole 200g/kg + Thiamethoxam 200g/kg",
+    "cach_dung": "phun",
+    "lieu_moi_binh_16l": "",
+    "lieu_dang_ky": "37,5-75 g/ha",
+    "cach_ly_ngay": 7,
+    "ghi_chu": "Phun sau khi bướm ra rộ, phun lần 2 sau 15 ngày nếu cần. Hồ sơ đăng ký không ghi lượng nước/ha nên chưa quy đổi được liều/bình 16 lít: cần xác nhận với cán bộ BVTV hoặc xem nhãn trên gói.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/virtako-40wg.html"
+   },
+   {
+    "ten": "Prevathon 200SC",
+    "hoat_chat": "Chlorantraniliprole 200g/l (Rynaxypyr là tên thương mại của hoạt chất này)",
+    "cach_dung": "phun",
+    "lieu_moi_binh_16l": "6 ml (quy đổi từ 0,15 lít/ha, 400 lít nước/ha)",
+    "cach_ly_ngay": 7,
+    "ghi_chu": "Phun khi sâu tuổi 1-2 mới xuất hiện, mật độ khoảng 10-20 con/m2.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/prevathon-200sc.html"
+   },
+   {
+    "ten": "Radiant 60SC",
+    "hoat_chat": "Spinetoram 60g/l",
+    "cach_dung": "phun",
+    "lieu_moi_binh_16l": "8-15 ml (quy đổi từ 0,2-0,3 lít/ha, 320-400 lít nước/ha)",
+    "cach_ly_ngay": 3,
+    "ghi_chu": "Phun khi sâu tuổi 1-2.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/radiant-60sc.html"
+   }
+  ],
+  "luu_y": [
+   "Virtako 40WG hoặc Prevathon 5SC, phun khi bướm ra rộ hoặc sâu non mới nở. Hai thuốc này cùng nhóm Diamide: không dùng nhóm này quá 2 lần/vụ, không phun liên tiếp hai thuốc cùng nhóm."
+  ],
+  "thoi_tiet_tranh": [
+   "Không phun khi trời đang mưa hoặc sắp mưa.",
+   "Không phun khi gió to.",
+   "Không phun lúc nắng gắt giữa trưa; phun sáng sớm hoặc chiều mát."
+  ],
+  "bao_ho": [
+   "Đeo khẩu trang, găng tay, kính, mặc áo dài tay, quần dài, đi ủng khi pha và phun.",
+   "Thuốc trừ sâu độc với ong và cá: không phun lúc lúa trổ có nhiều ong, không rửa bình xuống ao, suối.",
+   "Tắm rửa, giặt quần áo ngay sau khi phun.",
+   "Học sinh không tự pha và phun thuốc; việc này do người lớn thực hiện."
+  ],
+  "nguon": [
+   "Thông tư 75/2025/TT-BNNMT, Phụ lục I: https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/12/75-bnnmt-pl1.pdf (Enasin 32WP: sâu cuốn lá, sâu đục thân/lúa)",
+   "Proclaim 1.9EC: https://www.syngenta.com.vn/product/crop-protection/thuoc-tru-sau/proclaim-19ec/1000",
+   "Virtako 40WG: https://www.syngenta.com.vn/product/crop-protection/thuoc-tru-sau/virtako-40wg/1000",
+   "Prevathon: https://ag.fmc.com/vn/vi/products/thuoc-tru-sau/prevathon-sc",
+   "Virtako 40WG: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/virtako-40wg.html",
+   "Prevathon 200SC: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/prevathon-200sc.html",
+   "Radiant 60SC: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/radiant-60sc.html"
+  ]
+ },
+ "lua_sau_duc_than": {
+  "ten": "Lúa bị sâu đục thân",
+  "cay": "lua",
+  "loai": "sau",
+  "nguyen_nhan": "Sâu đục thân là ấu trùng của các loài bướm như sâu đục thân 2 chấm (Scirpophaga incertulas). Sâu non sau khi nở sẽ chui vào thân cây lúa và đục bên trong làm cản trở sự sinh trưởng bình thường của cây.",
+  "dau_hieu": [
+   "Trên lúa giai đoạn đẻ nhánh: dảnh lúa bị hại có lá nõn héo vàng rồi khô, rút nhẹ là đứt (gọi là 'dảnh héo' hay 'nõn héo').",
+   "Trên lúa giai đoạn làm đòng - trổ: sâu đục vào trong thân gây hiện tượng bông bạc (bông trắng, lép hoàn toàn, rút nhẹ là đứt).",
+   "Khi chẻ thân lúa ra sẽ thấy bên trong thân bị rỗng do sâu ăn, có thể thấy phân sâu hoặc con sâu non màu vàng ngà."
+  ],
+  "bac1_canh_tac": [
+   "Sau thu hoạch cày lật, vùi gốc rạ để diệt sâu, nhộng còn trong gốc.",
+   "Gieo cấy tập trung, đồng loạt theo lịch thời vụ của địa phương.",
+   "Ngắt ổ trứng trên lá khi làm cỏ, dặm lúa; theo dõi bướm vào đèn để biết lứa sâu.",
+   "Bảo vệ thiên địch (ong ký sinh trứng)."
+  ],
+  "bac2_sinh_hoc": {
+   "thuoc": [
+    "Enasin 32WP hoặc TP-Thần tốc 16.000 IU (vi khuẩn Bacillus thuringiensis – Bt) – thuốc sinh học"
+   ],
+   "cach_lam": "Thuốc Bt phun khi trứng sắp nở, sâu non mới nở.",
+   "lieu": "Liều theo nhãn trên bao bì; cần xác nhận với cán bộ BVTV."
+  },
+  "bac3_thuoc": [
+   {
+    "ten": "Virtako 40WG",
+    "hoat_chat": "Chlorantraniliprole 200g/kg + Thiamethoxam 200g/kg",
+    "cach_dung": "phun",
+    "lieu_moi_binh_16l": "",
+    "lieu_dang_ky": "37,5-75 g/ha",
+    "cach_ly_ngay": 7,
+    "ghi_chu": "Phun sau khi bướm ra rộ. Hồ sơ đăng ký không ghi lượng nước/ha nên chưa quy đổi được liều/bình 16 lít: cần xác nhận với cán bộ BVTV hoặc xem nhãn trên gói.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/virtako-40wg.html"
+   },
+   {
+    "ten": "Prevathon 200SC",
+    "hoat_chat": "Chlorantraniliprole 200g/l",
+    "cach_dung": "phun",
+    "lieu_moi_binh_16l": "6 ml (quy đổi từ 0,15 lít/ha, 400 lít nước/ha)",
+    "cach_ly_ngay": 7,
+    "ghi_chu": "Phun khi mật độ khoảng 1 ổ trứng/m2 hoặc khi bướm ra rộ khoảng 5-6 ngày.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/prevathon-200sc.html"
+   },
+   {
+    "ten": "Prevathon 35WG",
+    "hoat_chat": "Chlorantraniliprole 35%",
+    "cach_dung": "phun",
+    "lieu_moi_binh_16l": "1,3-3 g (quy đổi từ 50-60 g/ha, 320-600 lít nước/ha)",
+    "cach_ly_ngay": 3,
+    "ghi_chu": "Phun khi sâu tuổi 1-2.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/prevathon-35wg.html"
+   },
+   {
+    "ten": "Radiant 60SC",
+    "hoat_chat": "Spinetoram 60g/l",
+    "cach_dung": "phun",
+    "lieu_moi_binh_16l": "8-15 ml (quy đổi từ 0,2-0,3 lít/ha, 320-400 lít nước/ha)",
+    "cach_ly_ngay": 3,
+    "ghi_chu": "Phun khi sâu tuổi 1-2.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/radiant-60sc.html"
+   },
+   {
+    "ten": "Sago-Super 3GR",
+    "hoat_chat": "Chlorpyrifos Methyl (thuốc hạt 3GR)",
+    "cach_dung": "rải",
+    "lieu_moi_binh_16l": "Không pha bình (thuốc hạt rải trực tiếp). Liều đăng ký 15-20 kg/ha.",
+    "cach_ly_ngay": 14,
+    "ghi_chu": "Rắc khi bướm bắt đầu xuất hiện.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/sago-super-3gr.html"
+   }
+  ],
+  "luu_y": [
+   "Virtako 40WG hoặc Prevathon 5SC, phun khi bướm ra rộ hoặc thấy xác bướm rớt lác đác trên mặt ruộng (trước khi sâu chui vào thân). Hai thuốc cùng nhóm Diamide: không dùng nhóm này quá 2 lần/vụ."
+  ],
+  "thoi_tiet_tranh": [
+   "Không phun khi trời đang mưa hoặc sắp mưa.",
+   "Không phun khi gió to.",
+   "Không phun lúc nắng gắt giữa trưa; phun sáng sớm hoặc chiều mát."
+  ],
+  "bao_ho": [
+   "Đeo khẩu trang, găng tay, kính, mặc áo dài tay, quần dài, đi ủng khi pha, phun hoặc rải thuốc hạt.",
+   "Thuốc trừ sâu độc với ong và cá: không rửa bình, đổ thuốc thừa xuống ao, suối.",
+   "Tắm rửa, giặt quần áo ngay sau khi phun.",
+   "Học sinh không tự pha, phun hoặc rải thuốc; việc này do người lớn thực hiện."
+  ],
+  "nguon": [
+   "Thông tư 75/2025/TT-BNNMT, Phụ lục I: https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/12/75-bnnmt-pl1.pdf (Enasin 32WP, TP-Thần tốc: sâu đục thân/lúa)",
+   "Virtako 40WG: https://www.syngenta.com.vn/product/crop-protection/thuoc-tru-sau/virtako-40wg/1000",
+   "Prevathon: https://ag.fmc.com/vn/vi/products/thuoc-tru-sau/prevathon-sc",
+   "Virtako 40WG: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/virtako-40wg.html",
+   "Prevathon 200SC: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/prevathon-200sc.html",
+   "Prevathon 35WG: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/prevathon-35wg.html",
+   "Radiant 60SC: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/radiant-60sc.html",
+   "Sago-Super 3GR: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/sago-super-3gr.html"
+  ]
+ },
+ "mia_gi_sat": {
+  "ten": "Mía bị gỉ sắt",
+  "cay": "mia",
+  "loai": "benh",
+  "nguyen_nhan": "Bệnh gỉ sắt do nấm Puccinia kuehnii (gỉ sắt cam) hoặc Puccinia melanocephala (gỉ sắt nâu) gây ra, phát triển mạnh trong điều kiện ẩm độ cao, nhiệt độ 20-28°C, gió giúp bào tử lan truyền.",
+  "dau_hieu": [
+   "Lá xuất hiện các đốm nhỏ màu vàng cam hoặc nâu đỏ, giống màu gỉ sắt.",
+   "Mặt dưới lá có các đốm phấn màu vàng cam (bào tử nấm).",
+   "Lá bị nhiễm nặng sẽ khô, héo và chết sớm.",
+   "Giảm khả năng quang hợp, cây sinh trưởng kém, năng suất giảm."
+  ],
+  "bac1_canh_tac": [
+   "Trồng giống mía chống chịu gỉ sắt được khuyến cáo ở địa phương; không lấy hom giống từ ruộng bị bệnh nặng.",
+   "Bón phân cân đối, không bón thừa đạm; bổ sung kali.",
+   "Trồng mật độ hợp lý, làm cỏ, bóc lá già cho ruộng thông thoáng.",
+   "Thu gom, tiêu hủy lá bệnh; vệ sinh ruộng sau thu hoạch.",
+   "Khi bệnh lan rộng, báo ngay cán bộ BVTV hoặc khuyến nông xã để được hướng dẫn."
+  ],
+  "bac2_sinh_hoc": null,
+  "bac3_thuoc": [],
+  "luu_y": [
+   "Trong Phụ lục I Thông tư 75/2025 không tìm thấy thuốc nào đăng ký trừ bệnh gỉ sắt trên mía. Các thuốc trong dữ liệu cũ (Tilt 250EC, Folicur 250EW, Azoxystrobin) không đăng ký cho mía nên đã bỏ. Cần xác nhận với cán bộ BVTV."
+  ],
+  "thoi_tiet_tranh": [
+   "Không phun khi trời đang mưa hoặc sắp mưa.",
+   "Không phun khi gió to (bào tử và thuốc đều dễ bay xa).",
+   "Không phun lúc nắng gắt giữa trưa."
+  ],
+  "bao_ho": [
+   "Đeo khẩu trang, găng tay, kính, mặc áo dài tay, quần dài khi làm trong ruộng mía (lá mía sắc).",
+   "Học sinh không tự pha và phun thuốc; việc này do người lớn thực hiện."
+  ],
+  "nguon": [
+   "Thông tư 75/2025/TT-BNNMT, Phụ lục I: https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/12/75-bnnmt-pl1.pdf (phần thuốc trừ bệnh không có dòng nào đăng ký trên mía)"
+  ]
+ },
+ "mia_khoe_manh": {
+  "ten": "Mía khỏe mạnh",
+  "cay": "mia",
+  "loai": "khoe",
+  "nguyen_nhan": "",
+  "dau_hieu": [],
+  "loi_khuyen": "Không cần xử lý, cây mía đang khỏe mạnh. Duy trì chế độ chăm sóc và bón phân hợp lý."
+ },
+ "mia_thoi_do": {
+  "ten": "Mía bị thối đỏ",
+  "cay": "mia",
+  "loai": "benh",
+  "nguyen_nhan": "Bệnh thối đỏ do nấm Colletotrichum falcatum gây ra, lây chủ yếu qua hom giống bị bệnh, xâm nhập qua vết thương do sâu đục thân hoặc tác động cơ học. Phát triển trong điều kiện ẩm ướt và cây bị stress.",
+  "dau_hieu": [
+   "Các vệt đỏ xuất hiện dọc theo gân chính của lá.",
+   "Ban đầu là những đốm nhỏ màu đỏ li ti. Sau đó, các đốm này lan rộng ra thành những vệt màu đỏ rực hoặc đỏ sẫm kéo dài dọc theo gân lá.",
+   "Khi bệnh nặng, ở giữa vệt đỏ thường có màu trắng xám, bên trên có thể xuất hiện các hạt nhỏ màu đen (là các ổ bào tử nấm).",
+   "Chẻ dọc thân mía thấy ruột có màu đỏ, xen các vệt trắng nằm ngang, có mùi chua.",
+   "Cây sinh trưởng kém, lá vàng héo dần và có thể chết.",
+   "Năng suất giảm mạnh, hàm lượng đường thấp, không đạt yêu cầu thu hoạch."
+  ],
+  "bac1_canh_tac": [
+   "Dùng hom giống sạch bệnh, lấy từ ruộng không bị thối đỏ; chẻ thử vài hom, thấy ruột đỏ thì loại bỏ cả lô.",
+   "Trồng giống mía chống chịu bệnh được khuyến cáo ở địa phương.",
+   "Nhổ bỏ cả bụi mía bệnh, mang ra khỏi ruộng tiêu hủy; không để gốc bệnh làm mía lưu gốc.",
+   "Phòng trừ sâu đục thân mía để hạn chế vết thương (hỏi cán bộ BVTV chọn thuốc đã đăng ký trừ sâu đục thân trên mía).",
+   "Làm rãnh thoát nước, tránh úng; luân canh với cây trồng khác ở ruộng bị bệnh nặng."
+  ],
+  "bac2_sinh_hoc": null,
+  "bac3_thuoc": [],
+  "luu_y": [
+   "Carbendazim và Benomyl trong dữ liệu cũ đã bị loại khỏi danh mục từ năm 2017, KHÔNG được dùng. Mancozeb không đăng ký trên mía. Trong Phụ lục I Thông tư 75/2025 không tìm thấy thuốc nào đăng ký trừ thối đỏ trên mía. Cần xác nhận với cán bộ BVTV."
+  ],
+  "thoi_tiet_tranh": [
+   "Không phun hoặc rải thuốc khi trời đang mưa hoặc sắp mưa.",
+   "Không phun khi gió to, không phun lúc nắng gắt giữa trưa."
+  ],
+  "bao_ho": [
+   "Đeo găng tay khi nhổ, chặt cây bệnh; mặc áo dài tay, quần dài.",
+   "Học sinh không tự pha và dùng thuốc; việc này do người lớn thực hiện."
+  ],
+  "nguon": [
+   "Thông tư 75/2025/TT-BNNMT, Phụ lục I: https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/12/75-bnnmt-pl1.pdf",
+   "Quyết định 03/QĐ-BNN-BVTV ngày 03/01/2017: https://english.luatvietnam.vn/decision-no-03-qd-bnn-bvtv-dated-january-03-2017-of-the-ministry-of-agriculture-and-rural-development-on-removal-of-agrochemicals-containing-carbend-111600-doc1.html"
+  ]
+ },
+ "ngo_chay_la": {
+  "ten": "Ngô cháy lá (đốm lá lớn)",
+  "cay": "ngo",
+  "loai": "benh",
+  "nguyen_nhan": "Bệnh cháy lá ngô (đốm lá lớn) do nấm Exserohilum turcicum (syn. Helminthosporium turcicum) gây ra, phát triển mạnh trong điều kiện ẩm độ cao, nhiệt độ 18-27°C và mưa nhiều.",
+  "dau_hieu": [
+   "Lá xuất hiện các vết bệnh dài hình thoi hoặc elip, màu xám đến nâu xám.",
+   "Vết bệnh có viền màu nâu sẫm hoặc đỏ nâu.",
+   "Vết bệnh lan rộng và có thể chiếm phần lớn diện tích lá, làm lá khô và chết.",
+   "Ảnh hưởng nghiêm trọng đến quá trình quang hợp, giảm năng suất."
+  ],
+  "bac1_canh_tac": [
+   "Trồng giống ngô chống chịu bệnh được khuyến cáo ở địa phương.",
+   "Luân canh ngô với cây trồng khác (đậu, lạc); không trồng ngô liên tục nhiều vụ trên ruộng bị bệnh.",
+   "Thu gom, tiêu hủy hoặc cày vùi sâu thân lá ngô bệnh sau thu hoạch.",
+   "Trồng mật độ hợp lý, bón phân cân đối, không thừa đạm."
+  ],
+  "bac2_sinh_hoc": null,
+  "bac3_thuoc": [
+   {
+    "ten": "Quilt 200SE",
+    "hoat_chat": "Azoxystrobin 75g/l + Propiconazole 125g/l",
+    "cach_dung": "phun",
+    "lieu_moi_binh_16l": "64-80 ml (quy đổi từ 2,0 lít/ha, 400-500 lít nước/ha)",
+    "cach_ly_ngay": 7,
+    "ghi_chu": "Đăng ký trên ngô (đốm lá lớn). Phun khi bệnh xuất hiện.",
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/quilt-200se.html"
+   },
+   {
+    "ten": "Amistar Top 325SC",
+    "hoat_chat": "Azoxystrobin 200g/l + Difenoconazole 125g/l",
+    "cach_dung": "phun",
+    "lieu_moi_binh_16l": "20 ml (theo trang Syngenta Việt Nam; phun 2,5 bình/1.000 m²)",
+    "cach_ly_ngay": 10,
+    "ghi_chu": "Phụ lục I Thông tư 75/2025 có ghi đăng ký 'đốm lá lớn/ngô', nhưng chưa tìm được liều và thời gian cách ly cho ngô: cần xác nhận với cán bộ BVTV hoặc xem nhãn trên chai. Số liệu từ trang nhà sản xuất, cần đối chiếu nhãn.",
+    "nguon": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/12/75-bnnmt-pl1.pdf"
+   }
+  ],
+  "luu_y": [],
+  "thoi_tiet_tranh": [
+   "Không phun khi trời đang mưa hoặc sắp mưa.",
+   "Không phun khi gió to.",
+   "Không phun lúc nắng gắt giữa trưa; phun sáng sớm hoặc chiều mát."
+  ],
+  "bao_ho": [
+   "Đeo khẩu trang, găng tay, kính, mặc áo dài tay, quần dài, đi ủng khi pha và phun.",
+   "Ngô cao, thuốc dễ rơi vào mặt: luôn đeo kính và khẩu trang.",
+   "Tắm rửa, giặt quần áo ngay sau khi phun; không rửa bình xuống suối.",
+   "Học sinh không tự pha và phun thuốc; việc này do người lớn thực hiện."
+  ],
+  "nguon": [
+   "Thông tư 75/2025/TT-BNNMT, Phụ lục I: https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/12/75-bnnmt-pl1.pdf",
+   "Amistar Top 325SC: https://www.syngenta.com.vn/product/crop-protection/thuoc-tru-benh/amistar-top-325sc/1000",
+   "Quilt 200SE: https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/quilt-200se.html",
+   "Amistar Top 325SC: https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/12/75-bnnmt-pl1.pdf"
+  ]
+ },
+ "ngo_khoe_manh": {
+  "ten": "Ngô khỏe mạnh",
+  "cay": "ngo",
+  "loai": "khoe",
+  "nguyen_nhan": "",
+  "dau_hieu": [],
+  "loi_khuyen": "Không cần xử lý, cây ngô đang khỏe mạnh. Duy trì chế độ chăm sóc và theo dõi thường xuyên."
+ }
+}

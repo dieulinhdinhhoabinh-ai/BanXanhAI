@@ -1,0 +1,561 @@
+/* Bản Xanh AI – chẩn đoán bệnh cây trồng, điều trị an toàn, tiết kiệm.
+   Chạy hoàn toàn trên trình duyệt (TensorFlow.js), không cần máy chủ.
+   Mô hình AI giữ nguyên (MobileNetV2, 14 trạng thái); bản này nâng cấp phần xử lý sau chẩn đoán. */
+(function () {
+  'use strict';
+
+  // ================== CẤU HÌNH ==================
+  const MODEL_URL = 'model/model.json';
+  const MODEL_CACHE = 'indexeddb://banxanhai-model-v1';
+  const INPUT_SIZE = 224;
+  const NGUONG_THAP = 0.60, NGUONG_CAO = 0.80;
+  const KHOA_LICH_SU = 'banxanh_lichsu_v1', KHOA_SO = 'banxanh_so_v1', KHOA_DEM = 'banxanh_dem_v1';
+  const LICH_SU_TOI_DA = 15;
+  const M2_MOI_SAO = 360;                 // sào Bắc Bộ
+  // ngưỡng kiểm tra ảnh (đo trên ảnh 224×224, giá trị 0–1)
+  const ANH_TOI = 0.16, ANH_CHOI = 0.88, ANH_MO = 0.0016;
+
+  const CAC_LOP = [
+    'benh_loet_chanh', 'cam_bi_xi_mu', 'cam_khoe_manh', 'chanh_khoe_manh', 'chanh_vang_la',
+    'lua_bi_nam', 'lua_binh_thuong', 'lua_sau_cuon_la', 'lua_sau_duc_than',
+    'mia_gi_sat', 'mia_khoe_manh', 'mia_thoi_do', 'ngo_chay_la', 'ngo_khoe_manh'
+  ];
+  const CAY_CUA_LOP = (l) => l.startsWith('lua') ? 'lua' : l.startsWith('ngo') ? 'ngo' : l.startsWith('mia') ? 'mia' : 'cammuoi';
+  const TEN_CAY = { lua: 'Lúa', ngo: 'Ngô', mia: 'Mía', cammuoi: 'Cam, chanh', tatca: 'Chưa rõ' };
+  const GOI_Y_CHUP = {
+    tatca: 'Chụp gần, rõ vết bệnh, đủ sáng. Mỗi ảnh chỉ một lá hoặc một đoạn thân.',
+    lua: 'Lúa: chụp rõ lá bị bệnh hoặc bẹ, thân lúa sát gốc.',
+    ngo: 'Ngô: chụp cả phiến lá có vết bệnh, không bị che khuất.',
+    mia: 'Mía: chụp lá có đốm hoặc vệt bệnh, chụp mặt dưới lá nếu có phấn.',
+    cammuoi: 'Cam: chụp rõ thân, gốc chỗ chảy nhựa. Chanh: chụp lá hoặc quả.'
+  };
+
+  // ================== TIỆN ÍCH ==================
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const docLuu = (k, md) => { try { return JSON.parse(localStorage.getItem(k)) ?? md; } catch (e) { return md; } };
+  const ghiLuu = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  const homNay = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const gioVN = (t) => new Date(t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+  const soVN = (v, sl = 1) => v.toLocaleString('vi-VN', { maximumFractionDigits: v < 10 ? sl : 0 });
+  const tienVN = (v) => Math.round(v).toLocaleString('vi-VN') + ' đ';
+
+  function thongBao(chu) {
+    const el = $('thongBao'); el.textContent = chu; el.style.display = 'block';
+    clearTimeout(thongBao._t); thongBao._t = setTimeout(() => { el.style.display = 'none'; }, 3500);
+  }
+
+  // ================== ĐIỀU HƯỚNG ==================
+  function moMan(id) {
+    document.querySelectorAll('.man').forEach((m) => m.classList.toggle('hien', m.id === id));
+    document.querySelectorAll('nav.duoi button').forEach((b) => {
+      if (b.dataset.man === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    if (id === 'man-so') veSo();
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('nav.duoi button').forEach((b) => b.addEventListener('click', () => moMan(b.dataset.man)));
+
+  // ================== NẠP MÔ HÌNH + KHO TRI THỨC ==================
+  let moHinh = null, kho = {}, dangXuLy = false;
+
+  function trangThai(chu, loai) {
+    $('trangThaiChu').textContent = chu;
+    $('trangThai').classList.toggle('loi', loai === 'loi');
+  }
+  function batNutChup(bat) {
+    ['nutChup', 'nutChon'].forEach((id) => $(id).setAttribute('aria-disabled', bat ? 'false' : 'true'));
+  }
+
+  async function napTatCa() {
+    try { kho = await (await fetch('dieu_tri.json', { cache: 'no-cache' })).json(); }
+    catch (e) { console.warn('Không đọc được dieu_tri.json', e); }
+    napDanhSachThuoc();
+    veLichSu();          // vẽ lại lịch sử khi đã có tên bệnh tiếng Việt
+
+    await tf.ready();
+    try {
+      moHinh = await tf.loadLayersModel(MODEL_CACHE);
+    } catch (e) {
+      trangThai('Đang tải AI lần đầu (khoảng 10 MB). Lần sau mất sóng vẫn dùng được.');
+      moHinh = await tf.loadLayersModel(MODEL_URL, { onProgress: (p) => { $('thanhTai').style.width = Math.round(p * 100) + '%'; } });
+      try { await moHinh.save(MODEL_CACHE); } catch (e2) { console.warn('Không lưu được mô hình', e2); }
+    }
+    tf.tidy(() => moHinh.predict(tf.zeros([1, INPUT_SIZE, INPUT_SIZE, 3])).dataSync());
+    trangThai('AI đã sẵn sàng, dùng được cả khi mất sóng.');
+    $('thanhTai').parentElement.style.display = 'none';
+    setTimeout(() => { $('trangThai').style.display = 'none'; }, 3500);
+    batNutChup(true);
+  }
+
+  // ================== ĐỌC ẢNH (giữ nguyên cách lấy mẫu của bản gốc) ==================
+  async function giaiMaAnh(file) {
+    if (window.createImageBitmap) { try { return await createImageBitmap(file); } catch (e) { /* thử cách khác */ } }
+    return await new Promise((ok, loi) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => ok(img); img.onerror = () => { URL.revokeObjectURL(url); loi(new Error('decode')); };
+      img.src = url;
+    });
+  }
+  const kichThuoc = (s) => ({ w: s.naturalWidth || s.width, h: s.naturalHeight || s.height });
+  function chiSoGanNhat(n) {
+    const s = n / INPUT_SIZE, idx = new Int32Array(INPUT_SIZE); let v = 0.5 * s;
+    for (let i = 0; i < INPUT_SIZE; i++) { idx[i] = Math.min(n - 1, Math.floor(v)); v += s; }
+    return idx;
+  }
+  function anhThanhSo(src) {
+    const { w, h } = kichThuoc(src), MAXPIX = 16000000;
+    let fw = w, fh = h; const c = document.createElement('canvas');
+    if (w * h > MAXPIX) { const s = Math.sqrt(MAXPIX / (w * h)); fw = Math.floor(w * s); fh = Math.floor(h * s); }
+    c.width = fw; c.height = fh;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(src, 0, 0, fw, fh);
+    const out = new Float32Array(INPUT_SIZE * INPUT_SIZE * 3), xs = chiSoGanNhat(fw), ys = chiSoGanNhat(fh);
+    let k = 0;
+    for (let y = 0; y < INPUT_SIZE; y++) {
+      const row = ctx.getImageData(0, ys[y], fw, 1).data;
+      for (let x = 0; x < INPUT_SIZE; x++) { const i = xs[x] * 4; out[k++] = row[i] / 255; out[k++] = row[i + 1] / 255; out[k++] = row[i + 2] / 255; }
+    }
+    return out;
+  }
+  function anhNho(src, canh) {
+    const { w, h } = kichThuoc(src), s = Math.min(1, canh / Math.max(w, h));
+    const c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.82);
+  }
+
+  // Kiểm tra chất lượng ảnh: độ sáng trung bình và độ nét (phương sai Laplace trên ảnh xám)
+  function kiemTraAnh(px) {
+    const N = INPUT_SIZE, g = new Float32Array(N * N); let tong = 0;
+    for (let i = 0; i < N * N; i++) { g[i] = 0.299 * px[i * 3] + 0.587 * px[i * 3 + 1] + 0.114 * px[i * 3 + 2]; tong += g[i]; }
+    const sang = tong / (N * N);
+    let s = 0, s2 = 0, n = 0;
+    for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+      const i = y * N + x, L = g[i - N] + g[i + N] + g[i - 1] + g[i + 1] - 4 * g[i];
+      s += L; s2 += L * L; n++;
+    }
+    const net = s2 / n - (s / n) ** 2;
+    const loi = [];
+    if (sang < ANH_TOI) loi.push('Ảnh hơi tối. Chụp lại chỗ có ánh sáng tự nhiên.');
+    if (sang > ANH_CHOI) loi.push('Ảnh bị chói. Tránh chụp ngược sáng hoặc nắng gắt.');
+    if (net < ANH_MO) loi.push('Ảnh có vẻ bị mờ. Giữ chắc tay, chạm vào lá trên màn hình để lấy nét rồi chụp lại.');
+    return { sang, net, loi };
+  }
+
+  // ================== CHẨN ĐOÁN ==================
+  function duDoan(px) {
+    return tf.tidy(() => Array.from(moHinh.predict(tf.tensor4d(px, [1, INPUT_SIZE, INPUT_SIZE, 3])).dataSync()));
+  }
+  const mucTuXacSuat = (p) => p < NGUONG_THAP ? 'THAP' : (p < NGUONG_CAO ? 'TB' : 'CAO');
+
+  /* Khi bà con chọn đúng loại cây, AI chỉ so trong các trạng thái của cây đó.
+     % tin cậy vẫn là xác suất gốc của AI (không phóng đại). Nếu ảnh không giống cây đã chọn thì cảnh báo. */
+  function phanTich(xs, cay) {
+    const thuTu = xs.map((v, i) => i).sort((a, b) => xs[b] - xs[a]);
+    const caoNhat = thuTu[0];
+    let ungVien = thuTu, khongKhop = null;
+    if (cay !== 'tatca') {
+      ungVien = thuTu.filter((i) => CAY_CUA_LOP(CAC_LOP[i]) === cay);
+      const tongCay = ungVien.reduce((t, i) => t + xs[i], 0);
+      if (tongCay < 0.5) khongKhop = { cayDaChon: TEN_CAY[cay], giongCay: TEN_CAY[CAY_CUA_LOP(CAC_LOP[caoNhat])], ten: tenLop(CAC_LOP[caoNhat]) };
+    }
+    const chinh = ungVien[0];
+    const tinCay = xs[chinh];
+    const muc = khongKhop ? 'THAP' : mucTuXacSuat(tinCay);
+    return {
+      nhan: CAC_LOP[chinh], tinCay, muc, khongKhop,
+      khac: ungVien.slice(1, 3).map((i) => ({ nhan: CAC_LOP[i], p: xs[i] })).filter((x) => x.p >= 0.03)
+    };
+  }
+  const tenLop = (nhan) => (kho[nhan] && kho[nhan].ten) || nhan;
+
+  async function chanDoan(file) {
+    if (!file || dangXuLy) return;
+    if (!moHinh) { thongBao('AI chưa tải xong, chờ vài giây rồi thử lại.'); return; }
+    if (!/^image\//.test(file.type || 'image/')) { veLoi('Tệp đã chọn không phải ảnh. Hãy chọn ảnh JPG hoặc PNG.'); return; }
+    dangXuLy = true; batNutChup(false);
+    const kq = $('ketQua');
+    kq.innerHTML = '<div class="dang-xem"><div class="vong"></div>AI đang xem ảnh…</div>';
+    kq.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    try {
+      const src = await giaiMaAnh(file);
+      await new Promise((r) => setTimeout(r, 30));
+      const t0 = performance.now();
+      const px = anhThanhSo(src);
+      const chatLuong = kiemTraAnh(px);
+      const xs = duDoan(px);
+      const cay = document.querySelector('input[name=cay]:checked').value;
+      const pt = phanTich(xs, cay);
+      const muc = (pt.muc === 'CAO' && chatLuong.loi.length) ? 'TB' : pt.muc;   // ảnh kém thì không báo mức cao
+      const lan = {
+        id: Date.now(), t: Date.now(), anh: anhNho(src, 640), cayChon: cay,
+        nhan: pt.nhan, tinCay: pt.tinCay, muc, khac: pt.khac, khongKhop: pt.khongKhop,
+        loiAnh: chatLuong.loi, ms: Math.round(performance.now() - t0)
+      };
+      if (src.close) src.close();
+      const ls = docLuu(KHOA_LICH_SU, []); ls.push(lan);
+      while (ls.length > LICH_SU_TOI_DA || (ls.length && !ghiLuu(KHOA_LICH_SU, ls))) ls.shift();
+      const dem = docLuu(KHOA_DEM, { kham: 0, khoe: 0 });
+      dem.kham++; if (kho[lan.nhan] && kho[lan.nhan].loai === 'khoe' && lan.muc !== 'THAP') dem.khoe++;
+      ghiLuu(KHOA_DEM, dem);
+      veKetQua(lan); veLichSu();
+    } catch (e) {
+      console.error(e);
+      veLoi('Không đọc được ảnh này. Hãy chọn ảnh JPG hoặc PNG, chụp rõ nét rồi thử lại.');
+    } finally {
+      dangXuLy = false; batNutChup(true);
+      $('anhChup').value = ''; $('anhChon').value = '';
+    }
+  }
+  function veLoi(chu) { $('ketQua').innerHTML = `<div class="bao do"><strong>Chưa khám được</strong>${esc(chu)}</div>`; }
+
+  // ================== MÁY TÍNH PHA THUỐC ==================
+  const doiSo = (s) => parseFloat(String(s).replace(/(\d)\.(\d{3})/g, '$1$2').replace(',', '.'));
+  function khoang(m) { const lo = doiSo(m[1]); const hi = m[2] ? doiSo(m[2]) : lo; return [lo, hi]; }
+  function docLieu(t) {
+    const chuoi = `${t.lieu_moi_binh_16l || ''} ${t.lieu_dang_ky || ''}`;
+    const r = {};
+    let m = String(t.lieu_moi_binh_16l || '').match(/^\s*([\d.,]+)(?:\s*-\s*([\d.,]+))?\s*(ml|g)\b/);
+    if (m) r.binh = { k: khoang(m), dv: m[3] };
+    m = chuoi.match(/([\d.,]+)(?:\s*-\s*([\d.,]+))?\s*(ml|g|lít|kg)\s*\/\s*ha/);
+    if (m) r.ha = { k: khoang(m), dv: m[3] };
+    m = chuoi.match(/([\d.,]+)(?:\s*-\s*([\d.,]+))?\s*lít nước\s*\/\s*ha/);
+    if (m) r.nuoc = khoang(m);
+    m = chuoi.match(/([\d.,]+)\s*bình\s*\/\s*1\.?000\s*m²/);
+    if (m) r.binhMoi1000 = doiSo(m[1]);
+    return r;
+  }
+  function veLuong(k, dv) {
+    let [lo, hi] = k;
+    if ((dv === 'ml' || dv === 'g') && hi >= 1000) { lo /= 1000; hi /= 1000; dv = dv === 'ml' ? 'lít' : 'kg'; }
+    const a = soVN(lo), b = soVN(hi);
+    return (a === b ? a : `${a}–${b}`) + ' ' + dv;
+  }
+  function tinhPha(t, m2) {
+    const L = docLieu(t), ha = m2 / 10000, cach = (t.cach_dung || '').toLowerCase(), kq = {};
+    const doiDv = (x) => (x.dv === 'lít' ? { k: x.k.map((v) => v * 1000), dv: 'ml' } : x.dv === 'kg' ? { k: x.k.map((v) => v * 1000), dv: 'g' } : x);
+    if (cach.includes('phun')) {
+      if (L.nuoc) kq.soBinh = L.nuoc.map((v) => (v * ha) / 16);
+      else if (L.binhMoi1000) kq.soBinh = [L.binhMoi1000 * m2 / 1000, L.binhMoi1000 * m2 / 1000];
+      if (L.ha) { const x = doiDv(L.ha); kq.tong = { k: x.k.map((v) => v * ha), dv: x.dv }; }
+      else if (L.binh && kq.soBinh) kq.tong = { k: [L.binh.k[0] * kq.soBinh[0], L.binh.k[1] * kq.soBinh[1]], dv: L.binh.dv };
+    } else if (cach.includes('rải') && L.ha) {
+      const x = doiDv(L.ha); kq.tong = { k: x.k.map((v) => v * ha), dv: x.dv };
+    }
+    kq.binh = L.binh;
+    return kq;
+  }
+
+  // ================== HIỂN THỊ KẾT QUẢ ==================
+  const ICON = {
+    loa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke-linecap="round"/></svg>',
+    so: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M12 9v6M9 12h6" stroke-linecap="round"/></svg>',
+    pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 4v11m-4-4 4 4 4-4" stroke-linecap="round"/><path d="M5 19h14" stroke-linecap="round"/></svg>'
+  };
+
+  function veKetQua(lan, moLai) {
+    const e = kho[lan.nhan] || { ten: lan.nhan, loai: 'benh' };
+    const pt = Math.floor(lan.tinCay * 100);
+    const chuaNhanRa = !!lan.khongKhop || lan.tinCay < 0.4;
+    const tenMuc = { CAO: 'mức cao', TB: 'mức trung bình', THAP: 'mức thấp' }[lan.muc];
+    const baoTruoc = [];
+    if (lan.khongKhop) baoTruoc.push(`<div class="bao do"><strong>Ảnh không giống cây ${esc(lan.khongKhop.cayDaChon.toLowerCase())}</strong>AI thấy ảnh giống ${esc(lan.khongKhop.giongCay.toLowerCase())} hơn (${esc(lan.khongKhop.ten)}). Kiểm tra lại đã chọn đúng cây chưa, hoặc chụp lại ảnh.</div>`);
+    if (lan.loiAnh && lan.loiAnh.length) baoTruoc.push(`<div class="bao vang"><strong>Ảnh chưa tốt lắm</strong>${lan.loiAnh.map(esc).join(' ')}</div>`);
+    if (lan.tinCay < 0.4 && !lan.khongKhop) baoTruoc.push('<div class="bao do"><strong>AI chưa nhận ra bệnh trên ảnh này</strong>Hãy chụp gần một lá (hoặc một đoạn thân) có vết bệnh, để lá chiếm gần hết khung hình, không chụp cả khóm cây.</div>');
+    else if (lan.muc === 'THAP' && !lan.khongKhop) baoTruoc.push('<div class="bao do"><strong>AI chưa chắc chắn</strong>Chụp lại ảnh rõ hơn ở góc khác, hoặc hỏi cán bộ kỹ thuật trước khi dùng thuốc.</div>');
+    else if (lan.muc === 'TB') baoTruoc.push('<div class="bao vang"><strong>Nên kiểm tra thêm</strong>Chụp thêm 1–2 ảnh ở lá khác để chắc chắn trước khi dùng thuốc.</div>');
+    if (e.loai === 'khoe' && lan.muc !== 'THAP') baoTruoc.push(`<div class="bao xanh"><strong>Cây khỏe, chưa cần phun thuốc</strong>${esc(e.loi_khuyen || 'Tiếp tục chăm sóc và thăm đồng thường xuyên.')}</div>`);
+
+    const khac = lan.khac && lan.khac.length
+      ? `<p class="kha-nang-khac">Khả năng khác: ${lan.khac.map((k) => `${esc(tenLop(k.nhan))} ${Math.floor(k.p * 100)}%`).join(', ')}</p>` : '';
+
+    const box = document.createElement('article');
+    box.className = 'kq';
+    box.innerHTML = `
+      <div class="kq-dau muc-${lan.muc}">
+        <img src="${lan.anh}" alt="Ảnh cây vừa khám">
+        <div>
+          <p class="kq-cay">${esc(TEN_CAY[CAY_CUA_LOP(lan.nhan)])}${moLai ? ', khám lúc ' + esc(gioVN(lan.t)) : ''}</p>
+          ${chuaNhanRa ? `<h2>Chưa nhận ra chắc chắn</h2><p class="co-the">Có thể là: ${esc(e.ten)}</p>` : `<h2>${esc(e.ten)}</h2>`}
+          <div class="do-tin" role="img" aria-label="Độ chắc chắn ${pt}%">
+            <div class="day" style="width:${Math.max(pt, 3)}%"></div><div class="moc" style="left:60%"></div><div class="moc" style="left:80%"></div>
+          </div>
+          <p class="muc-chu">AI chắc chắn ${pt}%, ${tenMuc}</p>
+        </div>
+      </div>
+      <div class="kq-than">
+        ${baoTruoc.join('')}
+        ${khac}
+        <div class="hanh-dong">
+          <button type="button" class="nut nut-nho" data-hd="doc">${ICON.loa}Đọc to</button>
+          <button type="button" class="nut nut-nho" data-hd="so">${ICON.so}Ghi vào sổ</button>
+          <button type="button" class="nut nut-nho" data-hd="pdf">${ICON.pdf}Tải báo cáo</button>
+        </div>
+        ${e.loai === 'khoe' ? '' : (chuaNhanRa
+          ? `<details class="tham-khao-them"><summary>Xem hướng dẫn cho “${esc(e.ten)}” để tham khảo</summary>${veChiTiet(e, lan)}</details>`
+          : veChiTiet(e, lan))}
+        <p class="tham-khao">Kết quả do AI đưa ra để tham khảo. Trước khi dùng thuốc, đọc kỹ nhãn trên bao bì và hỏi cán bộ BVTV hoặc khuyến nông xã khi chưa chắc chắn.</p>
+      </div>`;
+    const kq = $('ketQua'); kq.innerHTML = ''; kq.appendChild(box);
+    ganSuKien(box, lan, e);
+  }
+
+  function veChiTiet(e, lan) {
+    const dauHieu = (e.dau_hieu || []).map((d) => `<li>${esc(d)}</li>`).join('');
+    let h = `<details><summary>Dấu hiệu và nguyên nhân</summary><ul>${dauHieu}</ul><p>${esc(e.nguyen_nhan)}</p></details>`;
+    if (e.canh_bao) h += `<div class="bao do" style="margin-top:12px"><strong>${esc(e.canh_bao.tieu_de)}</strong>${esc(e.canh_bao.noi_dung)}</div>`;
+
+    h += `<section class="bac-thang"><h3>Xử lý theo 3 bậc</h3><p>Làm từ bậc 1. Chỉ lên bậc trên khi bệnh vẫn lan.</p>`;
+    // Bậc 1
+    h += `<div class="bac bac-1"><h4><b>1</b>Làm ngay, không cần thuốc</h4><ul>${(e.bac1_canh_tac || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+    // Bậc 2
+    if (e.bac2_sinh_hoc) {
+      const b2 = e.bac2_sinh_hoc;
+      h += `<div class="bac bac-2"><h4><b>2</b>Thuốc sinh học, ít hại người và thiên địch</h4>
+        ${b2.cach_lam ? `<p>${esc(b2.cach_lam)}</p>` : ''}
+        ${(b2.thuoc || []).length ? `<ul>${b2.thuoc.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        <p class="ghi">${esc(b2.lieu)}</p></div>`;
+    } else if (e.phan_bon) {
+      h += `<div class="bac bac-2"><h4><b>2</b>Bổ sung dinh dưỡng đúng loại</h4><ul>${e.phan_bon.danh_sach.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="ghi">${esc(e.phan_bon.ghi_chu)}</p></div>`;
+    }
+    // Bậc 3
+    const thuoc = e.bac3_thuoc || [];
+    h += `<div class="bac bac-3"><h4><b>${e.bac2_sinh_hoc || e.phan_bon ? 3 : 2}</b>Thuốc hóa học, chỉ khi thật cần</h4>`;
+    if (!thuoc.length) {
+      h += `<p>Chưa có thuốc nào được đăng ký cho bệnh này trên cây này. Không tự ý dùng thuốc của cây khác; báo cán bộ BVTV khi bệnh lan rộng.</p>`;
+      (e.luu_y || []).forEach((x) => { h += `<p class="ghi">${esc(x)}</p>`; });
+    } else if (lan.muc === 'THAP') {
+      h += `<div class="khoa" data-khoa><p>AI chưa chắc chắn nên chưa hiện liều thuốc hóa học, tránh phun nhầm. Hãy làm bậc 1, chụp lại ảnh rõ hơn hoặc hỏi cán bộ kỹ thuật.</p>
+            <button type="button" class="nut" data-hd="mokhoa">Tôi đã hỏi cán bộ, cho xem để tham khảo</button></div>
+            <div data-thuoc hidden></div>`;
+    } else {
+      h += `<div data-thuoc></div>`;
+    }
+    h += `</div></section>`;
+    h += `<details><summary>Thời tiết khi phun và đồ bảo hộ</summary><ul>${[...(e.thoi_tiet_tranh || []), ...(e.bao_ho || [])].map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
+    return h;
+  }
+
+  function veThuoc(vung, e, lan) {
+    const coLoc = !!e.phan_biet;
+    vung.innerHTML = `
+      ${coLoc ? `<p style="font-weight:700">${esc(e.phan_biet.tieu_de)}</p>
+        <div class="loc-benh" role="group">${e.phan_biet.lua_chon.map((x) => `<button type="button" aria-pressed="false" data-loc="${x.ma}">${esc(x.ten)}</button>`).join('')}
+        <button type="button" aria-pressed="true" data-loc="">Chưa rõ</button></div>
+        <ul class="ghi" style="padding-left:20px;margin-bottom:8px">${e.phan_biet.lua_chon.map((x) => `<li><b>${esc(x.ten)}:</b> ${esc(x.dau_hieu)}</li>`).join('')}</ul>` : ''}
+      <div class="may-tinh">
+        <div><label for="dt-${lan.id}">Diện tích cần phun</label>
+          <div class="o-nhap"><input type="number" id="dt-${lan.id}" value="1" min="0" step="0.1" inputmode="decimal">
+          <select aria-label="Đơn vị diện tích" id="dv-${lan.id}"><option value="sao">sào</option><option value="m2">m²</option><option value="ha">ha</option></select></div></div>
+        <div><label for="th-${lan.id}">Ngày dự kiến thu hoạch</label><input type="date" id="th-${lan.id}"></div>
+        <p class="ghi">Chỉ phun phần ruộng, vườn bị bệnh là đã bớt được thuốc và tiền. 1 sào = 360 m².</p>
+      </div>
+      <div data-ds></div>
+      ${(e.luu_y || []).map((x) => `<p class="ghi">${esc(x)}</p>`).join('')}`;
+
+    const tinh = () => {
+      const so = doiSo($(`dt-${lan.id}`).value) || 0, dv = $(`dv-${lan.id}`).value;
+      const m2 = dv === 'sao' ? so * M2_MOI_SAO : dv === 'ha' ? so * 10000 : so;
+      const ngayThu = $(`th-${lan.id}`).value;
+      const conNgay = ngayThu ? Math.ceil((new Date(ngayThu) - new Date(homNay())) / 86400000) : null;
+      const loc = coLoc ? (vung.querySelector('[data-loc][aria-pressed="true"]') || {}).dataset?.loc : '';
+      const ds = (e.bac3_thuoc || []).filter((t) => !loc || (t.dung_cho || []).includes(loc));
+      vung.querySelector('[data-ds]').innerHTML = ds.map((t) => {
+        const p = tinhPha(t, m2), dong = [];
+        if (p.binh) dong.push(['Pha', `${veLuong(p.binh.k, p.binh.dv)} cho 1 bình 16 lít`]);
+        else if (t.lieu_moi_binh_16l) dong.push(['Cách pha', t.lieu_moi_binh_16l]);
+        else if (t.lieu_dang_ky) dong.push(['Liều đăng ký', t.lieu_dang_ky]);
+        else dong.push(['Cách pha', 'Xem nhãn trên bao bì']);
+        if (t.cach_dung) dong.push(['Cách dùng', t.cach_dung]);
+        if (t.doi_tuong) dong.push(['Trừ', t.doi_tuong]);
+        dong.push(['Cách ly', t.cach_ly_ngay != null ? `${t.cach_ly_ngay} ngày trước thu hoạch` : 'Xem nhãn']);
+        let tong = '';
+        if (m2 > 0 && (p.soBinh || p.tong)) {
+          const phan = [];
+          if (p.soBinh) { const a = soVN(p.soBinh[0]), b = soVN(p.soBinh[1]); phan.push(`cần khoảng ${a === b ? a : a + '–' + b} bình 16 lít`); }
+          if (p.tong) phan.push(`tổng ${veLuong(p.tong.k, p.tong.dv)} thuốc`);
+          tong = `<div class="tong">Với ${soVN(so)} ${dv === 'sao' ? 'sào' : dv === 'ha' ? 'ha' : 'm²'}: ${phan.join(', ')}.</div>`;
+        }
+        const cam = (conNgay != null && t.cach_ly_ngay != null && conNgay < t.cach_ly_ngay)
+          ? `<div class="cam">Không dùng thuốc này: còn ${Math.max(conNgay, 0)} ngày đến thu hoạch, thuốc cần cách ly ${t.cach_ly_ngay} ngày.</div>` : '';
+        return `<div class="thuoc"><h5>${esc(t.ten)}</h5><p class="hc">${esc(t.hoat_chat || '')}</p>
+          <dl>${dong.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${tong}${cam}
+          ${t.ghi_chu ? `<p class="ghi">${esc(t.ghi_chu)}</p>` : ''}
+          ${t.nguon ? `<p class="nguon"><a href="${esc(t.nguon)}" target="_blank" rel="noopener">Nguồn đăng ký thuốc</a></p>` : ''}</div>`;
+      }).join('') || '<p class="ghi">Chọn đúng loại bệnh ở trên để xem thuốc phù hợp.</p>';
+    };
+    vung.addEventListener('input', tinh);
+    vung.addEventListener('change', tinh);
+    vung.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-loc]'); if (!b) return;
+      vung.querySelectorAll('[data-loc]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      tinh();
+    });
+    tinh();
+  }
+
+  function ganSuKien(box, lan, e) {
+    const vung = box.querySelector('[data-thuoc]');
+    if (vung && !vung.hidden) veThuoc(vung, e, lan);
+    box.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-hd]'); if (!b) return;
+      const hd = b.dataset.hd;
+      if (hd === 'mokhoa') { box.querySelector('[data-khoa]').remove(); vung.hidden = false; veThuoc(vung, e, lan); }
+      if (hd === 'doc') docTo(lan, e);
+      if (hd === 'so') moSoTuKetQua(lan, e);
+      if (hd === 'pdf') taiBaoCao(lan, e);
+    });
+  }
+
+  // ================== ĐỌC TO ==================
+  function docTo(lan, e) {
+    if (!('speechSynthesis' in window)) { thongBao('Điện thoại này chưa hỗ trợ đọc to.'); return; }
+    speechSynthesis.cancel();
+    const muc = { CAO: 'cao', TB: 'trung bình', THAP: 'thấp' }[lan.muc];
+    let loi = `Kết quả: ${e.ten}. AI chắc chắn ${Math.floor(lan.tinCay * 100)} phần trăm, mức ${muc}. `;
+    if (lan.khongKhop || lan.tinCay < 0.4) loi = 'AI chưa nhận ra bệnh trên ảnh này. Hãy chụp gần một lá có vết bệnh rồi thử lại. ';
+    else if (e.loai === 'khoe') loi += 'Cây khỏe, chưa cần phun thuốc. ';
+    else {
+      if (lan.muc !== 'CAO') loi += 'Nên chụp thêm ảnh hoặc hỏi cán bộ kỹ thuật trước khi dùng thuốc. ';
+      const b1 = (e.bac1_canh_tac || []).slice(0, 2);
+      if (b1.length) loi += 'Việc cần làm ngay: ' + b1.join('. ') + '. ';
+    }
+    const u = new SpeechSynthesisUtterance(loi);
+    u.lang = 'vi-VN'; u.rate = 0.92;
+    const giong = speechSynthesis.getVoices().find((v) => /^vi/i.test(v.lang));
+    if (giong) u.voice = giong; else thongBao('Nếu không nghe thấy, vào Cài đặt điện thoại để tải giọng đọc tiếng Việt.');
+    speechSynthesis.speak(u);
+  }
+
+  // ================== BÁO CÁO PDF ==================
+  function taiBaoCao(lan, e) {
+    if (!window.html2pdf) { thongBao('Đang chuẩn bị công cụ tạo báo cáo, thử lại sau vài giây.'); return; }
+    const muc = { CAO: 'cao', TB: 'trung bình', THAP: 'thấp' }[lan.muc];
+    const el = document.createElement('div');
+    el.style.cssText = 'width:180mm;padding:8mm;font-family:"Be Vietnam Pro",sans-serif;color:#1C2A1F;background:#fff;font-size:12pt;line-height:1.5';
+    const li = (a) => (a || []).map((x) => `<li>${esc(x)}</li>`).join('');
+    el.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;border-bottom:3px solid #8DBF3F;padding-bottom:6px;margin-bottom:10px">
+        <img src="img/icon-192.png" style="width:40px;height:40px;border-radius:8px"><div><b style="font-size:16pt">Báo cáo khám cây – Bản Xanh AI</b><br><span style="font-size:10pt">Thời gian: ${esc(gioVN(lan.t))}</span></div></div>
+      <img src="${lan.anh}" style="max-height:80mm;max-width:100%;border-radius:6px;margin-bottom:8px">
+      <p><b>Kết quả:</b> ${esc(e.ten)}</p>
+      <p><b>Độ chắc chắn của AI:</b> ${Math.floor(lan.tinCay * 100)}% (mức ${muc})</p>
+      ${lan.khac && lan.khac.length ? `<p><b>Khả năng khác:</b> ${lan.khac.map((k) => `${esc(tenLop(k.nhan))} ${Math.floor(k.p * 100)}%`).join(', ')}</p>` : ''}
+      ${e.loai === 'khoe' ? '<p>Cây khỏe, chưa cần phun thuốc.</p>' : `
+      <p style="margin-top:6px"><b>Dấu hiệu</b></p><ul style="padding-left:18px">${li(e.dau_hieu)}</ul>
+      <p style="margin-top:6px"><b>Bậc 1 – làm ngay, không cần thuốc</b></p><ul style="padding-left:18px">${li(e.bac1_canh_tac)}</ul>
+      ${e.bac2_sinh_hoc ? `<p style="margin-top:6px"><b>Bậc 2 – thuốc sinh học</b></p><p>${esc(e.bac2_sinh_hoc.cach_lam)}</p>` : ''}
+      <p style="margin-top:6px"><b>Bậc 3 – thuốc hóa học đã đăng ký</b></p>
+      <ul style="padding-left:18px">${(e.bac3_thuoc || []).map((t) => `<li>${esc(t.ten)}: ${esc(t.lieu_moi_binh_16l || t.lieu_dang_ky || 'xem nhãn')}; cách ly ${t.cach_ly_ngay != null ? t.cach_ly_ngay + ' ngày' : 'xem nhãn'}</li>`).join('') || '<li>Chưa có thuốc đăng ký, hỏi cán bộ BVTV.</li>'}</ul>`}
+      <p style="margin-top:10px;font-size:10pt;color:#4A5D4D">Kết quả do AI đưa ra để tham khảo. Đọc kỹ nhãn thuốc và hỏi cán bộ BVTV, khuyến nông xã trước khi dùng thuốc.</p>`;
+    document.body.appendChild(el);
+    html2pdf().set({ margin: 8, filename: `BanXanhAI_bao_cao_${lan.id}.pdf`, image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4' } })
+      .from(el).save().then(() => el.remove(), () => el.remove());
+  }
+
+  // ================== LỊCH SỬ ==================
+  function veLichSu() {
+    const ls = docLuu(KHOA_LICH_SU, []).slice().reverse();
+    const vung = $('lichSu');
+    if (!$('ketQua').innerHTML) $('ketQua').innerHTML = `<div class="huong-dan"><h2>Khám cây trong 3 bước</h2><ol>
+        <li><b>1</b><span>Chọn loại cây<small>Lúa, ngô, mía hoặc cam, chanh</small></span></li>
+        <li><b>2</b><span>Chụp gần một lá bị bệnh<small>Lá chiếm gần hết khung hình, đủ sáng</small></span></li>
+        <li><b>3</b><span>Làm theo 3 bậc xử lý<small>Canh tác trước, thuốc chỉ khi thật cần, pha đúng liều</small></span></li></ol></div>`;
+    if (!ls.length) { vung.innerHTML = ''; return; }
+    vung.innerHTML = `<h3>Các lần khám trước</h3><ol>${ls.map((l) => `<li><button type="button" data-id="${l.id}">
+      <img src="${l.anh}" alt=""><span><span class="ls-ten">${(l.khongKhop || l.tinCay < 0.4) ? 'Chưa nhận ra' : esc(tenLop(l.nhan))}</span><br><span class="ls-gio">${esc(gioVN(l.t))}</span></span>
+      <span class="ls-pt">${Math.floor(l.tinCay * 100)}%</span></button></li>`).join('')}</ol>`;
+  }
+  $('lichSu').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-id]'); if (!b) return;
+    const l = docLuu(KHOA_LICH_SU, []).find((x) => String(x.id) === b.dataset.id);
+    if (l) { veKetQua(l, true); $('ketQua').scrollIntoView({ behavior: 'smooth' }); }
+  });
+
+  // ================== SỔ VƯỜN ==================
+  const TEN_CACH = { canh_tac: 'Không dùng thuốc', sinh_hoc: 'Thuốc sinh học', hoa_hoc: 'Thuốc hóa học' };
+  function napDanhSachThuoc() {
+    const ten = new Set();
+    Object.values(kho).forEach((e) => (e.bac3_thuoc || []).forEach((t) => ten.add(t.ten)));
+    $('dsThuoc').innerHTML = [...ten].sort().map((t) => `<option value="${esc(t)}">`).join('');
+  }
+  function veSo() {
+    const so = docLuu(KHOA_SO, []), dem = docLuu(KHOA_DEM, { kham: 0, khoe: 0 });
+    const khongHoaHoc = so.filter((x) => x.cach !== 'hoa_hoc').length;
+    const tien = so.reduce((t, x) => t + (+x.tien || 0), 0);
+    const binh = so.reduce((t, x) => t + (+x.binh || 0), 0);
+    $('soLieu').innerHTML = `
+      <div class="noi-bat"><b>${dem.khoe + khongHoaHoc}</b><span>lần không phải dùng thuốc hóa học (cây khỏe, hoặc xử lý bằng canh tác, sinh học)</span></div>
+      <div><b>${dem.kham}</b><span>lần khám cây</span></div>
+      <div><b>${so.length}</b><span>lần xử lý đã ghi</span></div>
+      <div><b>${soVN(binh)}</b><span>bình thuốc đã phun</span></div>
+      <div><b>${tienVN(tien)}</b><span>tiền thuốc đã chi</span></div>`;
+    $('dsSo').innerHTML = so.length ? so.slice().reverse().map((x) => `
+      <div class="dong-so"><div class="ds-dau"><span>${esc(x.ngay.split('-').reverse().join('/'))}, ${esc(x.cay)}${x.vanDe ? ': ' + esc(x.vanDe) : ''}</span>
+        <span class="ds-loai ds-${x.cach}">${TEN_CACH[x.cach]}</span></div>
+        <p>${[x.thuoc && 'Thuốc: ' + esc(x.thuoc), x.binh && esc(soVN(+x.binh)) + ' bình', x.dienTich && esc(soVN(+x.dienTich)) + ' sào', x.tien && tienVN(+x.tien), x.ghiChu && esc(x.ghiChu)].filter(Boolean).join('; ')}</p>
+        <button type="button" class="xoa" data-xoa="${x.id}">Xóa dòng này</button></div>`).join('')
+      : '<div class="trong">Sổ còn trống. Sau mỗi lần xử lý cây, ghi lại ở mẫu phía trên.</div>';
+  }
+  function moSoTuKetQua(lan, e) {
+    moMan('man-so');
+    $('soNgay').value = homNay();
+  $('soThuoc').addEventListener('change', () => {   // gõ tên thuốc hóa học thì tự chọn đúng cách xử lý
+    const ten = $('soThuoc').value.trim().toLowerCase(); if (!ten) return;
+    const laHoaHoc = Object.values(kho).some((e) => (e.bac3_thuoc || []).some((t) => t.ten.toLowerCase() === ten));
+    if (laHoaHoc) $('soCach').value = 'hoa_hoc'; else if ($('soCach').value === 'canh_tac') $('soCach').value = 'sinh_hoc';
+  });
+    const cay = CAY_CUA_LOP(lan.nhan);
+    $('soCay').value = cay === 'cammuoi' ? (lan.nhan.includes('cam') ? 'Cam' : 'Chanh') : TEN_CAY[cay];
+    $('soVanDe').value = e.ten || '';
+    $('soCach').value = 'canh_tac';
+    $('formSo').scrollIntoView({ behavior: 'smooth' });
+    $('soBinh').focus({ preventScroll: true });
+  }
+  $('formSo').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const so = docLuu(KHOA_SO, []);
+    so.push({ id: Date.now(), ngay: $('soNgay').value || homNay(), cay: $('soCay').value, vanDe: $('soVanDe').value.trim(),
+      cach: $('soCach').value, thuoc: $('soThuoc').value.trim(), binh: $('soBinh').value, dienTich: $('soDienTich').value,
+      tien: $('soTien').value, ghiChu: $('soGhiChu').value.trim() });
+    if (!ghiLuu(KHOA_SO, so)) { thongBao('Bộ nhớ điện thoại đầy, chưa lưu được.'); return; }
+    ['soVanDe', 'soThuoc', 'soBinh', 'soDienTich', 'soTien', 'soGhiChu'].forEach((id) => { $(id).value = ''; });
+    thongBao('Đã lưu vào sổ.'); veSo();
+  });
+  $('dsSo').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-xoa]'); if (!b) return;
+    ghiLuu(KHOA_SO, docLuu(KHOA_SO, []).filter((x) => String(x.id) !== b.dataset.xoa)); veSo();
+  });
+  $('taiSo').addEventListener('click', () => {
+    const so = docLuu(KHOA_SO, []);
+    if (!so.length) { thongBao('Sổ còn trống.'); return; }
+    const cot = ['Ngày', 'Cây', 'Cây bị gì', 'Cách xử lý', 'Tên thuốc', 'Số bình', 'Diện tích (sào)', 'Tiền thuốc (đ)', 'Ghi chú'];
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const dong = so.map((x) => [x.ngay, x.cay, x.vanDe, TEN_CACH[x.cach], x.thuoc, x.binh, x.dienTich, x.tien, x.ghiChu].map(q).join(','));
+    const blob = new Blob(['﻿' + [cot.map(q).join(','), ...dong].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `So_vuon_BanXanhAI_${homNay()}.csv`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  });
+  $('xoaSo').addEventListener('click', () => {
+    if (confirm('Xóa toàn bộ sổ vườn và số lần khám trên điện thoại này? Không lấy lại được.')) {
+      try { localStorage.removeItem(KHOA_SO); localStorage.removeItem(KHOA_DEM); } catch (e) { /* bỏ qua */ }
+      veSo(); thongBao('Đã xóa sổ.');
+    }
+  });
+
+  // ================== GẮN SỰ KIỆN ==================
+  ['anhChup', 'anhChon'].forEach((id) => $(id).addEventListener('change', (ev) => chanDoan(ev.target.files[0])));
+  $('chonCay').addEventListener('change', () => {
+    $('goiY').textContent = GOI_Y_CHUP[document.querySelector('input[name=cay]:checked').value];
+  });
+  $('soNgay').value = homNay();
+
+  veLichSu();
+  napTatCa().catch((e) => { console.error(e); trangThai('Không tải được AI. Kiểm tra kết nối mạng rồi mở lại trang.', 'loi'); });
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  window.__banXanh = { anhThanhSo, kiemTraAnh, duDoan, phanTich, tinhPha, docLieu, san: () => !!moHinh };
+})();
