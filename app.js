@@ -22,13 +22,6 @@
   ];
   const CAY_CUA_LOP = (l) => l.startsWith('lua') ? 'lua' : l.startsWith('ngo') ? 'ngo' : l.startsWith('mia') ? 'mia' : 'cammuoi';
   const TEN_CAY = { lua: 'Lúa', ngo: 'Ngô', mia: 'Mía', cammuoi: 'Cam, chanh', tatca: 'Chưa rõ' };
-  const GOI_Y_CHUP = {
-    tatca: 'Chụp gần, rõ vết bệnh, đủ sáng. Mỗi ảnh chỉ một lá hoặc một đoạn thân.',
-    lua: 'Lúa: chụp rõ lá bị bệnh hoặc bẹ, thân lúa sát gốc.',
-    ngo: 'Ngô: chụp cả phiến lá có vết bệnh, không bị che khuất.',
-    mia: 'Mía: chụp lá có đốm hoặc vệt bệnh, chụp mặt dưới lá nếu có phấn.',
-    cammuoi: 'Cam: chụp rõ thân, gốc chỗ chảy nhựa. Chanh: chụp lá hoặc quả.'
-  };
 
   // ================== TIỆN ÍCH ==================
   const $ = (id) => document.getElementById(id);
@@ -262,7 +255,7 @@
     const baoTruoc = [];
     if (lan.khongKhop) baoTruoc.push(`<div class="bao do"><strong>Ảnh không giống cây ${esc(lan.khongKhop.cayDaChon.toLowerCase())}</strong>AI thấy ảnh giống ${esc(lan.khongKhop.giongCay.toLowerCase())} hơn (${esc(lan.khongKhop.ten)}). Kiểm tra lại đã chọn đúng cây chưa, hoặc chụp lại ảnh.</div>`);
     if (lan.loiAnh && lan.loiAnh.length) baoTruoc.push(`<div class="bao vang"><strong>Ảnh chưa tốt lắm</strong>${lan.loiAnh.map(esc).join(' ')}</div>`);
-    if (lan.tinCay < 0.4 && !lan.khongKhop) baoTruoc.push('<div class="bao do"><strong>AI chưa nhận ra bệnh trên ảnh này</strong>Hãy chụp gần một lá (hoặc một đoạn thân) có vết bệnh, để lá chiếm gần hết khung hình, không chụp cả khóm cây.</div>');
+    if (lan.tinCay < 0.4 && !lan.khongKhop) baoTruoc.push('<div class="bao do"><strong>AI chưa nhận ra bệnh trên ảnh này</strong>Chụp lại đúng bộ phận (cam: thân cây; chanh: lá hoặc quả; lúa: lá hoặc thân; ngô, mía: lá), chụp gần chỗ có vết bệnh, không chụp cả khóm cây.</div>');
     else if (lan.muc === 'THAP' && !lan.khongKhop) baoTruoc.push('<div class="bao do"><strong>AI chưa chắc chắn</strong>Chụp lại ảnh rõ hơn ở góc khác, hoặc hỏi cán bộ kỹ thuật trước khi dùng thuốc.</div>');
     else if (lan.muc === 'TB') baoTruoc.push('<div class="bao vang"><strong>Nên kiểm tra thêm</strong>Chụp thêm 1–2 ảnh ở lá khác để chắc chắn trước khi dùng thuốc.</div>');
     if (e.loai === 'khoe' && lan.muc !== 'THAP') baoTruoc.push(`<div class="bao xanh"><strong>Cây khỏe, chưa cần phun thuốc</strong>${esc(e.loi_khuyen || 'Tiếp tục chăm sóc và thăm đồng thường xuyên.')}</div>`);
@@ -414,7 +407,7 @@
     speechSynthesis.cancel();
     const muc = { CAO: 'cao', TB: 'trung bình', THAP: 'thấp' }[lan.muc];
     let loi = `Kết quả: ${e.ten}. AI chắc chắn ${Math.floor(lan.tinCay * 100)} phần trăm, mức ${muc}. `;
-    if (lan.khongKhop || lan.tinCay < 0.4) loi = 'AI chưa nhận ra bệnh trên ảnh này. Hãy chụp gần một lá có vết bệnh rồi thử lại. ';
+    if (lan.khongKhop || lan.tinCay < 0.4) loi = 'AI chưa nhận ra bệnh trên ảnh này. Hãy chụp lại đúng bộ phận, gần chỗ có vết bệnh rồi thử lại. ';
     else if (e.loai === 'khoe') loi += 'Cây khỏe, chưa cần phun thuốc. ';
     else {
       if (lan.muc !== 'CAO') loi += 'Nên chụp thêm ảnh hoặc hỏi cán bộ kỹ thuật trước khi dùng thuốc. ';
@@ -458,10 +451,18 @@
   function veLichSu() {
     const ls = docLuu(KHOA_LICH_SU, []).slice().reverse();
     const vung = $('lichSu');
-    if (!$('ketQua').innerHTML) $('ketQua').innerHTML = `<div class="huong-dan"><h2>Khám cây trong 3 bước</h2><ol>
-        <li><b>1</b><span>Chọn loại cây<small>Lúa, ngô, mía hoặc cam, chanh</small></span></li>
-        <li><b>2</b><span>Chụp gần một lá bị bệnh<small>Lá chiếm gần hết khung hình, đủ sáng</small></span></li>
-        <li><b>3</b><span>Làm theo 3 bậc xử lý<small>Canh tác trước, thuốc chỉ khi thật cần, pha đúng liều</small></span></li></ol></div>`;
+    if (!$('ketQua').innerHTML) $('ketQua').innerHTML = `<div class="chao">
+        <img src="img/icon-192.png" class="chao-logo" alt="">
+        <h2>Chào mừng đến với Bản Xanh AI</h2>
+        <p>Chụp một tấm ảnh cây, AI nhận ra <b>14 trạng thái bệnh, khỏe</b> trên <b>lúa, ngô, mía, cam, chanh</b> và chỉ cách xử lý an toàn, tiết kiệm.</p>
+        <p class="rieng-tu">🔒 Ảnh được phân tích ngay trên máy, không gửi lên mạng</p>
+        <ol class="ba-buoc">
+          <li><b>1</b><div><strong>Chọn loại cây</strong><small>Lúa, ngô, mía hoặc cam, chanh</small></div></li>
+          <li><b>2</b><div><strong>Chụp đúng bộ phận</strong><small>Cam: thân cây. Chanh: lá hoặc quả. Lúa: lá hoặc thân. Ngô, mía: lá</small></div></li>
+          <li><b>3</b><div><strong>Làm theo 3 bậc xử lý</strong><small>Canh tác trước, thuốc chỉ khi thật cần</small></div></li>
+        </ol>
+        <div class="diem-manh"><span>📶 Dùng được khi mất sóng</span><span>💧 Máy tính pha thuốc đúng liều</span><span>🔊 Đọc to kết quả</span><span>📒 Sổ vườn ghi chi phí</span></div>
+      </div>`;
     if (!ls.length) { vung.innerHTML = ''; return; }
     vung.innerHTML = `<h3>Các lần khám trước</h3><ol>${ls.map((l) => `<li><button type="button" data-id="${l.id}">
       <img src="${l.anh}" alt=""><span><span class="ls-ten">${(l.khongKhop || l.tinCay < 0.4) ? 'Chưa nhận ra' : esc(tenLop(l.nhan))}</span><br><span class="ls-gio">${esc(gioVN(l.t))}</span></span>
@@ -546,8 +547,9 @@
 
   // ================== GẮN SỰ KIỆN ==================
   ['anhChup', 'anhChon'].forEach((id) => $(id).addEventListener('change', (ev) => chanDoan(ev.target.files[0])));
-  $('chonCay').addEventListener('change', () => {
-    $('goiY').textContent = GOI_Y_CHUP[document.querySelector('input[name=cay]:checked').value];
+  $('chonCay').addEventListener('change', () => {   // tô sáng dòng hướng dẫn của cây đang chọn
+    const cay = document.querySelector('input[name=cay]:checked').value;
+    document.querySelectorAll('#goiY li').forEach((li) => li.classList.toggle('dang-chon', li.dataset.cay.split(' ').includes(cay)));
   });
   $('soNgay').value = homNay();
 
