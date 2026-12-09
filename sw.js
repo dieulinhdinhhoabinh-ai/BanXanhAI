@@ -1,16 +1,23 @@
 /* Bản Xanh AI – lưu các tệp trên máy để mở được khi mất sóng.
    Trang, app.js, dieu_tri.json: ưu tiên bản mới trên mạng, mất mạng thì dùng bản đã lưu.
    Mô hình, thư viện, phông chữ: dùng bản đã lưu. Khi thay mô hình mới, đổi số phiên bản CACHE. */
-const CACHE = 'banxanhai-v2';
+const CACHE = 'banxanhai-v3';
 const FONTS = ['latin', 'latin-ext', 'vietnamese'].flatMap((s) => [400, 600, 800].map((w) => `fonts/be-vietnam-pro-${s}-${w}-normal.woff2`));
 const FILES = ['./', 'index.html', 'app.js', 'dieu_tri.json', 'manifest.webmanifest', 'fonts/fonts.css', ...FONTS,
   'vendor/tf.min.js', 'vendor/html2pdf.bundle.min.js', 'model/model.json', 'model/group1-shard1of1.bin',
   'img/icon-64.png', 'img/icon-192.png', 'img/icon-512.png', 'img/icon-maskable-512.png', 'img/logo-ngang.png', 'img/canh-ban.jpg'];
-const NET_FIRST = /(\/|index\.html|app\.js|dieu_tri\.json|manifest\.webmanifest)$/;
+const NET_FIRST = /(\/|index\.html|app\.js|dieu_tri\.json|manifest\.webmanifest|danh_sach\.json)$/;
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES).then(() => luuGiongMuong(c))).then(() => self.skipWaiting()));
 });
+/* Giọng đọc tiếng Mường: nếu đã có file ghi âm thì lưu sẵn để nghe được khi mất sóng. Thiếu file nào thì bỏ qua. */
+function luuGiongMuong(c) {
+  return fetch('audio/muong/danh_sach.json', { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => d && d.cau ? Promise.all(['danh_sach.json', ...Object.values(d.cau)].map((f) => c.add('audio/muong/' + f).catch(() => {}))) : null)
+    .catch(() => {});
+}
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
@@ -29,5 +36,8 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
   if (NET_FIRST.test(url.pathname)) e.respondWith(networkFirst(e.request));
-  else e.respondWith(fromCache(e.request).then((hit) => hit || fetch(e.request)));
+  else e.respondWith(fromCache(e.request).then((hit) => hit || fetch(e.request).then((res) => {
+    if (res && res.ok && /\/audio\//.test(url.pathname)) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
+    return res;
+  })));
 });

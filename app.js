@@ -242,7 +242,15 @@
       <h2>Ảnh này không giống ảnh cây trồng</h2><p class="co-the">AI không khám ảnh này để tránh báo sai bệnh.</p></div></div>
       <div class="kq-than"><div class="bao do"><strong>Hãy chụp lại đúng phần cây</strong>Bản Xanh AI chỉ nhận ra lúa, ngô, mía, cam và chanh.
       Chụp gần chỗ có vết bệnh: cam chụp thân cây; chanh chụp lá hoặc quả; lúa chụp lá hoặc thân; ngô, mía chụp lá.
-      Không chụp màn hình, giấy tờ, người hay đồ vật.</div></div></article>`;
+      Không chụp màn hình, giấy tờ, người hay đồ vật.</div>
+      <div class="hanh-dong"><button type="button" class="nut nut-nho" data-nghe>${ICON.loa}Đọc to</button></div></div></article>`;
+    $('ketQua').querySelector('[data-nghe]').addEventListener('click', () => {
+      if (giongDangChon() === 'muong') { phatMuong(['khong_phai_cay']); return; }
+      if (!('speechSynthesis' in window)) { thongBao('Điện thoại này chưa hỗ trợ đọc to.'); return; }
+      dungDoc();
+      const u = new SpeechSynthesisUtterance('Ảnh này không phải ảnh cây trồng. Hãy chụp lại lá, thân hoặc quả của cây.');
+      u.lang = 'vi-VN'; u.rate = 0.92; speechSynthesis.speak(u);
+    });
     $('ketQua').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function veLoi(chu) { $('ketQua').innerHTML = `<div class="bao do"><strong>Chưa khám được</strong>${esc(chu)}</div>`; }
@@ -333,6 +341,7 @@
       <div class="kq-than">
         ${baoTruoc.join('')}
         ${khac}
+        ${nutChonGiong()}
         <div class="hanh-dong">
           <button type="button" class="nut nut-nho" data-hd="doc">${ICON.loa}Đọc to</button>
           <button type="button" class="nut nut-nho" data-hd="so">${ICON.so}Ghi sổ</button>
@@ -447,6 +456,13 @@
     const vung = box.querySelector('[data-thuoc]');
     if (vung && !vung.hidden) veThuoc(vung, e, lan);
     box.addEventListener('click', (ev) => {
+      const g = ev.target.closest('[data-giong]');
+      if (g) {
+        ghiLuu(KHOA_GIONG, g.dataset.giong);
+        box.querySelectorAll('[data-giong]').forEach((x) => x.setAttribute('aria-pressed', String(x === g)));
+        dungDoc(); docTo(lan, e);
+        return;
+      }
       const b = ev.target.closest('[data-hd]'); if (!b) return;
       const hd = b.dataset.hd;
       if (hd === 'mokhoa') { box.querySelector('[data-khoa]').remove(); vung.hidden = false; veThuoc(vung, e, lan); }
@@ -457,10 +473,65 @@
     });
   }
 
+  // ================== GIỌNG ĐỌC TIẾNG MƯỜNG (ghi âm sẵn của người địa phương) ==================
+  /* Không có giọng máy đọc tiếng Mường, nên web phát các câu do nhóm dịch và thu âm.
+     Danh sách file ở audio/muong/danh_sach.json: {"cau": {"<mã câu>": "<tên file>"}}.
+     Chưa có danh sách này thì nút chọn tiếng Mường không hiện. */
+  const KHOA_GIONG = 'banxanh_giong_v1';
+  let amMuong = null, dangPhat = null;
+  fetch('audio/muong/danh_sach.json', { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (!d || !d.cau || !Object.keys(d.cau).length) return;
+      amMuong = {};
+      Object.entries(d.cau).forEach(([ma, tep]) => { amMuong[ma] = 'audio/muong/' + tep; });
+      document.querySelectorAll('[data-cho-giong]').forEach((x) => { x.hidden = false; });
+    })
+    .catch(() => {});
+  const giongDangChon = () => (amMuong && docLuu(KHOA_GIONG, 'vi') === 'muong' ? 'muong' : 'vi');
+  function nutChonGiong() {
+    const g = docLuu(KHOA_GIONG, 'vi');
+    return `<div class="chon-giong" data-cho-giong role="group" aria-label="Giọng đọc"${amMuong ? '' : ' hidden'}><span>Giọng đọc:</span>
+      <button type="button" data-giong="vi" aria-pressed="${g !== 'muong'}">Tiếng Việt</button>
+      <button type="button" data-giong="muong" aria-pressed="${g === 'muong'}">Tiếng Mường</button></div>`;
+  }
+  /* Thứ tự câu khi đọc một kết quả, theo mã trong bảng câu thu âm. Không đọc liều thuốc và con số. */
+  function chuoiMuong(lan, e) {
+    if (lan.khongKhop) return ['anh_khong_khop'];
+    if (lan.tinCay < 0.4) return ['chua_nhan_ra'];
+    const ds = ['chung_mo_dau', lan.nhan + '_ten', { CAO: 'muc_cao', TB: 'muc_tb', THAP: 'muc_thap' }[lan.muc]];
+    if (e.loai === 'khoe') { if (lan.muc !== 'THAP') ds.push('chung_khoe'); return ds; }
+    if (e.canh_bao) ds.push('canh_bao_vang_la'); else if (e.de_nham) ds.push('chung_de_nham');
+    ds.push('chung_viec_lam', lan.nhan + '_b1_1', lan.nhan + '_b1_2');
+    if ((e.bac3_thuoc || []).length && lan.muc !== 'THAP') ds.push('chung_lieu');
+    ds.push('chung_hoi_can_bo', 'chung_tre_em');
+    return ds;
+  }
+  function dungDoc() {
+    if (dangPhat) { dangPhat.pause(); dangPhat = null; }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+  }
+  function phatMuong(ds) {
+    dungDoc();
+    const tep = ds.map((ma) => amMuong && amMuong[ma]).filter(Boolean);
+    if (!tep.length) { thongBao('Chưa có giọng đọc tiếng Mường cho kết quả này.'); return; }
+    if (tep.length < ds.length) thongBao('Một vài câu chưa có giọng tiếng Mường nên được bỏ qua.');
+    const a = new Audio(); let i = 0; dangPhat = a;
+    const tiep = () => {
+      if (dangPhat !== a) return;
+      if (i >= tep.length) { dangPhat = null; return; }
+      a.src = tep[i++]; a.play().catch(() => setTimeout(tiep, 50));
+    };
+    a.addEventListener('ended', tiep);
+    a.addEventListener('error', tiep);
+    tiep();
+  }
+
   // ================== ĐỌC TO ==================
   function docTo(lan, e) {
+    if (giongDangChon() === 'muong') { phatMuong(chuoiMuong(lan, e)); return; }
     if (!('speechSynthesis' in window)) { thongBao('Điện thoại này chưa hỗ trợ đọc to.'); return; }
-    speechSynthesis.cancel();
+    dungDoc();
     const muc = { CAO: 'cao', TB: 'trung bình', THAP: 'thấp' }[lan.muc];
     let loi = `Kết quả: ${e.ten}. AI chắc chắn ${Math.floor(lan.tinCay * 100)} phần trăm, mức ${muc}. `;
     if (lan.khongKhop || lan.tinCay < 0.4) loi = 'AI chưa nhận ra bệnh trên ảnh này. Hãy chụp lại đúng bộ phận, gần chỗ có vết bệnh rồi thử lại. ';

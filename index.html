@@ -122,6 +122,10 @@ legend{font-weight:800;font-size:18px;margin-bottom:10px}
 .top3 b{text-align:right;font-variant-numeric:tabular-nums}
 .top3 li:first-child .ten,.top3 li:first-child b{color:var(--rung);font-weight:800}
 .hanh-dong{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.chon-giong{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;font-size:15px;font-weight:600;color:var(--chu-2)}
+.chon-giong[hidden]{display:none}
+.chon-giong button{min-height:40px;padding:4px 14px;border-radius:99px;border:2px solid var(--vien);background:var(--giay);color:var(--rung-2);font:inherit;font-weight:700;cursor:pointer}
+.chon-giong button[aria-pressed="true"]{background:var(--doi);border-color:var(--doi);color:#fff}
 .hanh-dong .nut{min-height:52px;font-size:15px;padding:6px 8px;flex-direction:column;gap:2px}
 .hanh-dong .nut svg{width:22px;height:22px}
 details{border-top:1px solid var(--vien);padding:12px 0}
@@ -588,6 +592,6 @@ nav.duoi button:not([aria-current="page"]):hover{background:#E0F0E4;color:var(--
 
 <script src="vendor/tf.min.js"></script>
 <script src="vendor/html2pdf.bundle.min.js" defer></script>
-<script src="app.js?v=20261209-25"></script>
+<script src="app.js?v=20261209-26"></script>
 </body>
 </html>
