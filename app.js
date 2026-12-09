@@ -13,7 +13,7 @@
   const LICH_SU_TOI_DA = 15;
   const M2_MOI_SAO = 360;                 // sào Bắc Bộ
   // ngưỡng kiểm tra ảnh (đo trên ảnh 224×224, giá trị 0–1)
-  const ANH_TOI = 0.16, ANH_CHOI = 0.88, ANH_MO = 0.0016;
+  const ANH_TOI = 0.16, ANH_CHOI = 0.88, ANH_MO = 0.00025;   // ngưỡng mờ thấp: lá khỏe trơn, ít vân không bị báo nhầm là mờ
 
   const CAC_LOP = [
     'benh_loet_chanh', 'cam_bi_xi_mu', 'cam_khoe_manh', 'chanh_khoe_manh', 'chanh_vang_la',
@@ -134,8 +134,34 @@
     const loi = [];
     if (sang < ANH_TOI) loi.push('Ảnh hơi tối. Chụp lại chỗ có ánh sáng tự nhiên.');
     if (sang > ANH_CHOI) loi.push('Ảnh bị chói. Tránh chụp ngược sáng hoặc nắng gắt.');
-    if (net < ANH_MO) loi.push('Ảnh có vẻ bị mờ. Giữ chắc tay, chạm vào lá trên màn hình để lấy nét rồi chụp lại.');
+    if (net < ANH_MO) loi.push('Ảnh có thể hơi mờ. Nếu kết quả chưa đúng, giữ chắc tay, chạm vào lá trên màn hình để lấy nét rồi chụp lại.');
     return { sang, net, loi };
+  }
+
+  /* Ảnh có phải ảnh cây trồng không? Dựa vào tỷ lệ màu lá (xanh, vàng, nâu), độ phẳng của nền
+     (giấy tờ, màn hình có mảng màu đều) và độ phân vân của AI. Ngưỡng chỉnh trên ảnh huấn luyện
+     và ảnh chụp màn hình, giấy tờ, lớp học: không loại nhầm ảnh cây nào trong bộ thử. */
+  function laAnhCay(px, xs) {
+    const N = INPUT_SIZE, T = N * N, g = new Float32Array(T);
+    let xanh = 0, am = 0, xam = 0, phang = 0;
+    for (let i = 0; i < T; i++) {
+      const r = px[i * 3], gg = px[i * 3 + 1], b = px[i * 3 + 2];
+      g[i] = 0.299 * r + 0.587 * gg + 0.114 * b;
+      const mx = Math.max(r, gg, b), d = mx - Math.min(r, gg, b), bh = mx ? d / mx : 0;
+      let h = 0;
+      if (d > 0) h = mx === r ? 60 * (((gg - b) / d) % 6) : mx === gg ? 60 * ((b - r) / d + 2) : 60 * ((r - gg) / d + 4);
+      if (h < 0) h += 360;
+      if (bh < 0.12) xam++;
+      if (bh >= 0.15 && mx > 0.12) { if (h >= 45 && h <= 170) xanh++; else if (h < 45 || h >= 340) am++; }
+    }
+    for (let y = 0; y < N - 1; y++) for (let x = 0; x < N - 1; x++) {
+      const i = y * N + x;
+      if (Math.abs(g[i] - g[i + 1]) < 0.002 && Math.abs(g[i] - g[i + N]) < 0.002) phang++;
+    }
+    let H = 0; xs.forEach((p) => { if (p > 1e-9) H -= p * Math.log(p); });
+    const tlXanh = xanh / T, tlCay = (xanh + am) / T, tlXam = xam / T, tlPhang = phang / T;
+    const khong = tlCay < 0.2 || tlPhang > 0.55 || (tlXam > 0.6 && tlPhang > 0.3) || (tlXanh < 0.1 && (tlPhang > 0.1 || H > 2.0));
+    return { la: !khong, tlXanh, tlCay, tlXam, tlPhang, H };
   }
 
   // ================== CHẨN ĐOÁN ==================
@@ -160,10 +186,12 @@
     const muc = khongKhop ? 'THAP' : mucTuXacSuat(tinCay);
     return {
       nhan: CAC_LOP[chinh], tinCay, muc, khongKhop,
-      khac: ungVien.slice(1, 3).map((i) => ({ nhan: CAC_LOP[i], p: xs[i] })).filter((x) => x.p >= 0.03)
+      khac: ungVien.slice(1, 3).map((i) => ({ nhan: CAC_LOP[i], p: xs[i] })).filter((x) => x.p >= 0.03),
+      top3: thuTu.slice(0, 3).map((i) => ({ nhan: CAC_LOP[i], p: xs[i] }))
     };
   }
   const tenLop = (nhan) => (kho[nhan] && kho[nhan].ten) || nhan;
+  const phanTram = (p) => (p >= 0.01 ? `${Math.floor(p * 100)}%` : 'dưới 1%');
 
   async function chanDoan(file) {
     if (!file || dangXuLy) return;
@@ -180,12 +208,17 @@
       const px = anhThanhSo(src);
       const chatLuong = kiemTraAnh(px);
       const xs = duDoan(px);
+      if (!laAnhCay(px, xs).la) {
+        const anh = anhNho(src, 640); if (src.close) src.close();
+        veKhongPhaiCay(anh);
+        return;
+      }
       const cay = document.querySelector('input[name=cay]:checked').value;
       const pt = phanTich(xs, cay);
-      const muc = (pt.muc === 'CAO' && chatLuong.loi.length) ? 'TB' : pt.muc;   // ảnh kém thì không báo mức cao
+      const muc = pt.muc;   // mức chỉ dựa vào % của AI; lỗi ảnh (tối, chói, mờ) hiện thành khung nhắc riêng
       const lan = {
         id: Date.now(), t: Date.now(), anh: anhNho(src, 640), cayChon: cay,
-        nhan: pt.nhan, tinCay: pt.tinCay, muc, khac: pt.khac, khongKhop: pt.khongKhop,
+        nhan: pt.nhan, tinCay: pt.tinCay, muc, khac: pt.khac, top3: pt.top3, khongKhop: pt.khongKhop,
         loiAnh: chatLuong.loi, ms: Math.round(performance.now() - t0)
       };
       if (src.close) src.close();
@@ -203,6 +236,14 @@
       dangXuLy = false; batNutChup(true);
       $('anhChup').value = ''; $('anhChon').value = '';
     }
+  }
+  function veKhongPhaiCay(anh) {
+    $('ketQua').innerHTML = `<article class="kq"><div class="kq-dau muc-THAP"><img src="${anh}" alt="Ảnh vừa chọn"><div>
+      <h2>Ảnh này không giống ảnh cây trồng</h2><p class="co-the">AI không khám ảnh này để tránh báo sai bệnh.</p></div></div>
+      <div class="kq-than"><div class="bao do"><strong>Hãy chụp lại đúng phần cây</strong>Bản Xanh AI chỉ nhận ra lúa, ngô, mía, cam và chanh.
+      Chụp gần chỗ có vết bệnh: cam chụp thân cây; chanh chụp lá hoặc quả; lúa chụp lá hoặc thân; ngô, mía chụp lá.
+      Không chụp màn hình, giấy tờ, người hay đồ vật.</div></div></article>`;
+    $('ketQua').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function veLoi(chu) { $('ketQua').innerHTML = `<div class="bao do"><strong>Chưa khám được</strong>${esc(chu)}</div>`; }
 
@@ -254,6 +295,7 @@
     const e = kho[lan.nhan] || { ten: lan.nhan, loai: 'benh' };
     const pt = Math.floor(lan.tinCay * 100);
     const chuaNhanRa = !!lan.khongKhop || lan.tinCay < 0.4;
+    const quaThap = chuaNhanRa && lan.tinCay < 0.2;   // dưới 20%: không gợi ý tên bệnh để tránh gây hoang mang
     const tenMuc = { CAO: 'mức cao', TB: 'mức trung bình', THAP: 'mức thấp' }[lan.muc];
     const baoTruoc = [];
     if (lan.khongKhop) baoTruoc.push(`<div class="bao do"><strong>Ảnh không giống cây ${esc(lan.khongKhop.cayDaChon.toLowerCase())}</strong>AI thấy ảnh giống ${esc(lan.khongKhop.giongCay.toLowerCase())} hơn (${esc(lan.khongKhop.ten)}). Kiểm tra lại đã chọn đúng cây chưa, hoặc chụp lại ảnh.</div>`);
@@ -263,8 +305,10 @@
     else if (lan.muc === 'TB') baoTruoc.push('<div class="bao vang"><strong>Nên kiểm tra thêm</strong>Chụp thêm 1–2 ảnh ở lá khác để chắc chắn trước khi dùng thuốc.</div>');
     if (e.loai === 'khoe' && lan.muc !== 'THAP') baoTruoc.push(`<div class="bao xanh"><strong>Cây khỏe, chưa cần phun thuốc</strong>${esc(e.loi_khuyen || 'Tiếp tục chăm sóc và thăm đồng thường xuyên.')}</div>`);
 
-    const khac = lan.khac && lan.khac.length
-      ? `<p class="kha-nang-khac">Khả năng khác: ${lan.khac.map((k) => `${esc(tenLop(k.nhan))} ${Math.floor(k.p * 100)}%`).join(', ')}</p>` : '';
+    const khac = lan.top3 && lan.top3.length
+      ? `<div class="top3"><p class="top3-td">3 khả năng AI đưa ra</p><ol>${lan.top3.map((k) => `<li><span class="ten">${esc(tenLop(k.nhan))}</span><span class="vach"><i style="width:${Math.max(k.p * 100, 1).toFixed(1)}%"></i></span><b>${phanTram(k.p)}</b></li>`).join('')}</ol></div>`
+      : (lan.khac && lan.khac.length
+        ? `<p class="kha-nang-khac">Khả năng khác: ${lan.khac.map((k) => `${esc(tenLop(k.nhan))} ${Math.floor(k.p * 100)}%`).join(', ')}</p>` : '');
 
     const box = document.createElement('article');
     box.className = 'kq';
@@ -272,8 +316,8 @@
       <div class="kq-dau muc-${lan.muc}">
         <img src="${lan.anh}" alt="Ảnh cây vừa khám">
         <div>
-          <p class="kq-cay">${esc(TEN_CAY[CAY_CUA_LOP(lan.nhan)])}</p>
-          ${chuaNhanRa ? `<h2>Chưa nhận ra chắc chắn</h2><p class="co-the">Có thể là: ${esc(e.ten)}</p>` : `<h2>${esc(e.ten)}</h2>`}
+          ${quaThap ? '' : `<p class="kq-cay">${esc(TEN_CAY[CAY_CUA_LOP(lan.nhan)])}</p>`}
+          ${chuaNhanRa ? `<h2>Chưa nhận ra chắc chắn</h2>${quaThap ? '' : `<p class="co-the">Có thể là: ${esc(e.ten)}</p>`}` : `<h2>${esc(e.ten)}</h2>`}
           <p class="gio-kham">🕒 Khám lúc ${esc(gioKham(lan.t, true))}</p>
         </div>
         <div class="thanh-tin">
@@ -295,7 +339,7 @@
           <button type="button" class="nut nut-nho" data-hd="pdf">${ICON.pdf}Lưu PDF</button>
         </div>
         ${e.loai === 'khoe' ? '' : `<div class="moi-tu-van ${lan.muc === 'THAP' ? 'noi' : ''}"><span><b>Chưa yên tâm?</b> Gửi báo cáo cho cán bộ kỹ thuật xem trực tiếp, 80.000 đ/ca (gói Plus giảm 20%).</span><button type="button" class="nut nut-nho" data-hd="tuvan">Hỏi chuyên gia</button></div>`}
-        ${e.loai === 'khoe' ? '' : (chuaNhanRa
+        ${e.loai === 'khoe' || quaThap ? '' : (chuaNhanRa
           ? `<details class="tham-khao-them"><summary>Xem hướng dẫn cho “${esc(e.ten)}” để tham khảo</summary>${veChiTiet(e, lan)}</details>`
           : veChiTiet(e, lan))}
         <p class="tham-khao">Kết quả do AI đưa ra để tham khảo. Trước khi dùng thuốc, đọc kỹ nhãn trên bao bì và hỏi cán bộ BVTV hoặc khuyến nông xã khi chưa chắc chắn.</p>
@@ -447,7 +491,8 @@
       <img src="${lan.anh}" style="max-height:80mm;max-width:100%;border-radius:6px;margin-bottom:8px">
       <p><b>Kết quả:</b> ${esc(e.ten)}</p>
       <p><b>Độ chắc chắn của AI:</b> ${Math.floor(lan.tinCay * 100)}% (mức ${muc})</p>
-      ${lan.khac && lan.khac.length ? `<p><b>Khả năng khác:</b> ${lan.khac.map((k) => `${esc(tenLop(k.nhan))} ${Math.floor(k.p * 100)}%`).join(', ')}</p>` : ''}
+      ${lan.top3 && lan.top3.length ? `<p><b>3 khả năng AI đưa ra:</b></p><ol style="padding-left:20px">${lan.top3.map((k) => `<li>${esc(tenLop(k.nhan))} – ${phanTram(k.p)}</li>`).join('')}</ol>`
+        : (lan.khac && lan.khac.length ? `<p><b>Khả năng khác:</b> ${lan.khac.map((k) => `${esc(tenLop(k.nhan))} ${Math.floor(k.p * 100)}%`).join(', ')}</p>` : '')}
       ${e.loai === 'khoe' ? '<p>Cây khỏe, chưa cần phun thuốc.</p>' : `
       <p style="margin-top:6px"><b>Dấu hiệu</b></p><ul style="padding-left:18px">${li(e.dau_hieu)}</ul>
       ${e.canh_bao ? `<p style="margin-top:6px"><b>${esc(e.canh_bao.tieu_de)}</b></p><p>${esc(e.canh_bao.noi_dung)}</p>` : ''}
@@ -735,5 +780,5 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
-  window.__banXanh = { kiemTraMa, soKiemTra, anhThanhSo, kiemTraAnh, duDoan, phanTich, tinhPha, docLieu, san: () => !!moHinh };
+  window.__banXanh = { laAnhCay, kiemTraMa, soKiemTra, anhThanhSo, kiemTraAnh, duDoan, phanTich, tinhPha, docLieu, san: () => !!moHinh };
 })();

@@ -112,6 +112,15 @@ legend{font-weight:800;font-size:18px;margin-bottom:10px}
 .co-the{font-size:15.5px;font-weight:600;color:var(--chu-2);margin:-6px 0 10px}
 .tham-khao-them>summary{color:var(--chu-2)}
 .kha-nang-khac{font-size:15px;color:var(--chu-2);margin-bottom:14px}
+.top3{background:var(--suong);border-radius:var(--r-vua);padding:10px 12px;margin:0 0 14px}
+.top3-td{font-weight:700;font-size:15px;margin:0 0 6px}
+.top3 ol{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.top3 li{display:grid;grid-template-columns:minmax(0,1fr) 72px 62px;align-items:center;gap:8px;font-size:15px}
+.top3 .vach{height:8px;background:#fff;border-radius:4px;overflow:hidden}
+.top3 .vach i{display:block;height:100%;background:var(--doi);border-radius:4px}
+.top3 li:not(:first-child) .vach i{background:#9DB8A3}
+.top3 b{text-align:right;font-variant-numeric:tabular-nums}
+.top3 li:first-child .ten,.top3 li:first-child b{color:var(--rung);font-weight:800}
 .hanh-dong{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
 .hanh-dong .nut{min-height:52px;font-size:15px;padding:6px 8px;flex-direction:column;gap:2px}
 .hanh-dong .nut svg{width:22px;height:22px}
@@ -572,6 +581,6 @@ nav.duoi button:not([aria-current="page"]):hover{background:#E0F0E4;color:var(--
 
 <script src="vendor/tf.min.js"></script>
 <script src="vendor/html2pdf.bundle.min.js" defer></script>
-<script src="app.js?v=20261209-20"></script>
+<script src="app.js?v=20261209-23"></script>
 </body>
 </html>
