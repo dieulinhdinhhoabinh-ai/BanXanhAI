@@ -1,11 +1,11 @@
 /* Bản Xanh AI – lưu các tệp trên máy để mở được khi mất sóng.
    Trang, app.js, dieu_tri.json: ưu tiên bản mới trên mạng, mất mạng thì dùng bản đã lưu.
    Mô hình, thư viện, phông chữ: dùng bản đã lưu. Khi thay mô hình mới, đổi số phiên bản CACHE. */
-const CACHE = 'banxanhai-v1';
+const CACHE = 'banxanhai-v2';
 const FONTS = ['latin', 'latin-ext', 'vietnamese'].flatMap((s) => [400, 600, 800].map((w) => `fonts/be-vietnam-pro-${s}-${w}-normal.woff2`));
 const FILES = ['./', 'index.html', 'app.js', 'dieu_tri.json', 'manifest.webmanifest', 'fonts/fonts.css', ...FONTS,
   'vendor/tf.min.js', 'vendor/html2pdf.bundle.min.js', 'model/model.json', 'model/group1-shard1of1.bin',
-  'img/icon-64.png', 'img/icon-192.png', 'img/icon-512.png', 'img/icon-maskable-512.png', 'img/logo-ngang.png'];
+  'img/icon-64.png', 'img/icon-192.png', 'img/icon-512.png', 'img/icon-maskable-512.png', 'img/logo-ngang.png', 'img/canh-ban.jpg'];
 const NET_FIRST = /(\/|index\.html|app\.js|dieu_tri\.json|manifest\.webmanifest)$/;
 
 self.addEventListener('install', (e) => {

@@ -196,19 +196,15 @@ input[type=number],input[type=date],input[type=text],select{min-height:46px;bord
 .ds-canh_tac{background:var(--ma-nhat);color:var(--rung-2)} .ds-sinh_hoc{background:#EEF3DA;color:#5E7A1E} .ds-hoa_hoc{background:var(--lua-nhat);color:#7A5900}
 .dong-so p{color:var(--chu-2);font-size:14.5px}
 .dong-so .xoa{background:none;border:0;color:var(--do);font-weight:700;cursor:pointer;min-height:36px;padding:0}
+.chan-trang{font-size:13.5px;color:var(--chu-2);margin-top:18px;line-height:1.5}
 .nut-hang{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
 .nut-hang .nut{flex:1;min-width:200px}
 
 /* ---------- Giới thiệu ---------- */
-.gt section{background:var(--giay);border:1px solid var(--vien);border-radius:var(--r-lon);padding:16px;margin-bottom:14px}
-.gt h3{font-size:19px;font-weight:800;margin-bottom:6px}
-.gt ul{padding-left:20px}
-.gt li{margin-bottom:4px}
-.gt .logo-lon{max-width:420px;margin:4px 0 8px}
 
 /* ---------- Thanh điều hướng ---------- */
 nav.duoi{position:fixed;left:0;right:0;bottom:0;background:var(--giay);border-top:1px solid var(--vien);padding-bottom:env(safe-area-inset-bottom);z-index:30}
-nav.duoi ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);max-width:720px;margin:0 auto}
+nav.duoi ul{list-style:none;display:grid;grid-template-columns:repeat(2,1fr);max-width:720px;margin:0 auto}
 nav.duoi button{width:100%;height:var(--nav-h);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:14px;color:var(--chu-2);cursor:pointer}
 nav.duoi svg{width:26px;height:26px}
 nav.duoi button[aria-current="page"]{color:var(--doi)}
@@ -227,7 +223,6 @@ nav.duoi button[aria-current="page"] svg{background:var(--ma-nhat);border-radius
 .huong-dan li small{display:block;font-weight:400;color:var(--chu-2);font-size:14.5px}
 /* ---------- Màn hình chào ---------- */
 .chao{background:var(--giay);border:2px solid var(--vien);border-radius:var(--r-lon);padding:26px 22px;text-align:center;box-shadow:0 8px 24px rgba(14,124,58,.10)}
-.chao-logo{width:96px;height:96px;border-radius:24px;margin:0 auto 14px;box-shadow:0 10px 24px rgba(10,98,48,.35)}
 .chao h2{font-size:27px;font-weight:800;line-height:1.2;margin-bottom:10px;background:linear-gradient(100deg,#0A6A33,#12A04A 60%,#2DBE5B);-webkit-background-clip:text;background-clip:text;color:transparent}
 .chao p{max-width:560px;margin:0 auto 10px;color:var(--chu-2)}
 .chao p b{color:var(--chu)}
@@ -238,8 +233,6 @@ nav.duoi button[aria-current="page"] svg{background:var(--ma-nhat);border-radius
 .ba-buoc li:nth-child(2) b{background:#689F38}.ba-buoc li:nth-child(3) b{background:#D98E00}
 .ba-buoc strong{display:block;font-size:16.5px;line-height:1.3}
 .ba-buoc small{display:block;color:var(--chu-2);font-size:14px;margin-top:4px;line-height:1.4}
-.diem-manh{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
-.diem-manh span{font-size:14px;font-weight:700;color:var(--rung-2);border:1.5px solid var(--vien);border-radius:99px;padding:5px 12px;background:#fff}
 
 @media (min-width:1024px){
   body{padding:22px 0 30px;background:linear-gradient(135deg,#0B8A48 0%,#17A95A 45%,#3ED26E 100%) fixed}
@@ -253,19 +246,106 @@ nav.duoi button[aria-current="page"] svg{background:var(--ma-nhat);border-radius
   .cot-trai{position:sticky;top:20px;background:var(--giay);border:2px solid var(--vien);border-radius:var(--r-lon);padding:22px;box-shadow:0 8px 24px rgba(14,124,58,.10)}
   .cot-trai .trang-thai{background:var(--ma-nhat);border-color:transparent}
   .khu-chup{grid-template-columns:1fr}
-  .chao{padding:40px 40px 34px}
-  .chao-logo{width:120px;height:120px;border-radius:30px}
-  .chao h2{font-size:36px}
+  .chao{padding:24px 32px 22px}
+    .chao h2{font-size:36px}
   .chao p{font-size:18px}
-  #man-so.hien,#man-gt.hien{max-width:840px;margin:0 auto}
+  #man-so.hien{max-width:840px;margin:0 auto}
   nav.duoi{position:absolute;top:0;bottom:auto;left:auto;right:24px;background:none;border:0;padding:0;z-index:25}
   nav.duoi ul{display:flex;gap:6px;max-width:none}
   nav.duoi button{height:80px;flex-direction:row;gap:8px;color:#EFFFF2;font-size:16px;padding:0 14px}
   nav.duoi button[aria-current="page"]{color:#fff}
   nav.duoi button[aria-current="page"] svg{background:rgba(255,255,255,.22);width:auto;padding:3px 10px;box-sizing:content-box}
   .thong-bao{bottom:24px}
+
+  /* gọn trong một màn hình máy tính */
+  body{padding:14px 0 18px}
+  .khung{min-height:calc(100vh - 32px)}
+  .dau-trong{padding:10px 26px 8px}
+  .dau img{width:46px;height:46px}
+  .ten-app{font-size:23px}
+  .khau-hieu{font-size:13px}
+  nav.duoi button{height:64px}
+  main{padding:18px 26px 22px}
+  #man-kham.hien{grid-template-columns:450px 1fr;gap:22px}
+  .cot-trai{top:14px;padding:16px 18px}
+  .cot-trai .trang-thai{padding:8px 12px;margin-bottom:12px;font-size:14px}
+  #man-kham legend{font-size:17px;margin-bottom:8px}
+  .chon-cay{gap:6px;margin-bottom:14px}
+  .chon-cay span{min-height:38px;padding:4px 13px;font-size:15.5px}
+  .khu-chup{gap:8px;margin-bottom:12px}
+  .nut.chinh{min-height:52px}
+  .khu-chup .nut:not(.chinh){min-height:44px;font-size:16.5px}
+  .hd-chup{margin-bottom:0;padding:10px 14px}
+  .hd-chup ul{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:14px;white-space:nowrap}
+  .hd-chup li{margin:0;padding:2px 6px}
+  .hd-ghi{margin-top:4px;font-size:13.5px}
+  .lich-su h3{margin-top:14px}
+  .chao h2{font-size:30px;margin-bottom:6px}
+  .chao p{font-size:16.5px;margin:0;max-width:none}
+  .chao .rieng-tu{margin:14px 0 0;font-size:14px}
+  .ba-buoc li{padding:12px}
 }
 
+
+/* ảnh thôn bản động */
+.chao{padding:0!important;overflow:hidden;text-align:left}
+.canh-ban{display:block;width:100%;height:auto;min-height:110px;position:relative;overflow:hidden;background:#BDE8F7}
+.canh-anh img{width:100%;height:100%;object-fit:cover;object-position:84% 77%;transform-origin:84% 68%;animation:troi-anh 18s ease-in-out infinite alternate}
+.canh-anh::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,250,220,.45) 50%,transparent 65%);transform:translateX(-100%);animation:nang 7s ease-in-out infinite;pointer-events:none}
+@keyframes troi-anh{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes nang{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.chao-noi-dung{padding:18px 24px 20px}
+.chao-noi-dung>p{margin-bottom:12px}
+.chao .rieng-tu{margin:12px 0 0;white-space:nowrap}
+.chao-noi-dung>p{margin-bottom:12px}
+@media (min-width:1024px){.canh-ban{height:170px}}
+@media (min-width:1024px) and (max-height:760px){.cot-trai .hd-ghi{display:none}}
+@media (min-width:1024px) and (max-height:640px){.cot-trai .keo-tha{display:none}.cot-trai .nut.chinh{flex-direction:row!important}.ba-buoc small{display:none}.ba-buoc b{width:34px;height:34px;font-size:16px;margin-bottom:6px}.canh-ban{height:124px}.canh-anh img{object-position:84% 84%}.ba-buoc li{padding:10px}}
+@media (max-width:700px){.so-lieu{margin:12px 0 16px}.so-lieu div{padding:10px 12px}.so-lieu b{font-size:24px}.so-lieu span{font-size:13.5px;line-height:1.35;display:block}.tieu-de-man{font-size:22px}.phu{font-size:14.5px}.canh-ban{height:auto}.chao-noi-dung{padding:10px 12px 12px}.chao-noi-dung>p{margin-bottom:8px}}
+
+/* ---------- Trang chủ lấp đầy chiều cao màn hình ---------- */
+.keo-tha{display:none}
+.khung{display:flex;flex-direction:column;min-height:calc(100dvh - var(--nav-h) - env(safe-area-inset-bottom))}
+main{flex:1;display:flex;flex-direction:column;width:100%}
+main>.man.hien{flex:1}
+#ketQua:has(.chao){display:flex;flex-direction:column}
+#ketQua>.chao{flex:1;display:flex;flex-direction:column}
+.chao>.canh-ban{flex:1 1 0}
+.canh-anh img{position:absolute;inset:0}
+@media (max-width:1023px){
+  #ketQua:has(.chao){flex:1 1 auto}
+  .chao>.canh-ban{min-height:86px}
+}
+@media (min-width:1024px){
+  .khung{min-height:calc(100vh - 32px)}
+  #man-kham.hien{align-items:stretch}
+  .cot-trai{display:flex;flex-direction:column;gap:clamp(12px,2vh,20px)}
+  .cot-trai .khu-chup{display:flex;flex-direction:column;gap:8px}
+  #man-kham:has(.chao) .cot-trai .khu-chup{flex:1 1 auto}
+  #man-kham:has(.chao) .cot-trai .khu-chup .nut.chinh{flex:1 1 0}
+  #man-kham:not(:has(.chao)) .cot-trai{align-self:start}
+  .cot-trai .nut.chinh{outline:2px dashed rgba(255,255,255,.4);outline-offset:-10px}
+  .keo-tha{display:block;font-size:14px;font-weight:600;opacity:.85}
+  .nut.chinh.dang-keo{outline:4px dashed var(--lua);outline-offset:-10px;filter:brightness(1.08)}
+  .cot-trai .khu-chup,.cot-trai fieldset,.cot-trai .hd-chup{margin:0}
+  #man-kham legend{font-size:clamp(17px,2.4vh,21px)}
+  .chon-cay{gap:clamp(6px,1vh,10px)}
+  .chon-cay span{min-height:clamp(38px,5.4vh,54px);font-size:clamp(15.5px,2vh,18px);padding:4px clamp(13px,1.6vh,18px)}
+  .cot-trai .nut.chinh{min-height:56px;flex-direction:column;gap:6px;font-size:clamp(18px,2.4vh,22px)}
+  .cot-trai .nut.chinh svg{width:clamp(24px,4.5vh,46px);height:clamp(24px,4.5vh,46px)}
+  .cot-trai .khu-chup .nut:not(.chinh){min-height:clamp(44px,6vh,60px);font-size:clamp(16.5px,2vh,18px)}
+  .cot-trai .hd-chup{padding:clamp(10px,1.6vh,18px) 14px}
+  .hd-tieu-de{font-size:clamp(16px,2vh,19px)}
+  .cot-trai .hd-chup ul{font-size:clamp(13.5px,1.7vh,15px);gap:clamp(2px,.6vh,8px) 8px;white-space:nowrap}
+  .chao-noi-dung{flex:0 0 auto}
+  .chao h2{font-size:clamp(30px,3.8vh,40px)!important}
+  .chao-noi-dung>p:not(.rieng-tu){font-size:clamp(16.5px,2vh,19px)!important}
+  .ba-buoc li{padding:clamp(10px,1.8vh,18px)}
+  .chao .rieng-tu{white-space:normal;font-size:14px}
+  .cot-phai{display:flex;flex-direction:column}
+  #ketQua:has(.chao){flex:1}
+  .chao>.canh-ban{height:auto!important;min-height:120px}
+}
 /* ---------- Tối ưu điện thoại ---------- */
 #ketQua{scroll-margin-top:96px}
 @media (max-width:1023px){
@@ -273,18 +353,37 @@ nav.duoi button[aria-current="page"] svg{background:var(--ma-nhat);border-radius
   .cot-trai,.cot-phai{display:contents}
   #trangThai{order:0} #man-kham fieldset{order:1} .khu-chup{order:2}
   #ketQua{order:3} #goiY{order:4} #lichSu{order:6}
-  #ketQua:has(.chao){order:5}
-  .khu-chup{margin-bottom:14px}
+  #ketQua:has(.chao){order:-1;margin-bottom:14px}
+  .khu-chup{margin-bottom:8px}
 }
 @media (max-width:700px){
-  .chao{padding:18px 16px;text-align:left}
-  .chao-logo,.ba-buoc{display:none}
-  .chao h2{font-size:21px}
-  .chao p{font-size:15.5px;margin-left:0}
-  .chao .rieng-tu{font-size:13.5px;margin-bottom:4px}
-  .diem-manh{justify-content:flex-start;margin-top:10px}
-  .diem-manh span{font-size:13px;padding:4px 10px}
-  .bac{margin-left:calc(var(--i) * 6px);padding:12px 12px 12px 12px}
+  main{padding:12px 14px 2px}
+  #man-kham legend{font-size:17px;margin-bottom:8px}
+  .chon-cay{gap:6px;margin-bottom:12px}
+  .chon-cay span{min-height:40px;padding:4px 13px;font-size:16px}
+  .nut.chinh{min-height:54px}
+  .khu-chup .nut:not(.chinh){min-height:46px}
+  .hd-ghi{display:none}
+  .dau-trong{padding:8px 14px 6px;gap:10px}
+  .dau img{width:40px;height:40px}
+  .ten-app{font-size:20px}
+  .khau-hieu{font-size:12.5px}
+  .hd-chup{padding:8px 12px;margin-bottom:8px}
+  .hd-tieu-de{margin-bottom:2px}
+  .hd-chup ul{font-size:15px;line-height:1.4}
+  .hd-chup li{margin-bottom:1px}
+  .trang-thai{padding:8px 12px;margin-bottom:12px;font-size:14px}
+  .chao h2{font-size:18px;margin-bottom:3px}
+  .chao p{font-size:13.5px;line-height:1.4;margin:0}
+  .ba-buoc{grid-template-columns:repeat(3,1fr)!important;gap:6px}
+  .chao-noi-dung>p{margin-bottom:8px}
+  .ba-buoc li{display:block!important;padding:5px 4px;text-align:center}
+  .ba-buoc b{width:22px;height:22px;font-size:12.5px;margin:0 auto 2px!important}
+  .ba-buoc strong{font-size:12.5px;line-height:1.2}
+  .chao .rieng-tu{display:none}
+  .ba-buoc small{display:none}
+  .chao .rieng-tu{font-size:12.5px;margin-top:8px;padding:4px 10px;line-height:1.35}
+      .bac{margin-left:calc(var(--i) * 6px);padding:12px 12px 12px 12px}
   .bac h4{font-size:16.5px}
   .hanh-dong .nut{font-size:14.5px}
   .form-so{grid-template-columns:1fr 1fr!important;gap:10px;padding:14px}
@@ -293,8 +392,8 @@ nav.duoi button[aria-current="page"] svg{background:var(--ma-nhat);border-radius
   .chon-cay span{min-height:44px;padding:6px 14px}
   .kq-than{padding:0 14px 16px}
 }
-@media (max-width:480px){ .chao{padding:22px 16px} .chao-logo{width:72px;height:72px;border-radius:18px} .chao h2{font-size:23px} }
-@media (max-width:700px){ .ba-buoc{grid-template-columns:1fr} .ba-buoc li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center} .ba-buoc b{margin:0} }
+
+
 
 @media (max-width:480px){
   .kq-dau{grid-template-columns:96px 1fr;gap:12px;padding:14px}
@@ -343,7 +442,7 @@ nav.duoi button[aria-current="page"] svg{background:var(--ma-nhat);border-radius
     <div class="khu-chup">
       <label class="nut chinh" id="nutChup" aria-disabled="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-        Chụp ảnh cây
+        <span>Chụp ảnh cây<span class="keo-tha">hoặc kéo thả ảnh vào đây</span></span>
         <input type="file" accept="image/*" capture="environment" id="anhChup" class="an-di">
       </label>
       <label class="nut" id="nutChon" aria-disabled="true">
@@ -360,7 +459,7 @@ nav.duoi button[aria-current="page"] svg{background:var(--ma-nhat);border-radius
         <li data-cay="lua">Lúa: chụp <b>lá hoặc thân</b></li>
         <li data-cay="ngo mia">Ngô &amp; Mía: chụp <b>lá</b></li>
       </ul>
-      <p class="hd-ghi">Chụp gần, rõ vết bệnh, đủ sáng.</p>
+      <p class="hd-ghi">Chụp gần, rõ vết bệnh, đủ sáng. 🔒 Ảnh không gửi lên mạng.</p>
     </div>
     <div class="lich-su" id="lichSu"></div>
     </div>
@@ -400,48 +499,9 @@ nav.duoi button[aria-current="page"] svg{background:var(--ma-nhat);border-radius
       <button type="button" class="nut" id="taiSo">Tải sổ về máy (mở bằng Excel)</button>
       <button type="button" class="nut" id="xoaSo" style="border-color:var(--do);color:var(--do)">Xóa toàn bộ sổ</button>
     </div>
+    <p class="chan-trang">Bản Xanh AI là dự án của học sinh Trường THCS Lạc Lương, xã Lạc Lương, tỉnh Phú Thọ. Mô hình AI kế thừa đề tài KHKT “AI chẩn đoán bệnh cây trồng” của nhóm Bùi Thanh Hà, Bùi Đức Giang. Thuốc gợi ý theo Danh mục thuốc BVTV được phép sử dụng (Thông tư 75/2025/TT-BNNMT). Kết quả chỉ để tham khảo, hỏi cán bộ BVTV trước khi dùng thuốc.</p>
   </section>
 
-  <!-- ================= GIỚI THIỆU ================= -->
-  <section class="man gt" id="man-gt" aria-labelledby="td-gt">
-    <h1 class="tieu-de-man" id="td-gt">Về Bản Xanh AI</h1>
-    <section>
-      <img src="img/logo-ngang.png" class="logo-lon" alt="Logo Bản Xanh AI">
-      <p>Bản Xanh AI giúp bà con vùng cao biết cây đang bị bệnh gì chỉ bằng một tấm ảnh, rồi xử lý theo thứ tự an toàn và tiết kiệm: làm biện pháp canh tác trước, dùng thuốc sinh học khi cần, và chỉ dùng thuốc hóa học đúng loại, đúng liều, đúng diện tích.</p>
-    </section>
-    <section>
-      <h3>AI nhận ra những gì</h3>
-      <ul>
-        <li>Lúa: khỏe mạnh, bị nấm (đạo ôn, khô vằn), sâu cuốn lá, sâu đục thân</li>
-        <li>Ngô: khỏe mạnh, cháy lá</li>
-        <li>Mía: khỏe mạnh, gỉ sắt, thối đỏ</li>
-        <li>Cam, chanh: cam khỏe, cam xì mủ, chanh khỏe, chanh vàng lá, bệnh loét</li>
-      </ul>
-      <p class="phu" style="margin-top:8px">Cây khác ngoài 5 loại trên, AI chưa nhận ra được.</p>
-    </section>
-    <section>
-      <h3>Đọc mức độ chắc chắn</h3>
-      <ul>
-        <li><strong style="color:var(--rung-2)">Cao (từ 80%)</strong>: có thể làm theo hướng dẫn, vẫn nên đối chiếu thực tế.</li>
-        <li><strong style="color:#8A6400">Trung bình (60–80%)</strong>: chụp thêm ảnh ở góc khác trước khi dùng thuốc.</li>
-        <li><strong style="color:var(--do)">Thấp (dưới 60%)</strong>: AI ẩn liều thuốc hóa học, bà con nên hỏi cán bộ kỹ thuật.</li>
-      </ul>
-    </section>
-    <section>
-      <h3>An toàn và nguồn thông tin</h3>
-      <ul>
-        <li>Chỉ gợi ý thuốc có trong Danh mục thuốc BVTV được phép sử dụng tại Việt Nam (Thông tư 75/2025/TT-BNNMT và văn bản sửa đổi), đăng ký đúng cây, đúng bệnh.</li>
-        <li>Lượng thuốc được quy đổi từ liều đăng ký. Khi pha, luôn làm theo nhãn in trên bao bì.</li>
-        <li>Nội dung điều trị đang chờ cán bộ BVTV thẩm định. Kết quả chỉ để tham khảo.</li>
-        <li>Ảnh được phân tích ngay trên điện thoại, không gửi đi đâu.</li>
-      </ul>
-    </section>
-    <section>
-      <h3>Nhóm thực hiện</h3>
-      <p>Dự án của học sinh lớp 9B1, Trường THCS Lạc Lương, xã Lạc Lương, tỉnh Phú Thọ. Giáo viên hướng dẫn: cô Đinh Thị Diệu Linh.</p>
-      <p class="phu" style="margin-top:6px">Mô hình AI kế thừa đề tài KHKT “AI chẩn đoán bệnh cây trồng” (giải Nhất cấp tỉnh năm học 2025 – 2026) của nhóm Bùi Thanh Hà, Bùi Đức Giang.</p>
-    </section>
-  </section>
 </main>
 
 <nav class="duoi" aria-label="Chuyển màn hình">
@@ -450,8 +510,6 @@ nav.duoi button[aria-current="page"] svg{background:var(--ma-nhat);border-radius
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21c-5-3-7-7-7-11 3-1 6 0 7 2 1-2 4-3 7-2 0 4-2 8-7 11z"/><path d="M12 12v9"/></svg>Khám cây</button></li>
     <li><button type="button" data-man="man-so">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg>Sổ vườn</button></li>
-    <li><button type="button" data-man="man-gt">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5" stroke-linecap="round"/></svg>Giới thiệu</button></li>
   </ul>
 </nav>
 </div>
@@ -459,6 +517,6 @@ nav.duoi button[aria-current="page"] svg{background:var(--ma-nhat);border-radius
 
 <script src="vendor/tf.min.js"></script>
 <script src="vendor/html2pdf.bundle.min.js" defer></script>
-<script src="app.js?v=20261209-7"></script>
+<script src="app.js?v=20261209-17"></script>
 </body>
 </html>

@@ -79,7 +79,7 @@
     tf.tidy(() => moHinh.predict(tf.zeros([1, INPUT_SIZE, INPUT_SIZE, 3])).dataSync());
     trangThai('AI đã sẵn sàng, dùng được cả khi mất sóng.');
     $('thanhTai').parentElement.style.display = 'none';
-    setTimeout(() => { $('trangThai').style.display = 'none'; }, 3500);
+    setTimeout(() => { $('trangThai').style.display = 'none'; }, 1800);
     batNutChup(true);
   }
 
@@ -461,16 +461,17 @@
     const ls = docLuu(KHOA_LICH_SU, []).slice().reverse();
     const vung = $('lichSu');
     if (!$('ketQua').innerHTML) $('ketQua').innerHTML = `<div class="chao">
-        <img src="img/icon-192.png" class="chao-logo" alt="">
+        <div class="canh-ban canh-anh"><img src="img/canh-ban.jpg" alt="Bản làng vùng cao với nhà sàn, ruộng bậc thang và cây trồng được AI nhận diện"></div>
+        <div class="chao-noi-dung">
         <h2>Chào mừng đến với Bản Xanh AI</h2>
         <p>Chụp một tấm ảnh cây, AI nhận ra <b>14 trạng thái bệnh, khỏe</b> trên <b>lúa, ngô, mía, cam, chanh</b> và chỉ cách xử lý an toàn, tiết kiệm.</p>
-        <p class="rieng-tu">🔒 Ảnh được phân tích ngay trên máy, không gửi lên mạng</p>
         <ol class="ba-buoc">
           <li><b>1</b><div><strong>Chọn loại cây</strong><small>Lúa, ngô, mía hoặc cam, chanh</small></div></li>
-          <li><b>2</b><div><strong>Chụp đúng bộ phận</strong><small>Cam: thân cây. Chanh: lá hoặc quả. Lúa: lá hoặc thân. Ngô, mía: lá</small></div></li>
+          <li><b>2</b><div><strong>Chụp đúng bộ phận</strong><small>Chụp gần, rõ vết bệnh, đủ sáng</small></div></li>
           <li><b>3</b><div><strong>Làm theo 3 bậc xử lý</strong><small>Canh tác trước, thuốc chỉ khi thật cần</small></div></li>
         </ol>
-        <div class="diem-manh"><span>📶 Dùng được khi mất sóng</span><span>💧 Máy tính pha thuốc đúng liều</span><span>🔊 Đọc to kết quả</span><span>📒 Sổ vườn ghi chi phí</span></div>
+        <p class="rieng-tu">🔒 Ảnh phân tích ngay trên máy, không gửi lên mạng, dùng được khi mất sóng.</p>
+        </div>
       </div>`;
     if (!ls.length) { vung.innerHTML = ''; return; }
     vung.innerHTML = `<div class="ls-dau"><h3>Các lần khám trước</h3><button type="button" class="xoa-ls" data-xoals>🗑️ Xóa lịch sử</button></div><ol>${ls.map((l) => `<li><button type="button" data-id="${l.id}">
@@ -567,6 +568,11 @@
 
   // ================== GẮN SỰ KIỆN ==================
   ['anhChup', 'anhChon'].forEach((id) => $(id).addEventListener('change', (ev) => chanDoan(ev.target.files[0])));
+  // máy tính: kéo thả ảnh vào nút chụp
+  const vungTha = $('nutChup');
+  ['dragenter', 'dragover'].forEach((t) => vungTha.addEventListener(t, (ev) => { ev.preventDefault(); vungTha.classList.add('dang-keo'); }));
+  ['dragleave', 'drop'].forEach((t) => vungTha.addEventListener(t, () => vungTha.classList.remove('dang-keo')));
+  vungTha.addEventListener('drop', (ev) => { ev.preventDefault(); const f = ev.dataTransfer && ev.dataTransfer.files[0]; if (f) chanDoan(f); });
   $('chonCay').addEventListener('change', () => {   // tô sáng dòng hướng dẫn của cây đang chọn
     const cay = document.querySelector('input[name=cay]:checked').value;
     document.querySelectorAll('#goiY li').forEach((li) => li.classList.toggle('dang-chon', li.dataset.cay.split(' ').includes(cay)));
