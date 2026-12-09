@@ -245,11 +245,9 @@
       Không chụp màn hình, giấy tờ, người hay đồ vật.</div>
       <div class="hanh-dong"><button type="button" class="nut nut-nho" data-nghe>${ICON.loa}Đọc to</button></div></div></article>`;
     $('ketQua').querySelector('[data-nghe]').addEventListener('click', () => {
-      if (giongDangChon() === 'muong') { phatMuong(['khong_phai_cay']); return; }
-      if (!('speechSynthesis' in window)) { thongBao('Điện thoại này chưa hỗ trợ đọc to.'); return; }
-      dungDoc();
-      const u = new SpeechSynthesisUtterance('Ảnh này không phải ảnh cây trồng. Hãy chụp lại lá, thân hoặc quả của cây.');
-      u.lang = 'vi-VN'; u.rate = 0.92; speechSynthesis.speak(u);
+      if (giongDangChon() === 'muong') { phatGhiAm(['khong_phai_cay'], 'muong'); return; }
+      if (duGhiAm('vi', ['khong_phai_cay'])) { phatGhiAm(['khong_phai_cay'], 'vi'); return; }
+      docBangMay(['khong_phai_cay']);
     });
     $('ketQua').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -458,7 +456,7 @@
     box.addEventListener('click', (ev) => {
       const g = ev.target.closest('[data-giong]');
       if (g) {
-        if (g.dataset.giong === 'muong' && !amMuong) {
+        if (g.dataset.giong === 'muong' && !amThanh.muong) {
           thongBao('Giọng đọc tiếng Mường đang được nhóm dịch và thu âm, sẽ có trong bản cập nhật tới.');
           return;
         }
@@ -481,24 +479,134 @@
   /* Không có giọng máy đọc tiếng Mường, nên web phát các câu do nhóm dịch và thu âm.
      Danh sách file ở audio/muong/danh_sach.json: {"cau": {"<mã câu>": "<tên file>"}}.
      Chưa có danh sách này thì nút chọn tiếng Mường không hiện. */
+  /* Giọng tiếng Việt cũng có thể là ghi âm của nhóm (audio/vi/). Có đủ câu thì phát ghi âm, thiếu thì dùng giọng của điện thoại. */
   const KHOA_GIONG = 'banxanh_giong_v1';
-  let amMuong = null, dangPhat = null;
-  fetch('audio/muong/danh_sach.json', { cache: 'no-cache' })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => {
-      if (!d || !d.cau || !Object.keys(d.cau).length) return;
-      amMuong = {};
-      Object.entries(d.cau).forEach(([ma, tep]) => { amMuong[ma] = 'audio/muong/' + tep; });
-    })
-    .catch(() => {});
-  const giongDangChon = () => (amMuong && docLuu(KHOA_GIONG, 'vi') === 'muong' ? 'muong' : 'vi');
+  const amThanh = { muong: null, vi: null };
+  let dangPhat = null;
+  ['muong', 'vi'].forEach((ngu) => {
+    fetch(`audio/${ngu}/danh_sach.json`, { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!d || !d.cau || !Object.keys(d.cau).length) return;
+        amThanh[ngu] = {};
+        Object.entries(d.cau).forEach(([ma, tep]) => { amThanh[ngu][ma] = `audio/${ngu}/${tep}`; });
+      })
+      .catch(() => {});
+  });
+  const giongDangChon = () => (amThanh.muong && docLuu(KHOA_GIONG, 'vi') === 'muong' ? 'muong' : 'vi');
+  const duGhiAm = (ngu, ds) => !!amThanh[ngu] && ds.every((ma) => ma.startsWith('thuoc_') || amThanh[ngu][ma]);
   function nutChonGiong() {
     const g = giongDangChon();
     return `<div class="chon-giong" data-cho-giong role="group" aria-label="Giọng đọc"><span>Giọng đọc:</span>
       <button type="button" data-giong="vi" aria-pressed="${g !== 'muong'}">Tiếng Việt</button>
       <button type="button" data-giong="muong" aria-pressed="${g === 'muong'}">Tiếng Mường</button></div>`;
   }
-  /* Thứ tự câu khi đọc một kết quả, theo mã trong bảng câu thu âm. Không đọc liều thuốc và con số. */
+  /* Kịch bản đọc: mỗi mã là một câu trong bảng câu thu âm. Giọng điện thoại đọc đúng các câu này,
+     ghi âm của nhóm (tiếng Việt, tiếng Mường) phát theo đúng thứ tự này. Đọc tên thuốc, không đọc liều và con số. */
+  const CAU_DOC = {
+    "chung_mo_dau": "Kết quả khám cây của bà con.",
+    "lua_bi_nam_ten": "Lúa bị bệnh nấm, có thể là đạo ôn hoặc khô vằn.",
+    "lua_sau_cuon_la_ten": "Lúa bị sâu cuốn lá.",
+    "lua_sau_duc_than_ten": "Lúa bị sâu đục thân.",
+    "lua_binh_thuong_ten": "Lúa khỏe mạnh.",
+    "ngo_chay_la_ten": "Ngô bị cháy lá, đốm lá lớn.",
+    "ngo_khoe_manh_ten": "Ngô khỏe mạnh.",
+    "mia_gi_sat_ten": "Mía bị bệnh gỉ sắt.",
+    "mia_thoi_do_ten": "Mía bị bệnh thối đỏ.",
+    "mia_khoe_manh_ten": "Mía khỏe mạnh.",
+    "benh_loet_chanh_ten": "Cây cam, chanh bị bệnh loét.",
+    "cam_bi_xi_mu_ten": "Cây cam bị bệnh xì mủ, thối gốc chảy nhựa.",
+    "cam_khoe_manh_ten": "Cây cam khỏe mạnh.",
+    "chanh_vang_la_ten": "Cây chanh bị vàng lá.",
+    "chanh_khoe_manh_ten": "Cây chanh khỏe mạnh.",
+    "muc_cao": "AI khá chắc chắn.",
+    "muc_tb": "AI chưa thật chắc chắn. Nên chụp thêm ảnh ở lá khác.",
+    "muc_thap": "AI chưa chắc chắn. Hãy chụp lại ảnh rõ hơn, hoặc hỏi cán bộ kỹ thuật.",
+    "chung_khoe": "Cây khỏe, chưa cần phun thuốc.",
+    "chung_viec_lam": "Việc cần làm ngay:",
+    "lua_bi_nam_b1_1": "Ngừng bón đạm, không để ruộng quá rậm.",
+    "lua_bi_nam_b1_2": "Dọn sạch cỏ bờ và rơm rạ bị bệnh.",
+    "lua_sau_cuon_la_b1_1": "Không bón thừa đạm.",
+    "lua_sau_cuon_la_b1_2": "Thăm đồng thường xuyên, chỉ phun khi sâu nhiều.",
+    "lua_sau_duc_than_b1_1": "Ngắt ổ trứng trên lá khi làm cỏ.",
+    "lua_sau_duc_than_b1_2": "Sau thu hoạch, cày vùi gốc rạ.",
+    "ngo_chay_la_b1_1": "Thu gom, vùi sâu hoặc tiêu hủy lá ngô bị bệnh.",
+    "ngo_chay_la_b1_2": "Không trồng ngô liền nhiều vụ trên ruộng bị bệnh.",
+    "mia_gi_sat_b1_1": "Bóc lá già, làm cỏ cho ruộng thông thoáng.",
+    "mia_gi_sat_b1_2": "Thu gom, tiêu hủy lá bị bệnh.",
+    "mia_thoi_do_b1_1": "Nhổ bỏ cả bụi mía bệnh, mang ra khỏi ruộng.",
+    "mia_thoi_do_b1_2": "Chỉ lấy hom giống ở ruộng không bị bệnh.",
+    "benh_loet_chanh_b1_1": "Cắt bỏ cành, lá, quả bị bệnh, mang đi tiêu hủy.",
+    "benh_loet_chanh_b1_2": "Trừ sâu vẽ bùa trên lộc non.",
+    "cam_bi_xi_mu_b1_1": "Làm rãnh thoát nước, không để úng gốc.",
+    "cam_bi_xi_mu_b1_2": "Cạo sạch vết bệnh trên thân, hỏi cán bộ để bôi thuốc.",
+    "chanh_vang_la_b1_1": "Xem lá non hay lá già bị vàng, nhổ thử rễ xem có thối không.",
+    "chanh_vang_la_b1_2": "Nếu lá vàng loang lổ không đều, báo cán bộ, chưa bón phân.",
+    "canh_bao_vang_la": "Cẩn thận, có thể là bệnh vàng lá gân xanh. Báo ngay cán bộ, chưa bón phân.",
+    "chung_de_nham": "Bệnh này dễ nhầm với bệnh khác. Hãy xem kỹ lá, thân trước khi xử lý.",
+    "chung_lieu": "Liều thuốc xem trên màn hình và đọc kỹ nhãn trên bao bì.",
+    "chung_hoi_can_bo": "Trước khi dùng thuốc, hãy hỏi cán bộ bảo vệ thực vật hoặc khuyến nông xã.",
+    "chung_tre_em": "Trẻ em không tự pha, tự phun thuốc.",
+    "chua_nhan_ra": "AI chưa nhận ra bệnh trên ảnh này. Hãy chụp gần chỗ có vết bệnh rồi thử lại.",
+    "anh_khong_khop": "Ảnh không giống loại cây đã chọn. Hãy chọn lại đúng cây hoặc chụp lại.",
+    "khong_phai_cay": "Ảnh này không phải ảnh cây trồng. Hãy chụp lại lá, thân hoặc quả của cây.",
+    "chung_thuoc_sinh_hoc": "Thuốc sinh học có thể dùng:",
+    "chung_thuoc_hoa_hoc": "Thuốc hóa học đã đăng ký, chỉ dùng khi thật cần:",
+    "chung_chua_co_thuoc": "Chưa có thuốc đăng ký cho bệnh này. Hãy làm các việc trên và báo cán bộ khi bệnh lan rộng.",
+    "chung_cach_ly": "Ngừng phun trước khi thu hoạch, đủ số ngày cách ly ghi trên màn hình.",
+    "chung_thoi_tiet": "Không phun khi trời mưa, gió to hoặc nắng gắt. Phun lúc sáng sớm hoặc chiều mát.",
+    "chung_bao_ho": "Khi pha và phun, đeo khẩu trang, găng tay, mặc áo dài tay, quần dài.",
+    "thuoc_serenade_sc": "Serenade SC",
+    "thuoc_tricodhct_phytoph": "TricôĐHCT-Phytoph",
+    "thuoc_tricodhct_lua_von": "TricôĐHCT-Lúa von",
+    "thuoc_enasin_32wp": "Enasin 32WP",
+    "thuoc_tp_than_toc": "TP-Thần tốc",
+    "thuoc_kasumin_2sl": "Kasumin 2SL",
+    "thuoc_miksabe_100wp": "Miksabe 100WP",
+    "thuoc_anti_xo_200wp": "Anti-xo 200WP",
+    "thuoc_aliette_800wg": "Aliette 800WG",
+    "thuoc_orande_280sc": "Orande 280SC",
+    "thuoc_sprayphos_620sl": "Sprayphos 620SL",
+    "thuoc_beam_75wp": "Beam 75WP",
+    "thuoc_filia_525se": "Filia 525SE",
+    "thuoc_validacin_5sl": "Validacin 5SL",
+    "thuoc_tilt_super_300ec": "Tilt Super 300EC",
+    "thuoc_quilt_200se": "Quilt 200SE",
+    "thuoc_virtako_40wg": "Virtako 40WG",
+    "thuoc_prevathon_200sc": "Prevathon 200SC",
+    "thuoc_prevathon_35wg": "Prevathon 35WG",
+    "thuoc_radiant_60sc": "Radiant 60SC",
+    "thuoc_sago_super_3gr": "Sago-Super 3GR",
+    "thuoc_amistar_top_325sc": "Amistar Top 325SC"
+    };
+  // Cách đọc tên thuốc cho giọng tiếng Việt của điện thoại (tên thuốc khó, không bắt học sinh thu âm)
+  const PHAT_AM = {
+    "thuoc_serenade_sc": "Xê rê nết, ét xê",
+    "thuoc_tricodhct_phytoph": "Tri cô, Đê Hát Xê Tê, Phi tốp",
+    "thuoc_tricodhct_lua_von": "Tri cô, Đê Hát Xê Tê, Lúa von",
+    "thuoc_enasin_32wp": "E na xin, 32, vê pê",
+    "thuoc_tp_than_toc": "Tê Pê, Thần tốc",
+    "thuoc_kasumin_2sl": "Ca su min, 2, ét eo",
+    "thuoc_miksabe_100wp": "Mích xa be, 100, vê pê",
+    "thuoc_anti_xo_200wp": "An ti xô, 200, vê pê",
+    "thuoc_aliette_800wg": "A li ét, 800, vê gê",
+    "thuoc_orande_280sc": "Ô ran đê, 280, ét xê",
+    "thuoc_sprayphos_620sl": "Xờ prây phốt, 620, ét eo",
+    "thuoc_beam_75wp": "Bim, 75, vê pê",
+    "thuoc_filia_525se": "Phi li a, 525, ét e",
+    "thuoc_validacin_5sl": "Va li đa xin, 5, ét eo",
+    "thuoc_tilt_super_300ec": "Tin Xu pơ, 300, e xê",
+    "thuoc_quilt_200se": "Quyn, 200, ét e",
+    "thuoc_virtako_40wg": "Vi ta cô, 40, vê gê",
+    "thuoc_prevathon_200sc": "Pờ rê va thôn, 200, ét xê",
+    "thuoc_prevathon_35wg": "Pờ rê va thôn, 35, vê gê",
+    "thuoc_radiant_60sc": "Ra đi ăng, 60, ét xê",
+    "thuoc_sago_super_3gr": "Xa gô Xu pơ, 3, gê e",
+    "thuoc_amistar_top_325sc": "A mi xta Tóp, 325, ét xê"
+  };
+  const laThuoc = (ma) => ma.startsWith('thuoc_');
+  const maThuoc = (ten) => 'thuoc_' + ten.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
   function chuoiMuong(lan, e) {
     if (lan.khongKhop) return ['anh_khong_khop'];
     if (lan.tinCay < 0.4) return ['chua_nhan_ra'];
@@ -506,24 +614,62 @@
     if (e.loai === 'khoe') { if (lan.muc !== 'THAP') ds.push('chung_khoe'); return ds; }
     if (e.canh_bao) ds.push('canh_bao_vang_la'); else if (e.de_nham) ds.push('chung_de_nham');
     ds.push('chung_viec_lam', lan.nhan + '_b1_1', lan.nhan + '_b1_2');
-    if ((e.bac3_thuoc || []).length && lan.muc !== 'THAP') ds.push('chung_lieu');
-    ds.push('chung_hoi_can_bo', 'chung_tre_em');
+    const sinhHoc = (e.bac2_sinh_hoc && e.bac2_sinh_hoc.ma_doc) || [];
+    const hoaHoc = lan.muc !== 'THAP' ? (e.bac3_thuoc || []).map((t) => maThuoc(t.ten)) : [];
+    if (sinhHoc.length) ds.push('chung_thuoc_sinh_hoc', ...sinhHoc);
+    if (hoaHoc.length) ds.push('chung_thuoc_hoa_hoc', ...hoaHoc, 'chung_lieu', 'chung_cach_ly');
+    if (!sinhHoc.length && !(e.bac3_thuoc || []).length && !e.phan_bon) ds.push('chung_chua_co_thuoc');
+    if (sinhHoc.length || hoaHoc.length) ds.push('chung_thoi_tiet', 'chung_bao_ho');
+    if (sinhHoc.length || (e.bac3_thuoc || []).length) ds.push('chung_hoi_can_bo', 'chung_tre_em');
     return ds;
   }
+  const giongVi = () => ('speechSynthesis' in window) && speechSynthesis.getVoices().find((v) => /^vi/i.test(v.lang));
+  const chuMay = (ma) => (laThuoc(ma) ? (PHAT_AM[ma] || CAU_DOC[ma]) + '.' : CAU_DOC[ma]);
+  function docBangMay(ds) {
+    if (!('speechSynthesis' in window)) { thongBao('Điện thoại này chưa hỗ trợ đọc to.'); return; }
+    dungDoc();
+    // tên thuốc đọc thành từng câu ngắn để có chỗ ngắt
+    const u = new SpeechSynthesisUtterance(ds.map(chuMay).filter(Boolean).join(' '));
+    u.lang = 'vi-VN'; u.rate = 0.92;
+    const giong = giongVi();
+    if (giong) u.voice = giong; else thongBao('Nếu không nghe thấy, vào Cài đặt điện thoại để tải giọng đọc tiếng Việt.');
+    speechSynthesis.speak(u);
+  }
   function dungDoc() {
-    if (dangPhat) { dangPhat.pause(); dangPhat = null; }
+    if (dangPhat) { dangPhat.dung(); dangPhat = null; }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
   }
-  function phatMuong(ds) {
+  // Phát lần lượt: câu có ghi âm thì phát ghi âm; tên thuốc chưa có ghi âm thì điện thoại tự đọc.
+  function phatGhiAm(ds, ngu) {
     dungDoc();
-    const tep = ds.map((ma) => amMuong && amMuong[ma]).filter(Boolean);
-    if (!tep.length) { thongBao('Chưa có giọng đọc tiếng Mường cho kết quả này.'); return; }
-    if (tep.length < ds.length) thongBao('Một vài câu chưa có giọng tiếng Mường nên được bỏ qua.');
-    const a = new Audio(); let i = 0; dangPhat = a;
+    const coMay = 'speechSynthesis' in window;
+    const viec = ds.map((ma) => {
+      if (amThanh[ngu] && amThanh[ngu][ma]) return { tep: amThanh[ngu][ma] };
+      if (laThuoc(ma) && coMay) return { noi: chuMay(ma) };
+      return null;
+    }).filter(Boolean);
+    if (!viec.some((v) => v.tep)) { thongBao(ngu === 'muong' ? 'Chưa có giọng đọc tiếng Mường cho kết quả này.' : 'Chưa có giọng đọc cho kết quả này.'); return; }
+    if (ds.some((ma) => !laThuoc(ma) && !(amThanh[ngu] && amThanh[ngu][ma]))) thongBao('Một vài câu chưa có giọng tiếng Mường nên được bỏ qua.');
+    if (viec.some((v) => v.noi)) {
+      // iPhone chỉ cho đọc bằng máy nếu lần đầu được gọi ngay khi bấm nút
+      const mo = new SpeechSynthesisUtterance(' '); mo.volume = 0; speechSynthesis.speak(mo);
+    }
+    const a = new Audio(); let i = 0; let dung = false; let cho = null;
+    const phien = { dung: () => { dung = true; clearTimeout(cho); a.pause(); } };
+    dangPhat = phien;
     const tiep = () => {
-      if (dangPhat !== a) return;
-      if (i >= tep.length) { dangPhat = null; return; }
-      a.src = tep[i++]; a.play().catch(() => setTimeout(tiep, 50));
+      clearTimeout(cho);
+      if (dung || dangPhat !== phien) return;
+      if (i >= viec.length) { dangPhat = null; return; }
+      const v = viec[i++];
+      if (v.tep) { a.src = v.tep; a.play().catch(() => setTimeout(tiep, 50)); return; }
+      const u = new SpeechSynthesisUtterance(v.noi);
+      u.lang = 'vi-VN'; u.rate = 0.9;
+      const giong = giongVi(); if (giong) u.voice = giong;
+      let xong = false; const het = () => { if (!xong) { xong = true; tiep(); } };
+      u.onend = het; u.onerror = het;
+      cho = setTimeout(het, 6000); // máy không có giọng Việt thì bỏ qua, không đứng im
+      speechSynthesis.speak(u);
     };
     a.addEventListener('ended', tiep);
     a.addEventListener('error', tiep);
@@ -532,24 +678,10 @@
 
   // ================== ĐỌC TO ==================
   function docTo(lan, e) {
-    if (giongDangChon() === 'muong') { phatMuong(chuoiMuong(lan, e)); return; }
-    if (!('speechSynthesis' in window)) { thongBao('Điện thoại này chưa hỗ trợ đọc to.'); return; }
-    dungDoc();
-    const muc = { CAO: 'cao', TB: 'trung bình', THAP: 'thấp' }[lan.muc];
-    let loi = `Kết quả: ${e.ten}. AI chắc chắn ${Math.floor(lan.tinCay * 100)} phần trăm, mức ${muc}. `;
-    if (lan.khongKhop || lan.tinCay < 0.4) loi = 'AI chưa nhận ra bệnh trên ảnh này. Hãy chụp lại đúng bộ phận, gần chỗ có vết bệnh rồi thử lại. ';
-    else if (e.loai === 'khoe') loi += 'Cây khỏe, chưa cần phun thuốc. ';
-    else {
-      if (lan.muc !== 'CAO') loi += 'Nên chụp thêm ảnh hoặc hỏi cán bộ kỹ thuật trước khi dùng thuốc. ';
-      if (e.canh_bao) loi += e.canh_bao.tieu_de + '. ';
-      const b1 = (e.bac1_canh_tac || []).slice(0, 2);
-      if (b1.length) loi += 'Việc cần làm ngay: ' + b1.join('. ') + '. ';
-    }
-    const u = new SpeechSynthesisUtterance(loi);
-    u.lang = 'vi-VN'; u.rate = 0.92;
-    const giong = speechSynthesis.getVoices().find((v) => /^vi/i.test(v.lang));
-    if (giong) u.voice = giong; else thongBao('Nếu không nghe thấy, vào Cài đặt điện thoại để tải giọng đọc tiếng Việt.');
-    speechSynthesis.speak(u);
+    const ds = chuoiMuong(lan, e);
+    if (giongDangChon() === 'muong') { phatGhiAm(ds, 'muong'); return; }
+    if (duGhiAm('vi', ds)) { phatGhiAm(ds, 'vi'); return; }
+    docBangMay(ds);
   }
 
   // ================== BÁO CÁO PDF ==================
@@ -869,5 +1001,5 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
-  window.__banXanh = { laAnhCay, kiemTraMa, soKiemTra, anhThanhSo, kiemTraAnh, duDoan, phanTich, tinhPha, docLieu, san: () => !!moHinh };
+  window.__banXanh = { laAnhCay, PHAT_AM, duGhiAm: (ngu, ds) => duGhiAm(ngu, ds), chuoiDoc: (lan, e) => chuoiMuong(lan, e), CAU_DOC, maThuoc, kiemTraMa, soKiemTra, anhThanhSo, kiemTraAnh, duDoan, phanTich, tinhPha, docLieu, san: () => !!moHinh };
 })();

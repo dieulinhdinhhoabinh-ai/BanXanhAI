@@ -11,12 +11,12 @@ const NET_FIRST = /(\/|index\.html|app\.js|dieu_tri\.json|manifest\.webmanifest|
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES).then(() => luuGiongMuong(c))).then(() => self.skipWaiting()));
 });
-/* Giọng đọc tiếng Mường: nếu đã có file ghi âm thì lưu sẵn để nghe được khi mất sóng. Thiếu file nào thì bỏ qua. */
+/* Giọng đọc ghi âm (tiếng Mường, tiếng Việt): nếu đã có file ghi âm thì lưu sẵn để nghe được khi mất sóng. Thiếu file nào thì bỏ qua. */
 function luuGiongMuong(c) {
-  return fetch('audio/muong/danh_sach.json', { cache: 'no-cache' })
+  return Promise.all(['muong', 'vi'].map((ngu) => fetch(`audio/${ngu}/danh_sach.json`, { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : null))
-    .then((d) => d && d.cau ? Promise.all(['danh_sach.json', ...Object.values(d.cau)].map((f) => c.add('audio/muong/' + f).catch(() => {}))) : null)
-    .catch(() => {});
+    .then((d) => d && d.cau ? Promise.all(['danh_sach.json', ...Object.values(d.cau)].map((f) => c.add(`audio/${ngu}/${f}`).catch(() => {}))) : null)
+    .catch(() => {})));
 }
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
@@ -36,7 +36,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
   if (/danh_sach\.json$/.test(url.pathname)) {
-    // danh sách giọng tiếng Mường: chưa có hoặc đang mất sóng thì trả danh sách rỗng, không báo lỗi
+    // danh sách giọng ghi âm: chưa có hoặc đang mất sóng thì trả danh sách rỗng, không báo lỗi
     e.respondWith(networkFirst(e.request).catch(() => new Response('{}', { headers: { 'Content-Type': 'application/json' } })));
   } else if (NET_FIRST.test(url.pathname)) e.respondWith(networkFirst(e.request));
   else e.respondWith(fromCache(e.request).then((hit) => hit || fetch(e.request).then((res) => {

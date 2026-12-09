@@ -48,7 +48,10 @@
     "Serenade SC (hoạt chất sinh học Bacillus amyloliquefaciens chủng QST 713) – thuốc sinh học"
    ],
    "cach_lam": "Ưu tiên Serenade SC (đăng ký trừ bệnh loét trên cam).",
-   "lieu": "Serenade SC: nồng độ đăng ký 0,5% (khoảng 80 ml cho bình 16 lít), 500-600 lít nước/ha, phun khi tỷ lệ bệnh khoảng 5%, cách ly 3 ngày. Cần đối chiếu nhãn và xác nhận với cán bộ BVTV."
+   "lieu": "Serenade SC: nồng độ đăng ký 0,5% (khoảng 80 ml cho bình 16 lít), 500-600 lít nước/ha, phun khi tỷ lệ bệnh khoảng 5%, cách ly 3 ngày. Cần đối chiếu nhãn và xác nhận với cán bộ BVTV.",
+   "ma_doc": [
+    "thuoc_serenade_sc"
+   ]
   },
   "bac3_thuoc": [
    {
@@ -126,7 +129,10 @@
     "TricôĐHCT-Phytoph (nấm đối kháng Trichoderma virens + Trichoderma hamatum) – chế phẩm sinh học"
    ],
    "cach_lam": "Rải hoặc tưới nấm đối kháng Trichoderma quanh gốc theo hướng dẫn trên bao bì.",
-   "lieu": "Liều theo nhãn trên bao bì; cần xác nhận với cán bộ BVTV."
+   "lieu": "Liều theo nhãn trên bao bì; cần xác nhận với cán bộ BVTV.",
+   "ma_doc": [
+    "thuoc_tricodhct_phytoph"
+   ]
   },
   "bac3_thuoc": [
    {
@@ -270,7 +276,11 @@
     "Khô vằn (sinh học): TricôĐHCT-Lúa von (nấm đối kháng Trichoderma asperellum và Trichoderma atroviride)"
    ],
    "cach_lam": "Có thể dùng chế phẩm sinh học đã đăng ký: Serenade SC cho đạo ôn, TricôĐHCT-Lúa von cho khô vằn.",
-   "lieu": "Serenade SC trừ đạo ôn: liều đăng ký 2,0 lít/ha, 500-600 lít nước/ha (khoảng 53-64 ml cho bình 16 lít), phun khi tỷ lệ bệnh 5-10%, cách ly 3 ngày. TricôĐHCT-Lúa von: theo nhãn trên bao bì. Cần xác nhận với cán bộ BVTV."
+   "lieu": "Serenade SC trừ đạo ôn: liều đăng ký 2,0 lít/ha, 500-600 lít nước/ha (khoảng 53-64 ml cho bình 16 lít), phun khi tỷ lệ bệnh 5-10%, cách ly 3 ngày. TricôĐHCT-Lúa von: theo nhãn trên bao bì. Cần xác nhận với cán bộ BVTV.",
+   "ma_doc": [
+    "thuoc_serenade_sc",
+    "thuoc_tricodhct_lua_von"
+   ]
   },
   "bac3_thuoc": [
    {
@@ -417,7 +427,10 @@
     "Enasin 32WP (vi khuẩn Bacillus thuringiensis – Bt) – thuốc sinh học"
    ],
    "cach_lam": "Ưu tiên thuốc Bt (Enasin 32WP), phun khi sâu non mới nở (tuổi 1-2).",
-   "lieu": "Liều theo nhãn trên bao bì; cần xác nhận với cán bộ BVTV."
+   "lieu": "Liều theo nhãn trên bao bì; cần xác nhận với cán bộ BVTV.",
+   "ma_doc": [
+    "thuoc_enasin_32wp"
+   ]
   },
   "bac3_thuoc": [
    {
@@ -493,7 +506,11 @@
     "Enasin 32WP hoặc TP-Thần tốc 16.000 IU (vi khuẩn Bacillus thuringiensis – Bt) – thuốc sinh học"
    ],
    "cach_lam": "Thuốc Bt phun khi trứng sắp nở, sâu non mới nở.",
-   "lieu": "Liều theo nhãn trên bao bì; cần xác nhận với cán bộ BVTV."
+   "lieu": "Liều theo nhãn trên bao bì; cần xác nhận với cán bộ BVTV.",
+   "ma_doc": [
+    "thuoc_enasin_32wp",
+    "thuoc_tp_than_toc"
+   ]
   },
   "bac3_thuoc": [
    {
