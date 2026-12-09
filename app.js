@@ -458,6 +458,10 @@
     box.addEventListener('click', (ev) => {
       const g = ev.target.closest('[data-giong]');
       if (g) {
+        if (g.dataset.giong === 'muong' && !amMuong) {
+          thongBao('Giọng đọc tiếng Mường đang được nhóm dịch và thu âm, sẽ có trong bản cập nhật tới.');
+          return;
+        }
         ghiLuu(KHOA_GIONG, g.dataset.giong);
         box.querySelectorAll('[data-giong]').forEach((x) => x.setAttribute('aria-pressed', String(x === g)));
         dungDoc(); docTo(lan, e);
@@ -485,13 +489,12 @@
       if (!d || !d.cau || !Object.keys(d.cau).length) return;
       amMuong = {};
       Object.entries(d.cau).forEach(([ma, tep]) => { amMuong[ma] = 'audio/muong/' + tep; });
-      document.querySelectorAll('[data-cho-giong]').forEach((x) => { x.hidden = false; });
     })
     .catch(() => {});
   const giongDangChon = () => (amMuong && docLuu(KHOA_GIONG, 'vi') === 'muong' ? 'muong' : 'vi');
   function nutChonGiong() {
-    const g = docLuu(KHOA_GIONG, 'vi');
-    return `<div class="chon-giong" data-cho-giong role="group" aria-label="Giọng đọc"${amMuong ? '' : ' hidden'}><span>Giọng đọc:</span>
+    const g = giongDangChon();
+    return `<div class="chon-giong" data-cho-giong role="group" aria-label="Giọng đọc"><span>Giọng đọc:</span>
       <button type="button" data-giong="vi" aria-pressed="${g !== 'muong'}">Tiếng Việt</button>
       <button type="button" data-giong="muong" aria-pressed="${g === 'muong'}">Tiếng Mường</button></div>`;
   }
