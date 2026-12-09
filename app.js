@@ -529,6 +529,21 @@
       <img src="${l.anh}" alt=""><span><span class="ls-ten">${(l.khongKhop || l.tinCay < 0.4) ? 'Chưa nhận ra' : esc(tenLop(l.nhan))}</span><br><span class="ls-gio">${esc(gioKham(l.t))}</span></span>
       <span class="ls-pt">${Math.floor(l.tinCay * 100)}%</span></button></li>`).join('')}</ol>`;
   }
+  /* Máy tính: khi trang chủ đang hiện, giới hạn chiều cao danh sách lịch sử cho vừa màn hình,
+     để cột phải (ảnh chào mừng) không bị kéo dài theo. */
+  function canLichSu() {
+    const ol = document.querySelector('#lichSu ol'); if (!ol) return;
+    ol.style.maxHeight = ''; ol.style.overflowY = '';
+    if (window.innerWidth < 1024 || !$('ketQua').querySelector('.chao')) return;
+    const tren = ol.getBoundingClientRect().top + window.scrollY;
+    const conLai = window.innerHeight - tren - 70;
+    if (conLai < 200) return;   // màn hình thấp: để danh sách nằm tự nhiên, trang cuộn xuống xem
+    ol.style.maxHeight = conLai + 'px';
+    ol.style.overflowY = 'auto';
+  }
+  window.addEventListener('resize', canLichSu);
+  new MutationObserver(canLichSu).observe($('ketQua'), { childList: true });
+  new MutationObserver(canLichSu).observe($('lichSu'), { childList: true });
   $('lichSu').addEventListener('click', (ev) => {
     if (ev.target.closest('[data-xoals]')) {
       if (confirm('Xóa toàn bộ các lần khám trước trên điện thoại này?')) {

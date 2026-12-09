@@ -341,6 +341,13 @@ main>.man.hien{flex:1}
   .chon-cay{gap:clamp(6px,1vh,10px)}
   .chon-cay span{min-height:clamp(38px,5.4vh,54px);font-size:clamp(15.5px,2vh,18px);padding:4px clamp(13px,1.6vh,18px)}
   .cot-trai .nut.chinh{min-height:56px;flex-direction:column;gap:6px;font-size:clamp(18px,2.4vh,22px)}
+  /* đã có lịch sử khám: nút chụp gọn một hàng, danh sách lịch sử tự cuộn trong cột trái */
+  #man-kham:has(.chao) .cot-trai:has(.lich-su ol) .khu-chup{flex:0 0 auto}
+  #man-kham:has(.chao) .cot-trai:has(.lich-su ol) .khu-chup .nut.chinh{flex:0 0 auto;flex-direction:row;min-height:clamp(52px,7vh,64px)}
+  #man-kham:has(.chao) .cot-trai:has(.lich-su ol) .keo-tha{display:none}
+  .cot-trai .lich-su ol{scrollbar-width:thin;padding-right:2px}
+  #man-kham:has(.chao):has(.lich-su ol) .cot-phai{align-self:start;position:sticky;top:14px}
+  #man-kham:has(.chao):has(.lich-su ol) .chao>.canh-ban{flex:0 0 auto;height:clamp(170px,34vh,400px)!important}
   .cot-trai .nut.chinh svg{width:clamp(24px,4.5vh,46px);height:clamp(24px,4.5vh,46px)}
   .cot-trai .khu-chup .nut:not(.chinh){min-height:clamp(44px,6vh,60px);font-size:clamp(16.5px,2vh,18px)}
   .cot-trai .hd-chup{padding:clamp(10px,1.6vh,18px) 14px}
@@ -581,6 +588,6 @@ nav.duoi button:not([aria-current="page"]):hover{background:#E0F0E4;color:var(--
 
 <script src="vendor/tf.min.js"></script>
 <script src="vendor/html2pdf.bundle.min.js" defer></script>
-<script src="app.js?v=20261209-23"></script>
+<script src="app.js?v=20261209-25"></script>
 </body>
 </html>
