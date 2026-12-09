@@ -294,6 +294,7 @@
           <button type="button" class="nut nut-nho" data-hd="so">${ICON.so}Ghi sổ</button>
           <button type="button" class="nut nut-nho" data-hd="pdf">${ICON.pdf}Lưu PDF</button>
         </div>
+        ${e.loai === 'khoe' ? '' : `<div class="moi-tu-van ${lan.muc === 'THAP' ? 'noi' : ''}"><span><b>Chưa yên tâm?</b> Gửi báo cáo cho cán bộ kỹ thuật xem trực tiếp, 80.000 đ/ca (gói Plus giảm 20%).</span><button type="button" class="nut nut-nho" data-hd="tuvan">Hỏi chuyên gia</button></div>`}
         ${e.loai === 'khoe' ? '' : (chuaNhanRa
           ? `<details class="tham-khao-them"><summary>Xem hướng dẫn cho “${esc(e.ten)}” để tham khảo</summary>${veChiTiet(e, lan)}</details>`
           : veChiTiet(e, lan))}
@@ -407,6 +408,7 @@
       if (hd === 'doc') docTo(lan, e);
       if (hd === 'so') moSoTuKetQua(lan, e);
       if (hd === 'pdf') taiBaoCao(lan, e);
+      if (hd === 'tuvan') { moMan('man-so'); setTimeout(() => moDangKy('tuvan'), 50); }
     });
   }
 
@@ -495,6 +497,32 @@
     if (l) { veKetQua(l, true); $('ketQua').scrollIntoView({ behavior: 'smooth' }); }
   });
 
+  // ================== GÓI PLUS / TỔ CHỨC ==================
+  // Điền số điện thoại (có Zalo) của nhóm để nhận đăng ký. Để trống thì chỉ hiện hướng dẫn liên hệ trực tiếp.
+  const SDT_DANG_KY = '';
+  const KHOA_GOI = 'banxanh_goi_v1';
+  const TEN_GOI = { plus: 'Nhà vườn Plus', tochuc: 'Tổ chức', demo: 'Dùng thử (trình diễn)' };
+  // Mã kích hoạt dạng BX-P-ABCDE-XY (Plus) hoặc BX-T-ABCDE-XY (Tổ chức); XY là chữ số kiểm tra.
+  // Đây là cơ chế đơn giản cho giai đoạn thí điểm (không có máy chủ), chưa chống được người rành kỹ thuật.
+  const BI_MAT = 'BanXanhAI-LacLuong-2026';
+  function soKiemTra(loai, than) {
+    let h = 5381; const chuoi = `${BI_MAT}|${loai}|${than}`;
+    for (let i = 0; i < chuoi.length; i++) h = ((h * 33) ^ chuoi.charCodeAt(i)) >>> 0;
+    const bang = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    return bang[h % 32] + bang[(h >>> 5) % 32];
+  }
+  function kiemTraMa(ma) {
+    const m = String(ma).toUpperCase().replace(/\s+/g, '').match(/^BX-([PT])-([A-Z0-9]{5})-([A-Z0-9]{2})$/);
+    if (String(ma).toUpperCase().trim() === 'BX-DEMO') return { goi: 'demo', ngay: 3 };
+    if (!m || soKiemTra(m[1], m[2]) !== m[3]) return null;
+    return { goi: m[1] === 'P' ? 'plus' : 'tochuc', ngay: 365 };
+  }
+  function goiHienTai() {
+    const g = docLuu(KHOA_GOI, null);
+    return g && g.hetHan > Date.now() ? g : null;
+  }
+  const ngayVN = (t) => new Date(t).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
   // ================== SỔ VƯỜN ==================
   const TEN_CACH = { canh_tac: 'Không dùng thuốc', sinh_hoc: 'Thuốc sinh học', hoa_hoc: 'Thuốc hóa học' };
   function napDanhSachThuoc() {
@@ -503,6 +531,11 @@
     $('dsThuoc').innerHTML = [...ten].sort().map((t) => `<option value="${esc(t)}">`).join('');
   }
   function veSo() {
+    const goi = goiHienTai();
+    $('soKhoa').hidden = !!goi; $('soNoiDung').hidden = !goi;
+    veDichVu();
+    if (!goi) { veKhoa(); return; }
+    $('soGoi').innerHTML = `⭐ Gói ${esc(TEN_GOI[goi.goi])}, hiệu lực đến ${esc(ngayVN(goi.hetHan))}`;
     const so = docLuu(KHOA_SO, []), dem = docLuu(KHOA_DEM, { kham: 0, khoe: 0 });
     const khongHoaHoc = so.filter((x) => x.cach !== 'hoa_hoc').length;
     const tien = so.reduce((t, x) => t + (+x.tien || 0), 0);
@@ -520,14 +553,121 @@
         <button type="button" class="xoa" data-xoa="${x.id}">Xóa dòng này</button></div>`).join('')
       : '<div class="trong">Sổ còn trống. Sau mỗi lần xử lý cây, ghi lại ở mẫu phía trên.</div>';
   }
+
+  function veKhoa() {
+    const coSdt = !!SDT_DANG_KY;
+    $('soKhoa').innerHTML = `
+      <div class="khoa-dau">
+        <div class="khoa-icon" aria-hidden="true">🔒</div>
+        <h1 class="tieu-de-man" id="td-so">Sổ vườn là tính năng gói Plus</h1>
+        <p class="phu">Khám cây và nghe đọc kết quả luôn miễn phí. Nâng cấp để ghi sổ vườn và theo dõi tiền thuốc, số lần phun của gia đình.</p>
+      </div>
+      <div class="bang-goi">
+        <article class="goi goi-mien-phi">
+          <h3>Cơ bản</h3><p class="gia">Miễn phí</p>
+          <ul><li>Khám cây không giới hạn</li><li>Độ chắc chắn của AI</li><li>Hướng dẫn xử lý 3 bậc, pha thuốc đúng liều</li><li>Đọc to kết quả, lưu báo cáo PDF</li></ul>
+          <p class="dang-dung">Bà con đang dùng</p>
+        </article>
+        <article class="goi goi-plus">
+          <span class="nhan-goi">Cho hộ gia đình</span>
+          <h3>Nhà vườn Plus</h3><p class="gia">99.000 đ<small>/năm</small></p><p class="gia-nho">khoảng 8.250 đ mỗi tháng</p>
+          <ul><li>Sổ vườn điện tử: ghi mỗi lần phun, tiền thuốc</li><li>Thống kê số lần không phải dùng thuốc hóa học</li><li>Nhắc lịch phun, cảnh báo bệnh theo mùa</li><li>Giảm 20% phí tư vấn chuyên gia</li></ul>
+          <button type="button" class="nut chinh" data-dk="plus">Đăng ký gói Plus</button>
+        </article>
+        <article class="goi goi-tochuc">
+          <span class="nhan-goi">Cho HTX, đại lý, trang trại</span>
+          <h3>Tổ chức</h3><p class="gia">1.500.000 đ<small>/năm</small></p>
+          <ul><li>Quyền lợi gói Plus cho các hộ thành viên</li><li>Quản lý nhiều hộ, thống kê bệnh theo thôn</li><li>Huấn luyện thêm 1 bệnh, 1 cây theo yêu cầu</li></ul>
+          <button type="button" class="nut" data-dk="tochuc">Đăng ký gói Tổ chức</button>
+        </article>
+      </div>
+      <div class="kich-hoat">
+        <h3>Đã có mã kích hoạt?</h3>
+        <div class="o-nhap"><input type="text" id="maKichHoat" placeholder="Ví dụ: BX-P-AB2CD-XY" autocomplete="off" autocapitalize="characters"><button type="button" class="nut chinh" id="nutKichHoat">Kích hoạt</button></div>
+        <p class="ghi" id="loiMa" role="alert"></p>
+      </div>
+      `;
+  }
+
+  const DICH_VU = {
+    plus: { ten: 'Gói Nhà vườn Plus', gia: '99.000 đ/năm' },
+    tochuc: { ten: 'Gói Tổ chức', gia: '1.500.000 đ/năm' },
+    tuvan: { ten: 'Tư vấn chuyên gia', gia: '80.000 đ/ca' },
+    taphuan: { ten: 'Tập huấn STEM – AI', gia: '1.000.000 đ/buổi' }
+  };
+  function veDichVu() {
+    const goi = goiHienTai(), coSdt = !!SDT_DANG_KY;
+    const giaTuVan = goi && goi.goi !== 'demo' ? '<p class="gia">64.000 đ<small>/ca</small></p><p class="gia-nho">gói Plus của bà con được giảm 20% (giá gốc 80.000 đ)</p>' : '<p class="gia">80.000 đ<small>/ca</small></p><p class="gia-nho">gói Plus được giảm 20%, còn 64.000 đ</p>';
+    $('dichVu').innerHTML = `
+      <h2 class="td-dich-vu">Dịch vụ khác</h2>
+      <div class="bang-goi hai-cot">
+        <article class="goi">
+          <h3>Tư vấn chuyên gia</h3>${giaTuVan}
+          <ul><li>Gửi báo cáo khám cây (PDF) cho cán bộ kỹ thuật qua Zalo</li><li>Cán bộ xem ảnh, trả lời và hướng dẫn xử lý trực tiếp</li><li>Dành cho khi AI chưa chắc chắn, hoặc bệnh nặng, lan rộng</li></ul>
+          <button type="button" class="nut" data-dk="tuvan">Đăng ký tư vấn</button>
+        </article>
+        <article class="goi">
+          <h3>Tập huấn STEM – AI</h3><p class="gia">1.000.000 đ<small>/buổi</small></p><p class="gia-nho">cho trường học, xã, hội đoàn thể</p>
+          <ul><li>“AI cho nhà nông”: hướng dẫn bà con chụp ảnh, đọc kết quả, pha thuốc đúng liều</li><li>“Em làm kỹ sư AI”: học sinh trải nghiệm huấn luyện mô hình nhận diện</li></ul>
+          <button type="button" class="nut" data-dk="taphuan">Đăng ký tập huấn</button>
+        </article>
+      </div>
+      <form class="form-dk" id="formDk" hidden>
+        <h3 id="tdDk">Đăng ký</h3>
+        <p class="ghi">Điền thông tin rồi gửi cho nhóm Bản Xanh AI. Nhóm sẽ gọi lại để hướng dẫn thanh toán (tiền mặt qua học sinh của thôn, hoặc chuyển khoản). Với gói Plus, Tổ chức, nhóm gửi mã kích hoạt; với tư vấn, nhóm hẹn giờ cán bộ kỹ thuật gọi lại.</p>
+        <div><label for="dkTen">Họ và tên</label><input type="text" id="dkTen" required autocomplete="name"></div>
+        <div><label for="dkSdt">Số điện thoại</label><input type="tel" id="dkSdt" required inputmode="tel" autocomplete="tel"></div>
+        <div class="rong"><label for="dkThon">Thôn, xóm</label><input type="text" id="dkThon" placeholder="Ví dụ: Xóm Nghia, xã Lạc Lương"></div>
+        <div class="rong"><label for="dkGoi">Đăng ký</label><select id="dkGoi">${Object.entries(DICH_VU).map(([k, v]) => `<option value="${k}">${esc(v.ten)}, ${esc(v.gia)}</option>`).join('')}</select></div>
+        <div class="rong" id="dkGhiChuO"><label for="dkGhiChu">Ghi chú</label><input type="text" id="dkGhiChu" placeholder="Ví dụ: cây gì, bị bệnh gì; hoặc ngày muốn tập huấn"></div>
+        ${coSdt ? `<button type="submit" class="nut chinh" data-gui="zalo">Gửi đăng ký qua Zalo</button>
+        <button type="submit" class="nut" data-gui="sms">Gửi bằng tin nhắn</button>
+        <a class="nut" href="tel:${esc(SDT_DANG_KY)}">Gọi điện cho nhóm: ${esc(SDT_DANG_KY)}</a>`
+        : `<p class="bao vang rong"><strong>Liên hệ trực tiếp</strong>Gặp học sinh nhóm Bản Xanh AI ở thôn hoặc tại Trường THCS Lạc Lương để đăng ký và nhận mã kích hoạt.</p>`}
+      </form>`;
+  }
+  function noiDungDangKy() {
+    const d = DICH_VU[$('dkGoi').value], gc = $('dkGhiChu').value.trim();
+    return `Đăng ký Bản Xanh AI\nDịch vụ: ${d.ten} (${d.gia})\nHọ tên: ${$('dkTen').value.trim()}\nSĐT: ${$('dkSdt').value.trim()}\nThôn: ${$('dkThon').value.trim()}${gc ? '\nGhi chú: ' + gc : ''}`;
+  }
+  function moDangKy(loai) {
+    const f = $('formDk'); f.hidden = false; $('dkGoi').value = loai;
+    $('tdDk').textContent = 'Đăng ký ' + DICH_VU[loai].ten.charAt(0).toLowerCase() + DICH_VU[loai].ten.slice(1);
+    f.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('dkTen').focus({ preventScroll: true }), 400);
+  }
+  $('man-so').addEventListener('change', (ev) => { if (ev.target.id === 'dkGoi') $('tdDk').textContent = 'Đăng ký ' + DICH_VU[ev.target.value].ten.charAt(0).toLowerCase() + DICH_VU[ev.target.value].ten.slice(1); });
+  $('man-so').addEventListener('click', (ev) => {
+    const dk = ev.target.closest('[data-dk]');
+    if (dk) moDangKy(dk.dataset.dk);
+    if (ev.target.closest('#nutKichHoat')) {
+      const ma = $('maKichHoat').value, kq = kiemTraMa(ma);
+      if (!kq) { $('loiMa').textContent = 'Mã chưa đúng. Kiểm tra lại từng chữ, hoặc liên hệ nhóm Bản Xanh AI.'; return; }
+      ghiLuu(KHOA_GOI, { goi: kq.goi, ma: String(ma).toUpperCase().trim(), kichHoat: Date.now(), hetHan: Date.now() + kq.ngay * 86400000 });
+      thongBao(`Đã kích hoạt gói ${TEN_GOI[kq.goi]}.`); veSo(); capNhatNhanNav();
+    }
+  });
+  $('man-so').addEventListener('submit', (ev) => {
+    if (ev.target.id !== 'formDk') return;
+    ev.preventDefault();
+    const cach = ev.submitter && ev.submitter.dataset.gui, nd = noiDungDangKy(), sdt = SDT_DANG_KY.replace(/\D/g, '');
+    if (cach === 'zalo') {
+      (navigator.clipboard ? navigator.clipboard.writeText(nd) : Promise.reject()).then(
+        () => thongBao('Đã chép nội dung đăng ký. Mở Zalo, dán vào tin nhắn rồi gửi.'), () => {});
+      window.open(`https://zalo.me/${sdt}`, '_blank', 'noopener');
+    } else if (cach === 'sms') {
+      location.href = `sms:${sdt}?body=${encodeURIComponent(nd)}`;
+    }
+  });
+  function capNhatNhanNav() {
+    const nut = document.querySelector('nav.duoi button[data-man=man-so]');
+    let n = nut.querySelector('.nhan-plus');
+    if (!n) { n = document.createElement('span'); n.className = 'nhan-plus'; nut.appendChild(n); }
+    n.textContent = goiHienTai() ? '⭐' : 'Plus';
+  }
   function moSoTuKetQua(lan, e) {
     moMan('man-so');
+    if (!goiHienTai()) return;
     $('soNgay').value = homNay();
-  $('soThuoc').addEventListener('change', () => {   // gõ tên thuốc hóa học thì tự chọn đúng cách xử lý
-    const ten = $('soThuoc').value.trim().toLowerCase(); if (!ten) return;
-    const laHoaHoc = Object.values(kho).some((e) => (e.bac3_thuoc || []).some((t) => t.ten.toLowerCase() === ten));
-    if (laHoaHoc) $('soCach').value = 'hoa_hoc'; else if ($('soCach').value === 'canh_tac') $('soCach').value = 'sinh_hoc';
-  });
     const cay = CAY_CUA_LOP(lan.nhan);
     $('soCay').value = cay === 'cammuoi' ? (lan.nhan.includes('cam') ? 'Cam' : 'Chanh') : TEN_CAY[cay];
     $('soVanDe').value = e.ten || '';
@@ -578,12 +718,18 @@
     document.querySelectorAll('#goiY li').forEach((li) => li.classList.toggle('dang-chon', li.dataset.cay.split(' ').includes(cay)));
   });
   $('soNgay').value = homNay();
+  $('soThuoc').addEventListener('change', () => {   // gõ tên thuốc hóa học thì tự chọn đúng cách xử lý
+    const ten = $('soThuoc').value.trim().toLowerCase(); if (!ten) return;
+    const laHoaHoc = Object.values(kho).some((e) => (e.bac3_thuoc || []).some((t) => t.ten.toLowerCase() === ten));
+    if (laHoaHoc) $('soCach').value = 'hoa_hoc'; else if ($('soCach').value === 'canh_tac') $('soCach').value = 'sinh_hoc';
+  });
 
+  capNhatNhanNav();
   veLichSu();
   napTatCa().catch((e) => { console.error(e); trangThai('Không tải được AI. Kiểm tra kết nối mạng rồi mở lại trang.', 'loi'); });
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
-  window.__banXanh = { anhThanhSo, kiemTraAnh, duDoan, phanTich, tinhPha, docLieu, san: () => !!moHinh };
+  window.__banXanh = { kiemTraMa, soKiemTra, anhThanhSo, kiemTraAnh, duDoan, phanTich, tinhPha, docLieu, san: () => !!moHinh };
 })();
