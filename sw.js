@@ -35,7 +35,10 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
-  if (NET_FIRST.test(url.pathname)) e.respondWith(networkFirst(e.request));
+  if (/danh_sach\.json$/.test(url.pathname)) {
+    // danh sách giọng tiếng Mường: chưa có hoặc đang mất sóng thì trả danh sách rỗng, không báo lỗi
+    e.respondWith(networkFirst(e.request).catch(() => new Response('{}', { headers: { 'Content-Type': 'application/json' } })));
+  } else if (NET_FIRST.test(url.pathname)) e.respondWith(networkFirst(e.request));
   else e.respondWith(fromCache(e.request).then((hit) => hit || fetch(e.request).then((res) => {
     if (res && res.ok && /\/audio\//.test(url.pathname)) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
     return res;
