@@ -346,6 +346,20 @@ main>.man.hien{flex:1}
   #ketQua:has(.chao){flex:1}
   .chao>.canh-ban{height:auto!important;min-height:120px}
 }
+
+/* ---------- Nút chuyển mục dạng mảng nổi ---------- */
+nav.duoi ul{gap:10px;padding:7px 12px}
+nav.duoi button{height:auto!important;min-height:52px;border-radius:16px;background:#EEF5EF;color:var(--chu-2);border:2px solid transparent;flex-direction:row!important;gap:8px!important;font-size:16px;padding:0 14px;transition:background .2s,color .2s,transform .2s,box-shadow .2s}
+nav.duoi button svg{width:24px!important;height:24px;padding:0!important;background:none!important}
+nav.duoi button[aria-current="page"]{background:linear-gradient(115deg,#0E7C3A,#1FB255);color:#fff!important;border-color:#0E7C3A;box-shadow:0 6px 16px rgba(14,124,58,.38);transform:translateY(-2px)}
+nav.duoi button:not([aria-current="page"]):hover{background:#E0F0E4;color:var(--rung-2)}
+@media (min-width:1024px){
+  nav.duoi{top:0;height:66px;display:flex;align-items:center}
+  nav.duoi ul{padding:0}
+  nav.duoi button{min-height:46px;background:rgba(255,255,255,.16);color:#F2FFF4;border-color:rgba(255,255,255,.28);font-size:16px;padding:0 18px}
+  nav.duoi button[aria-current="page"]{background:#fff;color:var(--rung)!important;border-color:#fff;box-shadow:0 6px 18px rgba(0,50,20,.35)}
+  nav.duoi button:not([aria-current="page"]):hover{background:rgba(255,255,255,.28);color:#fff}
+}
 /* ---------- Tối ưu điện thoại ---------- */
 #ketQua{scroll-margin-top:96px}
 @media (max-width:1023px){
