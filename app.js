@@ -308,6 +308,7 @@
     const dauHieu = (e.dau_hieu || []).map((d) => `<li>${esc(d)}</li>`).join('');
     let h = `<details><summary>Dấu hiệu và nguyên nhân</summary><ul>${dauHieu}</ul><p>${esc(e.nguyen_nhan)}</p></details>`;
     if (e.canh_bao) h += `<div class="bao do" style="margin-top:12px"><strong>${esc(e.canh_bao.tieu_de)}</strong>${esc(e.canh_bao.noi_dung)}</div>`;
+    if (e.de_nham) h += `<div class="bao vang" style="margin-top:12px"><strong>${esc(e.de_nham.tieu_de)}</strong>${esc(e.de_nham.noi_dung)}</div>`;
 
     h += `<section class="bac-thang"><h3>Xử lý theo 3 bậc</h3><p>Làm từ bậc 1. Chỉ lên bậc trên khi bệnh vẫn lan.</p>`;
     // Bậc 1
@@ -422,6 +423,7 @@
     else if (e.loai === 'khoe') loi += 'Cây khỏe, chưa cần phun thuốc. ';
     else {
       if (lan.muc !== 'CAO') loi += 'Nên chụp thêm ảnh hoặc hỏi cán bộ kỹ thuật trước khi dùng thuốc. ';
+      if (e.canh_bao) loi += e.canh_bao.tieu_de + '. ';
       const b1 = (e.bac1_canh_tac || []).slice(0, 2);
       if (b1.length) loi += 'Việc cần làm ngay: ' + b1.join('. ') + '. ';
     }
@@ -448,6 +450,8 @@
       ${lan.khac && lan.khac.length ? `<p><b>Khả năng khác:</b> ${lan.khac.map((k) => `${esc(tenLop(k.nhan))} ${Math.floor(k.p * 100)}%`).join(', ')}</p>` : ''}
       ${e.loai === 'khoe' ? '<p>Cây khỏe, chưa cần phun thuốc.</p>' : `
       <p style="margin-top:6px"><b>Dấu hiệu</b></p><ul style="padding-left:18px">${li(e.dau_hieu)}</ul>
+      ${e.canh_bao ? `<p style="margin-top:6px"><b>${esc(e.canh_bao.tieu_de)}</b></p><p>${esc(e.canh_bao.noi_dung)}</p>` : ''}
+      ${e.de_nham ? `<p style="margin-top:6px"><b>${esc(e.de_nham.tieu_de)}</b></p><p>${esc(e.de_nham.noi_dung)}</p>` : ''}
       <p style="margin-top:6px"><b>Bậc 1 – làm ngay, không cần thuốc</b></p><ul style="padding-left:18px">${li(e.bac1_canh_tac)}</ul>
       ${e.bac2_sinh_hoc ? `<p style="margin-top:6px"><b>Bậc 2 – thuốc sinh học</b></p><p>${esc(e.bac2_sinh_hoc.cach_lam)}</p>` : ''}
       <p style="margin-top:6px"><b>Bậc 3 – thuốc hóa học đã đăng ký</b></p>
