@@ -579,7 +579,7 @@
     "thuoc_sago_super_3gr": "Sago-Super 3GR",
     "thuoc_amistar_top_325sc": "Amistar Top 325SC"
     };
-  // Cách đọc tên thuốc cho giọng tiếng Việt của điện thoại (tên thuốc khó, không bắt học sinh thu âm)
+  // Cách đọc tên thuốc: học sinh đọc theo khi thu âm; máy chưa có ghi âm thì điện thoại đọc theo
   const PHAT_AM = {
     "thuoc_serenade_sc": "Xê rê nết, ét xê",
     "thuoc_tricodhct_phytoph": "Tri cô, Đê Hát Xê Tê, Phi tốp",
@@ -644,7 +644,9 @@
     dungDoc();
     const coMay = 'speechSynthesis' in window;
     const viec = ds.map((ma) => {
-      if (amThanh[ngu] && amThanh[ngu][ma]) return { tep: amThanh[ngu][ma] };
+      // tên thuốc giữ nguyên ở cả hai thứ tiếng: thu một lần (thư mục tiếng Việt) dùng chung
+      const tep = (amThanh[ngu] && amThanh[ngu][ma]) || (laThuoc(ma) && amThanh.vi && amThanh.vi[ma]);
+      if (tep) return { tep };
       if (laThuoc(ma) && coMay) return { noi: chuMay(ma) };
       return null;
     }).filter(Boolean);
