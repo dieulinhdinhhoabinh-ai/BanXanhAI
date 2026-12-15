@@ -173,27 +173,27 @@
     if (DL) muaNay(d).forEach((x) => { if (x.dong[0].loai !== 'nghi' && x.dong[0].loai !== 'sap') coCay.add(x.key); });
     const ten = (x) => (cach(d, x.ngay) === 0 ? 'hôm nay' : cach(d, x.ngay) === 1 ? 'ngày mai' : `${THU[x.ngay.getDay()].toLowerCase()} ${ddmm(x.ngay)}`);
     const mua = ds.slice(0, 3).filter(coMua);
-    if (mua.length) gy.push({ muc: 'vang', td: `Có mưa ${mua.map(ten).join(', ')}`, nd: 'Chưa nên phun thuốc, bón phân lá vào những ngày này: mưa dễ rửa trôi, tốn tiền mà không hiệu quả.' });
+    if (mua.length) gy.push({ ma: 'tt_mua', muc: 'vang', td: `Có mưa ${mua.map(ten).join(', ')}`, nd: 'Chưa nên phun thuốc, bón phân lá vào những ngày này: mưa dễ rửa trôi, tốn tiền mà không hiệu quả.' });
     const dep = ds.slice(0, 5).filter((x) => !coMua(x) && x.gio < 20 && x.max < 35);
-    if (dep.length) gy.push({ muc: 'xanh', td: 'Ngày phù hợp nếu cần phun thuốc', nd: `${dep.slice(0, 3).map(ten).join(', ')}: ít khả năng mưa, gió nhẹ. Phun sáng sớm hoặc chiều mát, mặc đồ bảo hộ.` });
+    if (dep.length) gy.push({ ma: 'tt_phun_duoc', muc: 'xanh', td: 'Ngày phù hợp nếu cần phun thuốc', nd: `${dep.slice(0, 3).map(ten).join(', ')}: ít khả năng mưa, gió nhẹ. Phun sáng sớm hoặc chiều mát, mặc đồ bảo hộ.` });
     const gioTo = ds.slice(0, 3).filter((x) => x.gio >= 30);
-    if (gioTo.length) gy.push({ muc: 'vang', td: `Gió mạnh ${gioTo.map(ten).join(', ')}`, nd: 'Không phun thuốc khi gió mạnh: thuốc bay sang ruộng khác, dính vào người phun.' });
+    if (gioTo.length) gy.push({ ma: 'tt_gio', muc: 'vang', td: `Gió mạnh ${gioTo.map(ten).join(', ')}`, nd: 'Không phun thuốc khi gió mạnh: thuốc bay sang ruộng khác, dính vào người phun.' });
     const ret = ds.slice(0, 5).filter((x) => x.min <= 13 || (x.max + x.min) / 2 < 15);
     if (ret.length) {
       const thap = Math.min(...ret.map((x) => x.min));
       const nd = (coCay.has('lua') || coCay.has('ngo'))
         ? 'Không gieo, không cấy khi nhiệt độ dưới 15°C. Che nilon cho mạ; ruộng mới cấy giữ nước để giữ ấm gốc lúa.'
         : 'Giữ ấm cho mạ, cây con; chưa gieo trồng trong những ngày rét đậm.';
-      gy.push({ muc: 'do', td: `Rét: thấp nhất khoảng ${Math.round(thap)}°C (${ret.map(ten).slice(0, 3).join(', ')})`, nd });
+      gy.push({ ma: (coCay.has('lua') || coCay.has('ngo')) ? 'tt_ret_lua' : 'tt_ret', muc: 'do', td: `Rét: thấp nhất khoảng ${Math.round(thap)}°C (${ret.map(ten).slice(0, 3).join(', ')})`, nd });
     }
     const nong = ds.slice(0, 3).filter((x) => x.max >= 35);
-    if (nong.length) gy.push({ muc: 'vang', td: `Nắng nóng ${nong.map(ten).join(', ')}`, nd: 'Tưới vào sáng sớm hoặc chiều mát. Không phun thuốc lúc nắng gắt.' });
+    if (nong.length) gy.push({ ma: 'tt_nong', muc: 'vang', td: `Nắng nóng ${nong.map(ten).join(', ')}`, nd: 'Tưới vào sáng sớm hoặc chiều mát. Không phun thuốc lúc nắng gắt.' });
     const muaTo = ds.slice(0, 3).filter((x) => x.mua >= 50);
-    if (muaTo.length) gy.push({ muc: 'do', td: `Mưa lớn ${muaTo.map(ten).join(', ')}`, nd: 'Khơi rãnh thoát nước. Vườn cam, chanh không để đọng nước quanh gốc vì dễ xì mủ, thối rễ.' });
+    if (muaTo.length) gy.push({ ma: 'tt_mua_to', muc: 'do', td: `Mưa lớn ${muaTo.map(ten).join(', ')}`, nd: 'Khơi rãnh thoát nước. Vườn cam, chanh không để đọng nước quanh gốc vì dễ xì mủ, thối rễ.' });
     const am = ds.slice(0, 4).filter((x) => x.am != null && x.am >= 85 && (x.max + x.min) / 2 >= 18 && (x.max + x.min) / 2 <= 28);
     const luaNhay = lua.some((k) => ['de_nhanh', 'lam_dong', 'tro'].includes(k));
     if (am.length >= 2 && (luaNhay || coCay.has('lua')))
-      gy.push({ muc: 'vang', td: 'Trời ẩm, âm u nhiều ngày', nd: 'Lúa dễ bị đạo ôn. Thăm ruộng; thấy vết bệnh hình thoi trên lá thì chụp ảnh khám ngay.' });
+      gy.push({ ma: 'tt_am', muc: 'vang', td: 'Trời ẩm, âm u nhiều ngày', nd: 'Lúa dễ bị đạo ôn. Thăm ruộng; thấy vết bệnh hình thoi trên lá thì chụp ảnh khám ngay.' });
     return gy;
   }
 

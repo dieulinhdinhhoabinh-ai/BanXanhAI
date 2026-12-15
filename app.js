@@ -581,6 +581,59 @@
     "chung_cach_ly": "Ngừng phun trước khi thu hoạch, đủ số ngày cách ly ghi trên màn hình.",
     "chung_thoi_tiet": "Không phun khi trời mưa, gió to hoặc nắng gắt. Phun lúc sáng sớm hoặc chiều mát.",
     "chung_bao_ho": "Khi pha và phun, đeo khẩu trang, găng tay, mặc áo dài tay, quần dài.",
+    // ---- câu thêm ngày 15/12/2026: ưu tiên sinh học, việc hôm nay, mùa vụ, thời tiết, tra thuốc ----
+    "chung_sinh_hoc_truoc": "Dùng thuốc sinh học trước. Sau năm đến bảy ngày mà bệnh vẫn lan, hỏi cán bộ rồi mới dùng thuốc hóa học.",
+    "chung_chua_sinh_hoc": "Bệnh này chưa có thuốc sinh học.",
+    "chung_ghi_phun": "Phun thuốc hóa học xong, bấm nút Tôi đã phun thuốc này để app tính ngày được thu hoạch.",
+    "hn_mo_dau": "Việc hôm nay ở ruộng, vườn nhà mình.",
+    "hn_chua_co_ruong": "Bà con chưa thêm ruộng, vườn nào để theo dõi. Bấm mục Mùa vụ ở dưới, chọn cây và ngày gieo trồng, app sẽ nhắc việc mỗi ngày.",
+    "hn_cach_ly": "Chú ý: có ruộng, vườn vừa phun thuốc hóa học, đang trong thời gian cách ly. Chưa thu hoạch để ăn hoặc bán. Ngày được thu hoạch ghi trên màn hình.",
+    "hn_kham_lai": "Có cây đến hạn khám lại. Chụp lại ảnh cây đó để xem bệnh đã đỡ chưa.",
+    "hn_ket": "Thấy cây có vết bệnh lạ thì bấm nút Chụp ảnh cây để khám.",
+    "mv_lua_chuan_bi": "Ruộng lúa sắp đến ngày cấy. Việc cần làm: chọn giống theo khuyến cáo của xã, làm mạ; làm đất kỹ, bón lót theo hướng dẫn. Trời rét đậm thì chưa gieo, chưa cấy.",
+    "mv_lua_hoi_xanh": "Ruộng lúa mới cấy, đang bén rễ hồi xanh. Việc cần làm: giữ nước nông, không để ruộng khô nứt; dặm lại chỗ mạ chết; nhặt ốc bươu vàng, đặt bẫy chuột.",
+    "mv_lua_de_nhanh": "Ruộng lúa đang đẻ nhánh. Việc cần làm: bón thúc sớm theo hướng dẫn, không bón thừa đạm; làm cỏ, sục bùn; đủ số dảnh thì rút nước phơi ruộng nhẹ.",
+    "mv_lua_lam_dong": "Ruộng lúa đang làm đòng. Việc cần làm: bón đón đòng theo hướng dẫn; giữ đủ nước; thăm đồng mỗi tuần, xem kỹ gốc lúa và mặt lá.",
+    "mv_lua_tro": "Ruộng lúa đang trỗ bông. Việc cần làm: giữ đủ nước; nếu phải phun thì phun chiều mát; trời âm u, mưa phùn thì thăm đồng ngay vì lúa dễ bị đạo ôn cổ bông.",
+    "mv_lua_chin": "Ruộng lúa đang ngậm sữa, chín. Việc cần làm: rút cạn nước trước khi gặt khoảng một tuần; gặt khi phần lớn hạt đã chín vàng; phơi, sấy thóc khô ngay.",
+    "mv_ngo_chuan_bi": "Ruộng ngô sắp đến ngày gieo. Việc cần làm: chọn giống phù hợp với vụ, mua ở cơ sở có giấy phép; làm đất tơi, làm rãnh thoát nước; bón lót theo hướng dẫn.",
+    "mv_ngo_moc": "Ngô đang mọc, cây con còn nhỏ. Việc cần làm: dặm hạt chỗ mất; giữ đất đủ ẩm; đặt bẫy chuột, chú ý sâu xám cắn ngang cây con.",
+    "mv_ngo_cay_con": "Ngô đang ở giai đoạn cây con. Việc cần làm: tỉa để lại cây khỏe; xới nhẹ, làm cỏ, bón thúc lần một theo hướng dẫn; xem nõn ngô thường xuyên để phát hiện sâu keo sớm.",
+    "mv_ngo_xoan_non": "Ngô đang lớn, xoắn nõn. Việc cần làm: bón thúc lần hai, vun cao gốc chống đổ; tưới khi đất khô; làm sạch cỏ trước khi ngô khép tán.",
+    "mv_ngo_tro_co": "Ngô đang trỗ cờ, phun râu, lúc cây cần nước nhất. Việc cần làm: không để ruộng khô hạn; hạn chế đi lại làm gãy cây; không phun thuốc khi ngô đang tung phấn nếu không thật cần.",
+    "mv_ngo_chin": "Ngô đang chín. Việc cần làm: thu hoạch khi lá bi khô, hạt cứng; phơi khô bắp, hạt ngay; dọn sạch thân lá sau thu hoạch.",
+    "mv_mia_chuan_bi": "Ruộng mía sắp đến ngày trồng. Việc cần làm: chọn hom giống ở ruộng không bị bệnh; làm đất, bón lót theo hướng dẫn.",
+    "mv_mia_nay_mam": "Mía đang nảy mầm. Việc cần làm: giữ ẩm đất cho hom nảy mầm; trồng dặm chỗ hom không mọc; làm cỏ sớm.",
+    "mv_mia_goc_nay_mam": "Mía gốc đang tái sinh mầm. Việc cần làm: bạt gốc thấp, dọn lá khô, xả luống; dặm mầm chỗ bị mất khoảng; làm cỏ sớm.",
+    "mv_mia_de_nhanh": "Mía đang đẻ nhánh. Việc cần làm: bón thúc, xới xáo, vun gốc theo hướng dẫn; làm sạch cỏ; tưới khi hạn kéo dài.",
+    "mv_mia_vuon_long": "Mía đang vươn lóng. Việc cần làm: vun cao gốc, bóc lá già, lá khô; mùa mưa bão thì buộc túm chống đổ; khơi rãnh thoát nước khi mưa lớn.",
+    "mv_mia_chin": "Mía đã chín, sắp thu hoạch. Việc cần làm: ngừng bón đạm, ngừng tưới trước khi chặt; chặt sát gốc, chặt đến đâu chuyển đi đến đó; chọn cây khỏe để làm giống.",
+    "mv_cam_thu_hoach": "Vườn cam đang mùa quả chín, thu hoạch. Việc cần làm: hái khi quả đủ chín, không hái lúc trời mưa, tránh làm dập quả; ngừng bón đạm; nhặt quả rụng, quả sâu đem tiêu hủy.",
+    "mv_cam_sau_thu": "Vườn cam cuối vụ thu hoạch. Việc cần làm: cắt tỉa cành khô, cành sâu bệnh; bón phân phục hồi theo hướng dẫn; quét vôi gốc, dọn sạch cỏ, lá rụng.",
+    "mv_cam_ra_hoa": "Vườn cam đang ra lộc xuân, ra hoa. Việc cần làm: bón phân trước khi ra hoa theo hướng dẫn; tưới đủ ẩm khi trời hanh khô; xem rầy chổng cánh, sâu vẽ bùa trên lộc non.",
+    "mv_cam_dau_qua": "Vườn cam đang đậu quả. Việc cần làm: bón phân sau đậu quả theo hướng dẫn; tỉa bớt quả dị dạng, quả sâu; tủ gốc bằng rơm, cỏ khô để giữ ẩm.",
+    "mv_cam_mua_mua": "Vườn cam đang mùa mưa, ra lộc hè. Việc cần làm: khơi rãnh thoát nước, không để đọng nước quanh gốc; sau mưa xem thân, gốc có chảy nhựa, nứt vỏ không; cắt bỏ lộc hè yếu.",
+    "mv_cam_qua_lon": "Vườn cam đang nuôi quả lớn, ra lộc thu. Việc cần làm: bón thúc nuôi quả theo hướng dẫn; tưới khi hanh khô kéo dài; đặt bẫy ruồi vàng, nhặt quả rụng.",
+    "mv_chanh_nghi": "Vườn chanh đang nghỉ, cần cắt tỉa, phục hồi. Việc cần làm: cắt tỉa cành khô, cành sâu bệnh; bón phân phục hồi theo hướng dẫn; vệ sinh vườn, quét vôi gốc.",
+    "mv_chanh_ra_hoa": "Vườn chanh đang ra lộc, ra hoa chính vụ. Việc cần làm: bón phân trước khi ra hoa theo hướng dẫn; giữ ẩm gốc khi trời hanh khô; xem rầy chổng cánh, sâu vẽ bùa trên lộc non.",
+    "mv_chanh_dau_qua": "Vườn chanh đang đậu quả. Việc cần làm: bón phân sau đậu quả theo hướng dẫn; tỉa quả sâu, quả dị dạng; tủ gốc giữ ẩm.",
+    "mv_chanh_thu_ro": "Vườn chanh đang thu hoạch rộ, mùa mưa. Việc cần làm: hái quả đủ lứa, tránh hái lúc mưa; khơi rãnh thoát nước; sau mưa giông xem lá, quả có vết loét không.",
+    "mv_chanh_loc_thu": "Vườn chanh đang ra lộc thu, nuôi quả cuối vụ. Việc cần làm: bón thúc theo hướng dẫn; tưới khi hanh khô; xem rầy chổng cánh trên lộc thu.",
+    "mv_xong": "Ruộng đã qua ngày thu hoạch dự kiến. Thu hoạch xong thì bấm nút Kết thúc vụ để xem tổng kết.",
+    "tt_mua": "Mấy ngày tới có mưa. Chưa nên phun thuốc, bón phân lá, vì mưa dễ rửa trôi.",
+    "tt_phun_duoc": "Mấy ngày tới có ngày ít mưa, gió nhẹ, phù hợp nếu cần phun thuốc. Phun lúc sáng sớm hoặc chiều mát, mặc đồ bảo hộ.",
+    "tt_gio": "Sắp có gió mạnh. Không phun thuốc khi gió to.",
+    "tt_ret_lua": "Trời rét. Không gieo, không cấy khi rét đậm. Che nilon cho mạ; ruộng mới cấy thì giữ nước để giữ ấm gốc lúa.",
+    "tt_ret": "Trời rét. Giữ ấm cho mạ, cây con; chưa gieo trồng trong những ngày rét đậm.",
+    "tt_nong": "Trời nắng nóng. Tưới vào sáng sớm hoặc chiều mát, không phun thuốc lúc nắng gắt.",
+    "tt_mua_to": "Sắp có mưa lớn. Khơi rãnh thoát nước. Vườn cam, chanh không để đọng nước quanh gốc.",
+    "tt_am": "Trời ẩm, âm u nhiều ngày, lúa dễ bị đạo ôn. Thăm ruộng, thấy vết bệnh trên lá thì chụp ảnh khám ngay.",
+    "tra_sinh_hoc": "Đây là thuốc sinh học, có trong danh sách của app. Nên ưu tiên dùng.",
+    "tra_hoa_hoc": "Đây là thuốc hóa học, có trong danh sách của app. Chỉ dùng khi bệnh vẫn lan, hoặc khi cán bộ khuyên.",
+    "tra_co_sinh_hoc": "Bệnh này có thuốc sinh học, nên dùng thuốc sinh học trước.",
+    "tra_loai_bo": "Thuốc này nhóm đã loại khỏi app. Không mua, không dùng.",
+    "tra_khong_co": "Thuốc này không có trong danh sách của app. Hỏi cán bộ bảo vệ thực vật trước khi mua.",
+    "tra_xem_nhan": "Khi mua, xem kỹ nhãn có số đăng ký và hạn dùng.",
     "thuoc_serenade_sc": "Serenade SC",
     "thuoc_tricodhct_phytoph": "TricôĐHCT-Phytoph",
     "thuoc_tricodhct_lua_von": "TricôĐHCT-Lúa von",
@@ -642,8 +695,8 @@
     const sinhHoc = (e.bac2_sinh_hoc && e.bac2_sinh_hoc.ma_doc) || [];
     // ưu tiên sinh học: có thuốc sinh học thì không đọc tên thuốc hóa học
     const hoaHoc = lan.muc !== 'THAP' && !sinhHoc.length ? (e.bac3_thuoc || []).filter((t) => !t.cho_chi_cuc).map((t) => maThuoc(t.ten)) : [];
-    if (sinhHoc.length) ds.push('chung_thuoc_sinh_hoc', ...sinhHoc);
-    if (hoaHoc.length) ds.push('chung_thuoc_hoa_hoc', ...hoaHoc, 'chung_lieu', 'chung_cach_ly');
+    if (sinhHoc.length) ds.push('chung_thuoc_sinh_hoc', ...sinhHoc, 'chung_sinh_hoc_truoc');
+    if (hoaHoc.length) ds.push('chung_chua_sinh_hoc', 'chung_thuoc_hoa_hoc', ...hoaHoc, 'chung_lieu', 'chung_cach_ly', 'chung_ghi_phun');
     if (!sinhHoc.length && !(e.bac3_thuoc || []).length && !e.phan_bon) ds.push('chung_chua_co_thuoc');
     if (sinhHoc.length || hoaHoc.length) ds.push('chung_thoi_tiet', 'chung_bao_ho');
     if (sinhHoc.length || (e.bac3_thuoc || []).length) ds.push('chung_hoi_can_bo', 'chung_tre_em');
@@ -651,44 +704,51 @@
   }
   const giongVi = () => ('speechSynthesis' in window) && speechSynthesis.getVoices().find((v) => /^vi/i.test(v.lang));
   const chuMay = (ma) => (laThuoc(ma) ? (PHAT_AM[ma] || CAU_DOC[ma]) + '.' : CAU_DOC[ma]);
-  function docBangMay(ds) {
-    if (!('speechSynthesis' in window)) { thongBao('Điện thoại này chưa hỗ trợ đọc to.'); return; }
+  function docBangMay(ds, khiXong) {
+    if (!('speechSynthesis' in window)) { thongBao('Điện thoại này chưa hỗ trợ đọc to.'); if (khiXong) khiXong(); return; }
     dungDoc();
     // tên thuốc đọc thành từng câu ngắn để có chỗ ngắt
     const u = new SpeechSynthesisUtterance(ds.map(chuMay).filter(Boolean).join(' '));
     u.lang = 'vi-VN'; u.rate = 0.92;
     const giong = giongVi();
     if (giong) u.voice = giong; else thongBao('Nếu không nghe thấy, vào Cài đặt điện thoại để tải giọng đọc tiếng Việt.');
+    if (khiXong) u.onend = u.onerror = khiXong;
     speechSynthesis.speak(u);
   }
   function dungDoc() {
     if (dangPhat) { dangPhat.dung(); dangPhat = null; }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
   }
-  // Phát lần lượt: câu có ghi âm thì phát ghi âm; tên thuốc chưa có ghi âm thì điện thoại tự đọc.
-  function phatGhiAm(ds, ngu) {
+  /* Phát lần lượt các câu. Câu có ghi âm thì phát ghi âm (giọng Quyên, cô Tiến), để bà con không cần cài giọng đọc.
+     Tiếng Mường thiếu câu nào thì phát câu tiếng Việt đã ghi âm; thiếu cả hai thì điện thoại tự đọc (nếu đọc được).
+     khiXong() được gọi khi đọc hết hoặc khi bấm dừng. */
+  function phatGhiAm(ds, ngu, khiXong) {
     dungDoc();
     const coMay = 'speechSynthesis' in window;
+    let thieuMuong = 0, docMay = 0;
     const viec = ds.map((ma) => {
-      // tên thuốc giữ nguyên ở cả hai thứ tiếng: thu một lần (thư mục tiếng Việt) dùng chung
-      const tep = (amThanh[ngu] && amThanh[ngu][ma]) || (laThuoc(ma) && amThanh.vi && amThanh.vi[ma]);
+      const rieng = amThanh[ngu] && amThanh[ngu][ma];
+      const tep = rieng || (amThanh.vi && amThanh.vi[ma]);
+      if (ngu === 'muong' && !laThuoc(ma) && !rieng) thieuMuong++;
       if (tep) return { tep };
-      if (laThuoc(ma) && coMay) return { noi: chuMay(ma) };
+      if (coMay && CAU_DOC[ma]) { docMay++; return { noi: chuMay(ma) }; }
       return null;
     }).filter(Boolean);
-    if (!viec.some((v) => v.tep)) { thongBao(ngu === 'muong' ? 'Chưa có giọng đọc tiếng Mường cho kết quả này.' : 'Chưa có giọng đọc cho kết quả này.'); return; }
-    if (ds.some((ma) => !laThuoc(ma) && !(amThanh[ngu] && amThanh[ngu][ma]))) thongBao('Một vài câu chưa có giọng tiếng Mường nên được bỏ qua.');
+    const ket = () => { if (khiXong) { const f = khiXong; khiXong = null; f(); } };
+    if (!viec.length) { thongBao('Điện thoại này chưa đọc to được. Bà con xem chữ trên màn hình.'); ket(); return false; }
+    if (thieuMuong) thongBao('Một vài câu chưa có giọng tiếng Mường nên được đọc bằng tiếng Việt.');
+    else if (docMay && !giongVi()) thongBao('Một vài câu chưa có ghi âm. Nếu không nghe thấy, vào Cài đặt điện thoại để tải giọng đọc tiếng Việt.');
     if (viec.some((v) => v.noi)) {
       // iPhone chỉ cho đọc bằng máy nếu lần đầu được gọi ngay khi bấm nút
       const mo = new SpeechSynthesisUtterance(' '); mo.volume = 0; speechSynthesis.speak(mo);
     }
     const a = new Audio(); let i = 0; let dung = false; let cho = null;
-    const phien = { dung: () => { dung = true; clearTimeout(cho); a.pause(); } };
+    const phien = { dung: () => { dung = true; clearTimeout(cho); a.pause(); ket(); } };
     dangPhat = phien;
     const tiep = () => {
       clearTimeout(cho);
       if (dung || dangPhat !== phien) return;
-      if (i >= viec.length) { dangPhat = null; return; }
+      if (i >= viec.length) { dangPhat = null; ket(); return; }
       const v = viec[i++];
       if (v.tep) { a.src = v.tep; a.play().catch(() => setTimeout(tiep, 50)); return; }
       const u = new SpeechSynthesisUtterance(v.noi);
@@ -696,20 +756,23 @@
       const giong = giongVi(); if (giong) u.voice = giong;
       let xong = false; const het = () => { if (!xong) { xong = true; tiep(); } };
       u.onend = het; u.onerror = het;
-      cho = setTimeout(het, 6000); // máy không có giọng Việt thì bỏ qua, không đứng im
+      cho = setTimeout(het, Math.max(6000, v.noi.length * 120)); // máy không đọc được thì bỏ qua, không đứng im
       speechSynthesis.speak(u);
     };
     a.addEventListener('ended', tiep);
     a.addEventListener('error', tiep);
     tiep();
+    return true;
+  }
+  /* Dùng chung cho kết quả khám, "Nghe việc hôm nay", tra thuốc */
+  function docDanhSach(ds, khiXong) {
+    if (!amThanh.vi && !amThanh.muong) { docBangMay(ds, khiXong); return; }
+    phatGhiAm(ds, giongDangChon(), khiXong);
   }
 
   // ================== ĐỌC TO ==================
   function docTo(lan, e) {
-    const ds = chuoiMuong(lan, e);
-    if (giongDangChon() === 'muong') { phatGhiAm(ds, 'muong'); return; }
-    if (duGhiAm('vi', ds)) { phatGhiAm(ds, 'vi'); return; }
-    docBangMay(ds);
+    docDanhSach(chuoiMuong(lan, e));
   }
 
   // ================== BÁO CÁO PDF ==================
@@ -1030,5 +1093,6 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
-  window.__banXanh = { moMan, kho: () => kho, thongBao, CAY_CUA_LOP, TEN_CAY, tenLop: (l) => tenLop(l), laAnhCay, PHAT_AM, duGhiAm: (ngu, ds) => duGhiAm(ngu, ds), chuoiDoc: (lan, e) => chuoiMuong(lan, e), CAU_DOC, maThuoc, kiemTraMa, soKiemTra, anhThanhSo, kiemTraAnh, duDoan, phanTich, tinhPha, docLieu, san: () => !!moHinh };
+  window.__banXanh = { moMan, kho: () => kho, thongBao, docDanhSach, dungDoc, dangDoc: () => !!dangPhat || ('speechSynthesis' in window && speechSynthesis.speaking),
+    coMuong: () => !!amThanh.muong, giongDangChon, chonGiong: (g) => ghiLuu(KHOA_GIONG, g), coGhiAm: (ngu, ma) => !!(amThanh[ngu] && amThanh[ngu][ma]), CAY_CUA_LOP, TEN_CAY, tenLop: (l) => tenLop(l), laAnhCay, PHAT_AM, duGhiAm: (ngu, ds) => duGhiAm(ngu, ds), chuoiDoc: (lan, e) => chuoiMuong(lan, e), CAU_DOC, maThuoc, kiemTraMa, soKiemTra, anhThanhSo, kiemTraAnh, duDoan, phanTich, tinhPha, docLieu, san: () => !!moHinh };
 })();

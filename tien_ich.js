@@ -211,7 +211,7 @@
     // giao diện thường: hàng nút nhỏ ở đầu màn hình; chế độ dễ dùng: Chụp ảnh → Nghe việc hôm nay → hàng nút nhỏ
     const o = $('deDungO'); if (o) o.innerHTML = bat ? '' : hang;
     const n = $('deDungNghe');
-    if (n) n.innerHTML = bat ? `<button type="button" class="dd-nghe" data-dd="nghe">🔊 <span>Nghe việc hôm nay</span></button><div class="dd-chu" id="ddChu" hidden></div>${hang}` : '';
+    if (n) n.innerHTML = bat ? `<button type="button" class="dd-nghe" data-dd="nghe">🔊 <span>Nghe việc hôm nay</span></button>${nutGiong()}<div class="dd-chu" id="ddChu" hidden></div>${hang}` : '';
   }
   /* Câu đọc "việc hôm nay": giai đoạn, việc chưa làm, cách ly, thời tiết. Không có liều thuốc. */
   function cauHomNay() {
@@ -244,22 +244,45 @@
     }
     return cau1;
   }
+  /* Mã câu ghi âm cho "Nghe việc hôm nay" (bảng câu CAU_DOC trong app.js). Câu cố định, không có tên ruộng, ngày, con số:
+     có ghi âm của Quyên (tiếng Việt), cô Tiến (tiếng Mường) thì phát ghi âm; chưa có thì điện thoại đọc. */
+  function maGiaiDoan(m, gd) {
+    if (gd.xong) return 'mv_xong';
+    if (gd.chuanBi) return `mv_${m.cay}_chuan_bi`;
+    if (!gd.g) return null;
+    if (m.cay === 'mia' && m.vu === 'goc' && gd.g.key === 'nay_mam') return 'mv_mia_goc_nay_mam';
+    return `mv_${m.cay}_${gd.g.key}`;
+  }
+  function maHomNay() {
+    const d = homNay(), B = MV(), DL = B.DL && B.DL(), ds = ['hn_mo_dau'];
+    if (!DL) return ds;
+    const dang = dsRuong();
+    if (!dang.length) ds.push('hn_chua_co_ruong');
+    dang.forEach((m) => { const ma = maGiaiDoan(m, B.giaiDoan(m, d)); if (ma && !ds.includes(ma)) ds.push(ma); });
+    if (dangCachLy(d).length) ds.push('hn_cach_ly');
+    if (docLuu('banxanh_khamlai_v1', []).some((k) => !k.xong && k.ngayHen && cach(d, tuISO(k.ngayHen)) <= 0)) ds.push('hn_kham_lai');
+    const tt = docLuu(K_TT, null);
+    if (tt && B.ngayTT && B.goiYThoiTiet) B.goiYThoiTiet(B.ngayTT(tt), d).slice(0, 2).forEach((g) => { if (g.ma && !ds.includes(g.ma)) ds.push(g.ma); });
+    ds.push('hn_ket');
+    return ds;
+  }
   let dangDoc = false;
+  const nhanNghe = (chu) => { const n = document.querySelector('[data-dd="nghe"] span'); if (n) n.textContent = chu; };
   function nghe() {
-    const nut = document.querySelector('[data-dd="nghe"]'), o = $('ddChu');
-    if (!('speechSynthesis' in window)) { if (o) { o.hidden = false; o.innerHTML = cauHomNay().map((c) => `<p>${esc(c)}</p>`).join(''); } thongBao('Điện thoại này chưa đọc to được, bác xem chữ bên dưới.'); return; }
-    if (dangDoc) { speechSynthesis.cancel(); dangDoc = false; if (nut) nut.querySelector('span').textContent = 'Nghe việc hôm nay'; return; }
-    const ds = cauHomNay();
-    if (o) { o.hidden = false; o.innerHTML = ds.map((c) => `<p>${esc(c)}</p>`).join(''); }
-    speechSynthesis.cancel();
-    const giong = speechSynthesis.getVoices().find((v) => /^vi/i.test(v.lang));
-    if (!giong) thongBao('Nếu không nghe thấy, vào Cài đặt điện thoại để tải giọng đọc tiếng Việt. Bác vẫn xem được chữ bên dưới.');
-    ds.forEach((c, i) => {
-      const u = new SpeechSynthesisUtterance(c); u.lang = 'vi-VN'; u.rate = 0.9; if (giong) u.voice = giong;
-      if (i === ds.length - 1) u.onend = u.onerror = () => { dangDoc = false; if (nut) nut.querySelector('span').textContent = 'Nghe việc hôm nay'; };
-      speechSynthesis.speak(u);
-    });
-    dangDoc = true; if (nut) nut.querySelector('span').textContent = 'Dừng đọc';
+    const o = $('ddChu'), B = cau();
+    if (dangDoc) { if (B.dungDoc) B.dungDoc(); dangDoc = false; nhanNghe('Nghe việc hôm nay'); return; }
+    if (o) { o.hidden = false; o.innerHTML = cauHomNay().map((c) => `<p>${esc(c)}</p>`).join(''); }
+    if (!B.docDanhSach) return;
+    dangDoc = true; nhanNghe('Dừng đọc');
+    B.docDanhSach(maHomNay(), () => { dangDoc = false; nhanNghe('Nghe việc hôm nay'); });
+  }
+  /* Chọn giọng ngay dưới nút Nghe (chỉ hiện khi đã có ghi âm tiếng Mường) */
+  function nutGiong() {
+    const B = cau(); if (!B.coMuong || !B.coMuong()) return '';
+    const g = B.giongDangChon();
+    return `<div class="dd-giong" role="group" aria-label="Giọng đọc"><span>Giọng đọc:</span>
+      <button type="button" data-dd-giong="vi" aria-pressed="${g !== 'muong'}">Tiếng Việt</button>
+      <button type="button" data-dd-giong="muong" aria-pressed="${g === 'muong'}">Tiếng Mường</button></div>`;
   }
   async function nhoConChau() {
     const chu = `Nhờ con, cháu cài giúp ứng dụng Bản Xanh AI vào điện thoại (khám bệnh lúa, ngô, mía, cam, chanh bằng ảnh; nhắc việc mùa vụ; miễn phí):
@@ -334,13 +357,27 @@ Cách cài:
     return { kq, goiY };
   }
   const NHAC_MUA = '<p class="tk-nhac">Khi mua: xem nhãn có tên thuốc, số đăng ký, hạn dùng bằng tiếng Việt; mua ở cửa hàng có giấy chứng nhận đủ điều kiện buôn bán thuốc bảo vệ thực vật. Chỉ dùng đúng cây, đúng bệnh ghi trên nhãn.</p>';
+  /* mã câu đọc kết quả tra thuốc: tên thuốc (đã ghi âm) + câu cố định */
+  function maTenThuoc(ten) {
+    const B = cau(); if (!B.maThuoc || !B.CAU_DOC) return null;
+    const m = B.maThuoc(ten);
+    return Object.keys(B.CAU_DOC).find((k) => k.startsWith('thuoc_') && (m === k || m.startsWith(k + '_'))) || null;
+  }
+  function maTra(x) {
+    if (!x) return ['tra_khong_co', 'tra_xem_nhan'];
+    if (x.loai === 'loai_bo') return ['tra_loai_bo'];
+    const ten = maTenThuoc(x.ten), ds = ten ? [ten] : [];
+    if (x.loai === 'sinh_hoc') return [...ds, 'tra_sinh_hoc', 'tra_xem_nhan'];
+    return [...ds, 'tra_hoa_hoc', ...(x.dung.some((u) => u.sinhHoc && u.sinhHoc.length) ? ['tra_co_sinh_hoc'] : []), 'tra_xem_nhan'];
+  }
+  const nutDocTra = (x) => `<button type="button" class="tk-doc" data-tra-doc="${esc(maTra(x).join(','))}">🔊 Nghe</button>`;
   function theThuoc(x) {
-    if (x.loai === 'loai_bo') return `<article class="tk tk-loai"><h3>${esc(x.ten)}</h3><p class="tk-nhan tk-nhan-do">⛔ Không dùng: nhóm đã loại khỏi app${x.ngucanh ? ` (${esc(x.ngucanh)})` : ''}</p><p>${esc(x.lyDo)}</p><p class="tk-nhac">Hỏi cán bộ bảo vệ thực vật, khuyến nông xã trước khi mua.</p></article>`;
+    if (x.loai === 'loai_bo') return `<article class="tk tk-loai">${nutDocTra(x)}<h3>${esc(x.ten)}</h3><p class="tk-nhan tk-nhan-do">⛔ Không dùng: nhóm đã loại khỏi app${x.ngucanh ? ` (${esc(x.ngucanh)})` : ''}</p><p>${esc(x.lyDo)}</p><p class="tk-nhac">Hỏi cán bộ bảo vệ thực vật, khuyến nông xã trước khi mua.</p></article>`;
     const sh = x.loai === 'sinh_hoc';
     const dong = x.dung.map((u) => `<li><b>${esc(u.cay)}</b>: ${esc(u.benh)}${u.cachLy != null ? `; cách ly ${u.cachLy} ngày trước thu hoạch` : ''}
       ${u.choChiCuc ? `<br><span class="tk-do">Chờ Chi cục ý kiến: ${esc(u.choChiCuc)}</span>` : ''}
       ${!sh ? (u.sinhHoc && u.sinhHoc.length ? `<br><span class="tk-xanh">🌿 Bệnh này có thuốc sinh học, nên dùng trước: ${esc(u.sinhHoc.join(', '))}</span>` : '<br><span class="tk-xam">Bệnh này chưa có thuốc sinh học trong app.</span>') : ''}</li>`).join('');
-    return `<article class="tk ${sh ? 'tk-sh' : 'tk-hh'}"><h3>${esc(x.ten)}</h3>
+    return `<article class="tk ${sh ? 'tk-sh' : 'tk-hh'}">${nutDocTra(x)}<h3>${esc(x.ten)}</h3>
       <p class="tk-nhan ${sh ? 'tk-nhan-xanh' : 'tk-nhan-vang'}">${sh ? '🌿 Thuốc sinh học: ưu tiên dùng' : '⚠️ Thuốc hóa học: chỉ dùng khi bệnh vẫn lan hoặc cán bộ khuyên'}</p>
       ${x.hc ? `<p class="tk-hc">${esc(x.hc)}</p>` : ''}
       <p>✅ Có trong danh sách thuốc của app. Dùng cho:</p><ul>${dong}</ul>
@@ -352,7 +389,7 @@ Cách cài:
     if (chuan(q).length < 3) { o.innerHTML = ''; return; }
     const { kq, goiY } = tim(q);
     if (kq.length) { o.innerHTML = kq.slice(0, 6).map(theThuoc).join('') + NHAC_MUA; return; }
-    o.innerHTML = `<article class="tk tk-la"><h3>❓ “${esc(q.trim())}” không có trong danh sách thuốc của app</h3>
+    o.innerHTML = `<article class="tk tk-la">${nutDocTra(null)}<h3>❓ “${esc(q.trim())}” không có trong danh sách thuốc của app</h3>
       <p>Danh sách của app chỉ gồm thuốc cho các bệnh app nhận diện được trên lúa, ngô, mía, cam, chanh. Không có ở đây <b>chưa chắc là thuốc cấm</b>, nhưng app chưa kiểm tra được.</p>
       <p><b>Hỏi cán bộ bảo vệ thực vật, khuyến nông xã trước khi mua.</b> Không mua thuốc không có nhãn tiếng Việt, không rõ số đăng ký.</p>
       ${goiY.length ? `<p>Có phải bác tìm: ${goiY.map((x) => `<button type="button" class="tk-chip" data-tra-chon="${esc(x.ten)}">${esc(x.ten)}</button>`).join(' ')}</p>` : ''}</article>${NHAC_MUA}`;
@@ -398,11 +435,16 @@ Cách cài:
       if (v === 'nho') nhoConChau();
       return;
     }
+    const docTra = t.closest('[data-tra-doc]');
+    if (docTra) { if (cau().docDanhSach) cau().docDanhSach(docTra.dataset.traDoc.split(',')); return; }
+    const gi = t.closest('[data-dd-giong]');
+    if (gi) { if (cau().chonGiong) cau().chonGiong(gi.dataset.ddGiong); if (dangDoc && cau().dungDoc) cau().dungDoc(); veDeDung(); return; }
     const chon = t.closest('[data-tra-chon]');
     if (chon) { const o = $('traO'); if (o) { o.value = chon.dataset.traChon; veKQTra(); o.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
   });
 
   veDeDung();
-  window.BanXanhTienIch = { ngayThuDuKien, htmlBanner, htmlRuong, dongHomNay, ghiSo, veTra, timThuocHH, cauHomNay, tim: (q) => { CHI_MUC = CHI_MUC || lapChiMuc(); return tim(q); } };
+  setTimeout(veDeDung, 2500);   // danh sách ghi âm tải xong thì hiện nút chọn giọng tiếng Mường
+  window.BanXanhTienIch = { maHomNay, ngayThuDuKien, htmlBanner, htmlRuong, dongHomNay, ghiSo, veTra, timThuocHH, cauHomNay, tim: (q) => { CHI_MUC = CHI_MUC || lapChiMuc(); return tim(q); } };
   if (MV().napXong) MV().napXong.then(() => { if (MV().capNhat) MV().capNhat(); });
 })();

@@ -85,3 +85,10 @@ body.de-dung .dd-nut{font-size:15px}
   #deDungNghe{order:2}
   body.de-dung #ketQua:has(.chao){display:none}
 }
+
+/* Nút nghe ở kết quả tra thuốc, chọn giọng ở chế độ dễ dùng */
+.tk-doc{float:right;margin:0 0 6px 8px;font:inherit;font-size:14.5px;font-weight:800;color:var(--rung);background:#fff;border:2px solid var(--vien);border-radius:99px;padding:5px 12px;cursor:pointer;min-height:38px}
+.tk-doc:hover{border-color:var(--doi)}
+.dd-giong{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;font-weight:700}
+.dd-giong button{font:inherit;font-size:15px;font-weight:700;min-height:42px;padding:4px 14px;border-radius:99px;border:2px solid var(--vien);background:#fff;color:var(--rung-2);cursor:pointer}
+.dd-giong button[aria-pressed="true"]{background:var(--rung);border-color:var(--rung);color:#fff}
