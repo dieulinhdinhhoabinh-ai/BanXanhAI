@@ -163,3 +163,11 @@ nav.duoi button{position:relative}
 }
 .mv-cay summary::after{display:none}
 #mvTT,.mv-khoi{min-width:0;max-width:100%}
+.mv-xanh{display:flex;gap:10px;align-items:flex-start;background:var(--ma-nhat);border-radius:var(--r-nho);padding:10px;margin:8px 0;font-size:15.5px;cursor:pointer}
+.mv-xanh input{width:22px;height:22px;flex-shrink:0;accent-color:var(--doi)}
+.mv-vuon-xanh{border-left-color:var(--doi)}
+
+/* Bậc 2 khi chưa có thuốc sinh học; ghi chú rõ ở bậc 3 */
+.bac.bac-2.chua-co{background:#F4F5F2;border-color:#C9CEC4}
+.bac.bac-2.chua-co h4 b{background:#8A948C}
+.bac-3 .ghi-ro{background:#FFF6D6;border-left:4px solid #D9A400;padding:8px 10px;border-radius:6px;margin:4px 0 10px;line-height:1.5}

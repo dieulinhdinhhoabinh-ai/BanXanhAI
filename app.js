@@ -369,28 +369,36 @@
     h += `<section class="bac-thang"><h3>Xử lý theo 3 bậc</h3><p>Làm từ bậc 1. Chỉ lên bậc trên khi bệnh vẫn lan.</p>`;
     // Bậc 1
     h += `<div class="bac bac-1"><h4><b>1</b>Làm ngay, không cần thuốc</h4><ul>${(e.bac1_canh_tac || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
-    // Bậc 2
-    if (e.bac2_sinh_hoc) {
+    // Bậc 2: thuốc sinh học (hoặc phân bón với vàng lá); không có thì nói rõ
+    const thuoc = e.bac3_thuoc || [];
+    const coSinhHoc = !!(e.bac2_sinh_hoc && (e.bac2_sinh_hoc.thuoc || []).length);
+    if (coSinhHoc) {
       const b2 = e.bac2_sinh_hoc;
-      h += `<div class="bac bac-2"><h4><b>2</b>Thuốc sinh học, ít hại người và thiên địch</h4>
+      h += `<div class="bac bac-2"><h4><b>2</b>Thuốc sinh học: dùng trước, ít hại người, ong và thiên địch</h4>
         ${b2.cach_lam ? `<p>${esc(b2.cach_lam)}</p>` : ''}
-        ${(b2.thuoc || []).length ? `<ul>${b2.thuoc.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-        <p class="ghi">${esc(b2.lieu)}</p></div>`;
+        <ul>${b2.thuoc.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+        ${b2.lieu ? `<p class="ghi">${esc(b2.lieu)}</p>` : ''}</div>`;
     } else if (e.phan_bon) {
       h += `<div class="bac bac-2"><h4><b>2</b>Bổ sung dinh dưỡng đúng loại</h4><ul>${e.phan_bon.danh_sach.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="ghi">${esc(e.phan_bon.ghi_chu)}</p></div>`;
+    } else {
+      h += `<div class="bac bac-2 chua-co"><h4><b>2</b>Thuốc sinh học</h4><p><strong>Chưa có thuốc sinh học cho bệnh này</strong> trong danh sách của app. Nhóm đã đề nghị Chi cục Trồng trọt và BVTV gợi ý thêm.</p></div>`;
     }
-    // Bậc 3
-    const thuoc = e.bac3_thuoc || [];
-    h += `<div class="bac bac-3"><h4><b>${e.bac2_sinh_hoc || e.phan_bon ? 3 : 2}</b>Thuốc hóa học, chỉ khi thật cần</h4>`;
+    // Bậc 3: thuốc hóa học
     if (!thuoc.length) {
-      h += `<p>Chưa có thuốc nào được đăng ký cho bệnh này trên cây này. Không tự ý dùng thuốc của cây khác; báo cán bộ BVTV khi bệnh lan rộng.</p>`;
+      h += `<div class="bac bac-3"><h4><b>3</b>Thuốc hóa học</h4><p>${coSinhHoc || e.phan_bon ? '' : 'Bệnh này cũng chưa có thuốc hóa học được đăng ký trên cây này. '}Không tự ý dùng thuốc của cây khác; làm kỹ bậc 1 và báo cán bộ BVTV khi bệnh lan rộng.</p>`;
       (e.luu_y || []).forEach((x) => { h += `<p class="ghi">${esc(x)}</p>`; });
     } else if (lan.muc === 'THAP') {
-      h += `<div class="khoa" data-khoa><p>AI chưa chắc chắn nên chưa hiện liều thuốc hóa học, tránh phun nhầm. Hãy làm bậc 1, chụp lại ảnh rõ hơn hoặc hỏi cán bộ kỹ thuật.</p>
+      h += `<div class="bac bac-3"><h4><b>3</b>Thuốc hóa học</h4><div class="khoa" data-khoa><p>AI chưa chắc chắn nên chưa hiện liều thuốc hóa học, tránh phun nhầm. Hãy làm bậc 1, chụp lại ảnh rõ hơn hoặc hỏi cán bộ kỹ thuật.</p>
             <button type="button" class="nut" data-hd="mokhoa">Tôi đã hỏi cán bộ, cho xem để tham khảo</button></div>
             <div data-thuoc hidden></div>`;
+    } else if (coSinhHoc) {
+      // Có thuốc sinh học: thuốc hóa học thu gọn, chỉ mở khi bậc 1, 2 không xử lý được
+      h += `<div class="bac bac-3"><h4><b>3</b>Thuốc hóa học: chỉ khi bậc 1, 2 không xử lý được</h4><div class="khoa" data-khoa><p>Làm bậc 1 và dùng thuốc sinh học ở bậc 2 trước. Sau 5 – 7 ngày, nếu bệnh vẫn lan (không xử lý được) thì mới dùng thuốc hóa học, và hỏi cán bộ trước khi phun.</p>
+            <button type="button" class="nut" data-hd="mokhoa">Đã dùng thuốc sinh học mà bệnh vẫn lan: xem thuốc hóa học</button></div>
+            <div data-thuoc hidden></div>`;
     } else {
-      h += `<div data-thuoc></div>`;
+      // Không có thuốc sinh học: gợi ý thuốc hóa học, nói rõ lý do
+      h += `<div class="bac bac-3"><h4><b>3</b>Thuốc hóa học đã đăng ký</h4><p class="ghi-ro">Vì <strong>chưa có thuốc sinh học cho bệnh này</strong>, app gợi ý thuốc hóa học có trong Danh mục được phép. Làm bậc 1 trước; chỉ phun khi bệnh lan rộng, phun đúng chỗ bị bệnh và hỏi cán bộ trước khi phun.${lan.muc === 'TB' ? ' AI chưa thật chắc chắn: nên chụp thêm 1 – 2 ảnh trước khi mua thuốc.' : ''}</p><div data-thuoc></div>`;
     }
     h += `</div></section>`;
     h += `<details><summary>Thời tiết khi phun và đồ bảo hộ</summary><ul>${[...(e.thoi_tiet_tranh || []), ...(e.bao_ho || [])].map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
@@ -420,7 +428,8 @@
       const ngayThu = $(`th-${lan.id}`).value;
       const conNgay = ngayThu ? Math.ceil((new Date(ngayThu) - new Date(homNay())) / 86400000) : null;
       const loc = coLoc ? (vung.querySelector('[data-loc][aria-pressed="true"]') || {}).dataset?.loc : '';
-      const ds = (e.bac3_thuoc || []).filter((t) => !loc || (t.dung_cho || []).includes(loc));
+      const ds = (e.bac3_thuoc || []).filter((t) => !loc || (t.dung_cho || []).includes(loc))
+        .sort((a, b) => (a.cho_chi_cuc ? 1 : 0) - (b.cho_chi_cuc ? 1 : 0));   // thuốc đang đề nghị bỏ xếp cuối
       vung.querySelector('[data-ds]').innerHTML = ds.map((t) => {
         const p = tinhPha(t, m2), dong = [];
         if (p.binh) dong.push(['Pha', `${veLuong(p.binh.k, p.binh.dv)} cho 1 bình 16 lít`]);
@@ -442,6 +451,7 @@
         return `<div class="thuoc"><h5>${esc(t.ten)}</h5><p class="hc">${esc(t.hoat_chat || '')}</p>
           <dl>${dong.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${tong}${cam}
           ${t.ghi_chu ? `<p class="ghi">${esc(t.ghi_chu)}</p>` : ''}
+          ${t.cho_chi_cuc ? `<p class="ghi" style="color:var(--do);font-weight:700">Chờ Chi cục ý kiến: ${esc(t.cho_chi_cuc)}</p>` : ''}
           ${t.nguon ? `<p class="nguon"><a href="${esc(t.nguon)}" target="_blank" rel="noopener">Nguồn đăng ký thuốc</a></p>` : ''}</div>`;
       }).join('') || '<p class="ghi">Chọn đúng loại bệnh ở trên để xem thuốc phù hợp.</p>';
     };
@@ -620,7 +630,8 @@
     if (e.canh_bao) ds.push('canh_bao_vang_la'); else if (e.de_nham) ds.push('chung_de_nham');
     ds.push('chung_viec_lam', lan.nhan + '_b1_1', lan.nhan + '_b1_2');
     const sinhHoc = (e.bac2_sinh_hoc && e.bac2_sinh_hoc.ma_doc) || [];
-    const hoaHoc = lan.muc !== 'THAP' ? (e.bac3_thuoc || []).map((t) => maThuoc(t.ten)) : [];
+    // ưu tiên sinh học: có thuốc sinh học thì không đọc tên thuốc hóa học
+    const hoaHoc = lan.muc !== 'THAP' && !sinhHoc.length ? (e.bac3_thuoc || []).filter((t) => !t.cho_chi_cuc).map((t) => maThuoc(t.ten)) : [];
     if (sinhHoc.length) ds.push('chung_thuoc_sinh_hoc', ...sinhHoc);
     if (hoaHoc.length) ds.push('chung_thuoc_hoa_hoc', ...hoaHoc, 'chung_lieu', 'chung_cach_ly');
     if (!sinhHoc.length && !(e.bac3_thuoc || []).length && !e.phan_bon) ds.push('chung_chua_co_thuoc');
@@ -711,8 +722,8 @@
       ${e.canh_bao ? `<p style="margin-top:6px"><b>${esc(e.canh_bao.tieu_de)}</b></p><p>${esc(e.canh_bao.noi_dung)}</p>` : ''}
       ${e.de_nham ? `<p style="margin-top:6px"><b>${esc(e.de_nham.tieu_de)}</b></p><p>${esc(e.de_nham.noi_dung)}</p>` : ''}
       <p style="margin-top:6px"><b>Bậc 1 – làm ngay, không cần thuốc</b></p><ul style="padding-left:18px">${li(e.bac1_canh_tac)}</ul>
-      ${e.bac2_sinh_hoc ? `<p style="margin-top:6px"><b>Bậc 2 – thuốc sinh học</b></p><p>${esc(e.bac2_sinh_hoc.cach_lam)}</p>` : ''}
-      <p style="margin-top:6px"><b>Bậc 3 – thuốc hóa học đã đăng ký</b></p>
+      ${e.bac2_sinh_hoc ? `<p style="margin-top:6px"><b>Bậc 2 – thuốc sinh học (dùng trước)</b></p><p>${esc(e.bac2_sinh_hoc.cach_lam)}</p>` : (e.phan_bon ? '' : '<p style="margin-top:6px"><b>Bậc 2 – thuốc sinh học:</b> chưa có thuốc sinh học cho bệnh này.</p>')}
+      <p style="margin-top:6px"><b>Bậc 3 – thuốc hóa học đã đăng ký (${e.bac2_sinh_hoc ? 'chỉ dùng khi thuốc sinh học không xử lý được' : 'vì chưa có thuốc sinh học'}; hỏi cán bộ trước khi phun)</b></p>
       <ul style="padding-left:18px">${(e.bac3_thuoc || []).map((t) => `<li>${esc(t.ten)}: ${esc(t.lieu_moi_binh_16l || t.lieu_dang_ky || 'xem nhãn')}; cách ly ${t.cach_ly_ngay != null ? t.cach_ly_ngay + ' ngày' : 'xem nhãn'}</li>`).join('') || '<li>Chưa có thuốc đăng ký, hỏi cán bộ BVTV.</li>'}</ul>`}
       <p style="margin-top:10px;font-size:10pt;color:#4A5D4D">Kết quả do AI đưa ra để tham khảo. Đọc kỹ nhãn thuốc và hỏi cán bộ BVTV, khuyến nông xã trước khi dùng thuốc.</p>`;
     document.body.appendChild(el);

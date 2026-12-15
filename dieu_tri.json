@@ -1,7 +1,7 @@
 {
  "_thong_tin": {
-  "phien_ban": "3.1",
-  "ngay_cap_nhat": "2026-12-09",
+  "phien_ban": "3.2",
+  "ngay_cap_nhat": "2026-12-15",
   "mo_ta": "Kho tri thức Bản Xanh AI theo 3 bậc: Bậc 1 canh tác (luôn làm trước) – Bậc 2 sinh học – Bậc 3 thuốc hóa học (chỉ khi cần). Gộp từ dieu_tri.json (hướng dẫn canh tác, thuốc sinh học) và dieu_tri_v2.json (thuốc tra theo đăng ký, có liều và thời gian cách ly).",
   "can_cu": "Thông tư 75/2025/TT-BNNMT (Danh mục thuốc BVTV được phép và cấm sử dụng tại Việt Nam), sửa đổi bởi Thông tư 28/2026/TT-BNNMT",
   "nguon_danh_muc": [
@@ -25,7 +25,13 @@
    "Prevathon 5SC": "Không có trong danh mục Việt Nam. Prevathon đăng ký ở Việt Nam các dạng 0.4GR, 200SC, 35WG; đã sửa tên trong phần lưu ý."
   },
   "doi_chieu_danh_muc": "Ngày 09/12/2026 đã đối chiếu từng thuốc với Phụ lục I Thông tư 75/2025/TT-BNNMT và Thông tư 28/2026/TT-BNNMT: mọi thuốc trong kho đều có trong danh mục được phép, đúng cây và đúng đối tượng đăng ký. Liều và thời gian cách ly lấy từ hồ sơ đăng ký (trang tổng hợp dulieuphapluat.vn, không phải văn bản của Bộ) và trang nhà sản xuất, chưa đối chiếu nhãn thật.",
-  "doi_chieu_anh_huan_luyen": "Ngày 09/12/2026 đã xem ảnh huấn luyện của mô hình (thư mục MÔ HÌNH CHUẨN). Mô tả đã sửa cho khớp: lớp chanh_vang_la có cả ảnh thiếu dinh dưỡng và ảnh bệnh vàng lá gân xanh; lớp benh_loet_chanh có lẫn ảnh bệnh ghẻ; lớp lua_bi_nam gồm đạo ôn lá, khô vằn và vài ảnh đốm nâu; lớp lua_sau_duc_than gồm sâu 2 chấm, 5 vạch và cú mèo; lớp mia_thoi_do là ảnh lá (vệt đỏ trên gân chính); lớp ngo_chay_la phần lớn là đốm lá lớn. Trường de_nham ghi các bệnh AI dễ nhầm, theo ma trận nhầm lẫn trên tập kiểm tra."
+  "doi_chieu_anh_huan_luyen": "Ngày 09/12/2026 đã xem ảnh huấn luyện của mô hình (thư mục MÔ HÌNH CHUẨN). Mô tả đã sửa cho khớp: lớp chanh_vang_la có cả ảnh thiếu dinh dưỡng và ảnh bệnh vàng lá gân xanh; lớp benh_loet_chanh có lẫn ảnh bệnh ghẻ; lớp lua_bi_nam gồm đạo ôn lá, khô vằn và vài ảnh đốm nâu; lớp lua_sau_duc_than gồm sâu 2 chấm, 5 vạch và cú mèo; lớp mia_thoi_do là ảnh lá (vệt đỏ trên gân chính); lớp ngo_chay_la phần lớn là đốm lá lớn. Trường de_nham ghi các bệnh AI dễ nhầm, theo ma trận nhầm lẫn trên tập kiểm tra.",
+  "dinh_huong": "Từ 15/12/2026: ưu tiên sinh học. App hiện đầy đủ bậc 1 (canh tác) và bậc 2 (sinh học); bậc 3 (hóa học) thu gọn, bà con phải bấm mở và chỉ dùng khi cán bộ khuyên. Giọng đọc không đọc tên thuốc hóa học khi bệnh đã có thuốc sinh học.",
+  "de_nghi_chi_cuc": [
+   "Xem xét bỏ Virtako 40WG (thiamethoxam, nhóm neonicotinoid độc với ong) khỏi danh sách gợi ý.",
+   "Xem xét bỏ Sago-Super 3GR (chlorpyrifos methyl, nhóm lân hữu cơ) khỏi danh sách gợi ý.",
+   "Gợi ý thuốc sinh học có đăng ký cho bệnh cháy lá (đốm lá lớn) trên ngô; hiện kho chỉ có thuốc hóa học."
+  ]
  },
  "benh_loet_chanh": {
   "ten": "Bệnh loét (cây có múi)",
@@ -441,7 +447,8 @@
     "lieu_dang_ky": "37,5-75 g/ha",
     "cach_ly_ngay": 7,
     "ghi_chu": "Phun sau khi bướm ra rộ, phun lần 2 sau 15 ngày nếu cần. Hồ sơ đăng ký không ghi lượng nước/ha nên chưa quy đổi được liều/bình 16 lít: cần xác nhận với cán bộ BVTV hoặc xem nhãn trên gói.",
-    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/virtako-40wg.html"
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/virtako-40wg.html",
+    "cho_chi_cuc": "có hoạt chất thiamethoxam (nhóm neonicotinoid, độc với ong). Nhóm đã đề nghị Chi cục xem xét bỏ khỏi danh sách gợi ý; ưu tiên thuốc sinh học Bt hoặc thuốc khác."
    },
    {
     "ten": "Prevathon 200SC",
@@ -521,7 +528,8 @@
     "lieu_dang_ky": "37,5-75 g/ha",
     "cach_ly_ngay": 7,
     "ghi_chu": "Phun sau khi bướm ra rộ. Hồ sơ đăng ký không ghi lượng nước/ha nên chưa quy đổi được liều/bình 16 lít: cần xác nhận với cán bộ BVTV hoặc xem nhãn trên gói.",
-    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/virtako-40wg.html"
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/virtako-40wg.html",
+    "cho_chi_cuc": "có hoạt chất thiamethoxam (nhóm neonicotinoid, độc với ong). Nhóm đã đề nghị Chi cục xem xét bỏ khỏi danh sách gợi ý; ưu tiên thuốc sinh học Bt hoặc thuốc khác."
    },
    {
     "ten": "Prevathon 200SC",
@@ -557,7 +565,8 @@
     "lieu_moi_binh_16l": "Không pha bình (thuốc hạt rải trực tiếp). Liều đăng ký 15-20 kg/ha.",
     "cach_ly_ngay": 14,
     "ghi_chu": "Rắc khi bướm bắt đầu xuất hiện. Thuốc độc nhóm WHO 3 (độc trung bình), độc hơn các thuốc còn lại: chỉ dùng khi không có lựa chọn khác, người rải phải đeo đủ đồ bảo hộ.",
-    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/sago-super-3gr.html"
+    "nguon": "https://dulieuphapluat.vn/cong-cu/thuoc-bvtv/sago-super-3gr.html",
+    "cho_chi_cuc": "có hoạt chất chlorpyrifos methyl (nhóm lân hữu cơ). Nhóm đã đề nghị Chi cục xem xét bỏ khỏi danh sách gợi ý; ưu tiên thuốc sinh học Bt hoặc thuốc khác."
    }
   ],
   "luu_y": [

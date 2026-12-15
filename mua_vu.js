@@ -456,9 +456,18 @@
       ${coPlus() ? '' : '<p class="mv-nho">Gói Plus: xem thêm tiền thuốc, số bình đã phun trong vụ (lấy từ sổ vườn).</p>'}
       ${soSanh}
       ${tl >= 0.6 ? '<p class="bao xanh"><strong>🏅 Ghi chép đủ vụ</strong>Bà con đã theo dõi và làm đủ phần lớn việc chăm sóc trong vụ.</p>' : ''}
+      ${veVuonXanh(mv, so)}
       ${uuDai.map((u) => `<p class="bao vang"><strong>🎁 Ưu đãi từ ${esc(u.doi_tac)} (đối tác đã kiểm duyệt)</strong>${esc(u.noi_dung)}${u.ma ? ` Mã: <b>${esc(u.ma)}</b>` : ''}</p>`).join('')}
       <div class="mv-nut"><button type="button" class="nut nut-nho" data-vumoi="${esc(mv.id)}">🌱 Bắt đầu vụ mới cho ${c.lau_nam ? 'vườn' : 'ruộng'} này</button>
       <button type="button" class="mv-xoa" data-xoamv="${esc(mv.id)}">Xóa tổng kết này</button></div></article>`;
+  }
+
+  /* Huy hiệu "Vườn xanh": vụ không dùng thuốc hóa học (theo sổ vườn nếu có, nếu không thì bà con tự xác nhận) */
+  function veVuonXanh(mv, so) {
+    const hh = so.filter((x) => x.cach === 'hoa_hoc').length;
+    if (hh) return `<p class="bao vang"><strong>Vụ này có ${hh} lần dùng thuốc hóa học</strong>Vụ sau thử làm bậc 1 và thuốc sinh học trước để nhận huy hiệu 🌿 Vườn xanh.</p>`;
+    if (mv.khongHoaHoc) return '<p class="bao xanh mv-vuon-xanh"><strong>🌿 Vườn xanh</strong>Vụ này không dùng thuốc hóa học: tốt cho người, cho ong và nguồn nước, nông sản không tồn dư thuốc.</p>';
+    return `<label class="mv-xanh"><input type="checkbox" data-xanh="${esc(mv.id)}"><span>Vụ này nhà tôi không dùng thuốc hóa học (nhận huy hiệu 🌿 Vườn xanh)</span></label>`;
   }
 
   function veFormThem(cayChon, vuChon) {
@@ -637,6 +646,12 @@
         const o = t.closest('.mv-viec'); const con = o.querySelectorAll('input:not(:checked)').length;
         o.querySelector('.mv-nho').textContent = `Việc cần làm ${con ? `(còn ${con})` : '(đã xong hết)'}`;
         if (!con) thongBao('Đã xong hết việc của giai đoạn này. Giỏi quá!');
+        return;
+      }
+      if (t.dataset.xanh) {
+        const ds = dsMV(), mv = ds.find((m) => String(m.id) === t.dataset.xanh); if (!mv) return;
+        mv.khongHoaHoc = t.checked; luuMV(ds); ve();
+        if (t.checked) thongBao('Chúc mừng! Ruộng, vườn nhà mình nhận huy hiệu Vườn xanh.');
         return;
       }
       if (t.dataset.chinh) {

@@ -4,7 +4,8 @@
 Chạy hoàn toàn trên trình duyệt điện thoại (TensorFlow.js), dùng được khi mất sóng sau lần mở đầu tiên.
 
 - AI: MobileNetV2, 14 trạng thái trên lúa, ngô, mía, cam, chanh (kế thừa đề tài KHKT "AI chẩn đoán bệnh cây trồng", giải Nhất cấp tỉnh năm học 2025 – 2026).
-- Điều trị theo 3 bậc: canh tác → sinh học → thuốc hóa học đã đăng ký (Thông tư 75/2025/TT-BNNMT).
+- Điều trị theo 3 bậc, ưu tiên sinh học: canh tác → thuốc sinh học → thuốc hóa học đã đăng ký (Thông tư 75/2025/TT-BNNMT, sửa đổi bởi Thông tư 28/2026/TT-BNNMT), chỉ mở khi cán bộ khuyên.
+  - Quy tắc hiển thị (15/12/2026): bậc 1 canh tác luôn làm trước. Bệnh có thuốc sinh học (loét chanh, xì mủ cam, lúa bị nấm, sâu cuốn lá, sâu đục thân) thì gợi ý thuốc sinh học; thuốc hóa học thu gọn, chỉ mở khi bậc 1, 2 không xử lý được. Bệnh chưa có thuốc sinh học (ngô cháy lá) thì ghi rõ "chưa có thuốc sinh học cho bệnh này" và gợi ý thuốc hóa học trong Danh mục. Bệnh chưa có cả hai (mía gỉ sắt, mía thối đỏ) thì chỉ hướng dẫn canh tác, báo cán bộ. Khi AI chưa chắc chắn, thuốc hóa học luôn bị khóa.
 - Máy tính pha thuốc theo diện tích, cảnh báo thời gian cách ly, ẩn liều thuốc khi AI chưa chắc chắn.
 - Sổ vườn ghi các lần xử lý, xuất tệp mở bằng Excel.
 
