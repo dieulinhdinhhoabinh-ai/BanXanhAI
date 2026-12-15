@@ -1,0 +1,87 @@
+/* Bản Xanh AI – cách ly, chế độ dễ dùng, kiểm tra thuốc (đi kèm tien_ich.js). Dùng lại màu của index.html. */
+
+/* ---------- Hàng nút "Chữ to" và "Nhờ con cháu cài giúp" ---------- */
+.dd-hang{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+#deDungNghe .dd-hang{margin:14px 0 0}
+.dd-nut{min-height:44px;line-height:1.25;border:2px solid var(--vien);background:var(--giay);border-radius:99px;font:inherit;font-weight:700;font-size:14.5px;color:var(--rung);padding:6px 8px;cursor:pointer}
+.dd-nut:hover{border-color:var(--doi)}
+.dd-nut:focus-visible,.dd-nghe:focus-visible,.tk-chip:focus-visible{outline:3px solid var(--lua);outline-offset:2px}
+
+/* ---------- Chế độ dễ dùng: chữ to, nút to, màn đầu chỉ còn Chụp ảnh + Nghe việc hôm nay ---------- */
+body.de-dung main{zoom:1.22}
+body.de-dung nav.duoi{zoom:1.1}
+body.de-dung #man-kham fieldset,
+body.de-dung #nutChon,
+body.de-dung #goiY,
+body.de-dung #lichSu,
+body.de-dung #homNayKham,
+body.de-dung .chao{display:none!important}
+body.de-dung #man-kham .khu-chup{display:block}
+body.de-dung #nutChup{min-height:150px!important;width:100%;font-size:23px}
+body.de-dung #nutChup svg{width:44px;height:44px}
+body.de-dung .dd-nut{font-size:15px}
+.dd-nghe{width:100%;min-height:100px;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:12px;
+  background:var(--lua-nhat);border:3px solid var(--lua);border-radius:var(--r-lon);font:inherit;font-size:23px;font-weight:800;color:var(--chu);cursor:pointer}
+.dd-nghe:hover{background:#FFE9AE}
+.dd-chu{background:var(--giay);border:2px solid var(--vien);border-radius:var(--r-vua);padding:12px 16px;margin-top:12px;font-size:17px;line-height:1.6}
+.dd-chu p{margin:0 0 8px}
+.dd-chu p:last-child{margin:0}
+
+/* ---------- Cách ly ---------- */
+.nut-phun{margin-top:10px;width:100%}
+.cl-form{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;margin-top:10px;background:var(--suong);border:1px solid var(--vien);border-radius:var(--r-nho);padding:10px 12px}
+.cl-form label{font-weight:700;font-size:14.5px}
+.cl-form input,.cl-form select{font:inherit;font-size:15px;padding:8px 10px;border:1.5px solid var(--vien);border-radius:var(--r-nho);background:#fff;min-width:0}
+.cl-form .nut{grid-column:1/-1}
+.cl-kq{margin-top:10px;background:var(--do-nhat);border:2px solid var(--do);border-radius:var(--r-nho);padding:10px 12px}
+.cl-kq p{margin:0 0 6px}
+.cl-khoi{background:var(--do-nhat);border:2px solid var(--do);border-radius:var(--r-vua);padding:12px 14px;margin:0 0 18px}
+.cl-khoi h2{font-size:18px;margin:0 0 4px;color:#9B1C12}
+.cl-giai{font-size:14px;color:var(--chu-2);margin:0 0 8px}
+.cl-dong{border-top:1px dashed #E8A59D;padding:8px 0 4px}
+.cl-dong p{margin:0 0 4px}
+.cl-ngay{font-size:16px}
+.cl-canh{color:#9B1C12;font-weight:800;margin:6px 0!important}
+.cl-nut{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.cl-ruong{background:var(--lua-nhat);border-left:5px solid var(--lua);border-radius:var(--r-nho);padding:8px 10px;margin:8px 0;font-size:14.5px;line-height:1.5}
+.cl-ruong.cl-do{background:var(--do-nhat);border-left-color:var(--do)}
+.cl-canh-chu{display:block;color:#9B1C12;margin-top:4px}
+.hn-cl{grid-column:2;color:#9B1C12;font-weight:800;font-size:14px;margin-top:2px}
+.so-cl{margin:4px 0 0;font-size:14px;font-weight:700;color:#9B1C12}
+.so-cl-xong{color:var(--rung)}
+.so-cl-xam{color:var(--chu-2);font-weight:400}
+
+/* ---------- Kiểm tra thuốc ---------- */
+.tra-o{position:sticky;top:0;z-index:5;background:var(--suong);padding:4px 0 10px}
+.tra-o input{width:100%;box-sizing:border-box;font:inherit;font-size:19px;padding:14px 16px;border:2px solid var(--doi);border-radius:var(--r-vua);background:#fff}
+.tk{background:var(--giay);border:2px solid var(--vien);border-left-width:7px;border-radius:var(--r-vua);padding:12px 14px;margin:0 0 12px}
+.tk h3{margin:0 0 4px;font-size:19px}
+.tk p{margin:0 0 6px}
+.tk ul{margin:0 0 8px;padding-left:20px}
+.tk li{margin-bottom:6px;line-height:1.45}
+.tk-sh{border-left-color:var(--doi)}
+.tk-hh{border-left-color:var(--lua)}
+.tk-loai{border-left-color:var(--do);background:var(--do-nhat)}
+.tk-la{border-left-color:#8A948C;background:#F6F7F4}
+.tk-nhan{display:inline-block;font-weight:800;font-size:14px;border-radius:99px;padding:3px 10px}
+.tk-nhan-xanh{background:var(--ma-nhat);color:var(--rung-2)}
+.tk-nhan-vang{background:var(--lua-nhat);color:#7A4F00}
+.tk-nhan-do{background:#fff;color:#9B1C12;border:1.5px solid var(--do)}
+.tk-hc{font-size:14px;color:var(--chu-2)}
+.tk-nguon{font-size:13px;color:var(--chu-2)}
+.tk-do{color:#9B1C12;font-weight:700;font-size:14px}
+.tk-xanh{color:var(--rung-2);font-weight:700;font-size:14px}
+.tk-xam{color:var(--chu-2);font-size:14px}
+.tk-nhac{font-size:14px;color:var(--chu-2);background:var(--suong);border-radius:var(--r-nho);padding:8px 10px}
+.tk-chip{font:inherit;font-size:14px;font-weight:700;border:1.5px solid var(--vien);background:#fff;border-radius:99px;padding:5px 12px;margin:3px 2px;cursor:pointer;color:var(--chu)}
+.tk-chip:hover{border-color:var(--doi)}
+.tk-tat-ca{margin-top:6px}
+.tk-tat-ca summary{cursor:pointer;font-weight:700;color:var(--rung);padding:6px 0}
+.tk-nhom{font-weight:800;margin:10px 0 4px}
+.tk-chips{display:flex;flex-wrap:wrap}
+
+/* Điện thoại: trang sắp lại thứ tự khối (index.html). Nút Nghe đứng ngay sau nút Chụp ảnh. */
+@media (max-width:1023px){
+  #deDungNghe{order:2}
+  body.de-dung #ketQua:has(.chao){display:none}
+}

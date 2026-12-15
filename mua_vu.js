@@ -416,7 +416,7 @@
         <select id="cg${mv.id}" data-chinh="${esc(mv.id)}">${gd.ds.map((g, i) => `<option value="${i}" ${i === gd.i ? 'selected' : ''}>${esc(g.ten)}</option>`).join('')}</select></div></details>` : '';
     return `<article class="mv-o" data-mvid="${esc(mv.id)}">
       <header><span class="mv-icon" aria-hidden="true">${c.icon}</span><div><h3>${esc(ten)}</h3><p class="mv-nho">${esc(c.ten)}${c.lau_nam ? '' : ', ' + esc(c.vu[mv.vu].ten.toLowerCase())}${mv.dt ? `, ${esc(mv.dt)} sào` : ''}</p></div></header>
-      ${dau}${thanh}${sau}${viecHtml}${chinhGD}
+      ${dau}${((window.BanXanhTienIch || {}).htmlRuong || (() => ''))(mv, gd, d)}${thanh}${sau}${viecHtml}${chinhGD}
       <div class="mv-nut">
         <button type="button" class="nut nut-nho" data-lich="${esc(mv.id)}">📅 Thêm cả vụ vào lịch điện thoại</button>
         <a class="nut nut-nho" target="_blank" rel="noopener" data-gg="${esc(mv.id)}" href="#">🔔 Nhắc thăm đồng hằng tuần (Google Lịch)</a>
@@ -554,6 +554,7 @@
     man.innerHTML = `
       <h1 class="tieu-de-man">Mùa vụ</h1>
       <p class="phu">${esc(THU[d.getDay()])}, ngày ${esc(ddmmyy(d))}. Việc cần làm, thời tiết và bản tin cho ruộng, vườn nhà mình.</p>
+      ${((window.BanXanhTienIch || {}).htmlBanner || (() => ''))(d)}
       ${veKhamLai(d)}
       <section class="mv-khoi" aria-labelledby="tdCuaToi"><div class="mv-td-hang"><h2 id="tdCuaToi">Ruộng, vườn của tôi</h2>${dang.length ? '<button type="button" class="mv-lien" data-moform>➕ Thêm</button>' : ''}</div>
         ${dang.length ? dang.map((m) => veMotMV(m, d)).join('') : '<p class="trong mv-trong">Chưa theo dõi ruộng, vườn nào. Chọn một cây ở mục “Mùa này” bên dưới, hoặc bấm nút dưới đây, để app nhắc việc theo từng ngày.</p><button type="button" class="nut chinh" data-moform>➕ Theo dõi ruộng, vườn đầu tiên</button>'}
@@ -725,7 +726,8 @@
       const cau1 = [thu.length ? `${thu.join(', ')} đang thu hoạch` : '', sap.length ? `${sap.join(', ')} ${mn.find((x) => x.dong[0].loai === 'trong') ? 'đang vào vụ' : 'sắp vào vụ'}` : ''].filter(Boolean).join('; ');
       chinh = `<span class="hn-icon" aria-hidden="true">📅</span><span class="hn-chu"><b>Tháng ${d.getMonth() + 1}: ${esc(cau1 || 'xem việc chăm sóc theo mùa')}</b><span>Theo dõi ruộng, vườn nhà mình để được nhắc việc từng ngày</span></span>`;
     }
-    o.innerHTML = `<button type="button" class="hom-nay" data-sang-mua>${chinh}${denHan ? `<span class="hn-kl">🔁 ${denHan} cây đến hạn khám lại</span>` : ''}<span class="hn-mo">Xem việc</span></button>`;
+    const cl = ((window.BanXanhTienIch || {}).dongHomNay || (() => ''))(d);
+    o.innerHTML = `<button type="button" class="hom-nay" data-sang-mua>${chinh}${cl}${denHan ? `<span class="hn-kl">🔁 ${denHan} cây đến hạn khám lại</span>` : ''}<span class="hn-mo">Xem việc</span></button>`;
   }
   function capNhatNhanNav() {
     const nut = document.querySelector('nav.duoi button[data-man=man-mua]'); if (!nut) return;
@@ -746,5 +748,8 @@
     if ($('man-mua') && $('man-mua').classList.contains('hien')) ve();
     napThoiTiet();   // tải sẵn dự báo khi có mạng, để mở mục Mùa vụ là thấy ngay
   });
-  window.BanXanhMuaVu = { ve, veHomNay, muaNay: (d) => muaNay(d || homNay()), giaiDoan, goiYThoiTiet, taoICS, suKienMV, homNay };
+  window.BanXanhMuaVu = { ve, veHomNay, muaNay: (d) => muaNay(d || homNay()), giaiDoan, goiYThoiTiet, taoICS, suKienMV, homNay,
+    // dùng chung cho tien_ich.js (cách ly, nghe việc hôm nay)
+    DL: () => DL, dsMV, tenMV, napThoiTiet, ngayTT, taiFile, linkGoogle, napXong: Promise.all([napDL, napBT]),
+    capNhat: () => { veHomNay(); if ($('man-mua') && $('man-mua').classList.contains('hien')) ve(); } };
 })();

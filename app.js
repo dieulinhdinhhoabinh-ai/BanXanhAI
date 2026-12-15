@@ -48,6 +48,7 @@
     });
     if (id === 'man-so') veSo();
     if (id === 'man-mua' && window.BanXanhMuaVu) window.BanXanhMuaVu.ve();
+    if (id === 'man-tra' && window.BanXanhTienIch) window.BanXanhTienIch.veTra();
     window.scrollTo(0, 0);
   }
   document.querySelectorAll('nav.duoi button').forEach((b) => b.addEventListener('click', () => moMan(b.dataset.man)));
@@ -452,9 +453,18 @@
           <dl>${dong.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${tong}${cam}
           ${t.ghi_chu ? `<p class="ghi">${esc(t.ghi_chu)}</p>` : ''}
           ${t.cho_chi_cuc ? `<p class="ghi" style="color:var(--do);font-weight:700">Chờ Chi cục ý kiến: ${esc(t.cho_chi_cuc)}</p>` : ''}
-          ${t.nguon ? `<p class="nguon"><a href="${esc(t.nguon)}" target="_blank" rel="noopener">Nguồn đăng ký thuốc</a></p>` : ''}</div>`;
+          ${t.nguon ? `<p class="nguon"><a href="${esc(t.nguon)}" target="_blank" rel="noopener">Nguồn đăng ký thuốc</a></p>` : ''}
+          ${t.cach_ly_ngay != null ? `<button type="button" class="nut nut-nho nut-phun" data-phun="${esc(t.ten)}" data-cl="${t.cach_ly_ngay}" data-nhan="${esc(lan.nhan)}">📅 Tôi đã phun thuốc này: tính ngày được thu hoạch</button><div data-phun-o></div>` : ''}</div>`;
       }).join('') || '<p class="ghi">Chọn đúng loại bệnh ở trên để xem thuốc phù hợp.</p>';
     };
+    // lấy sẵn ngày dự kiến thu hoạch từ mục Mùa vụ (nếu bà con đang theo dõi ruộng, vườn cây này)
+    const thDK = window.BanXanhTienIch && window.BanXanhTienIch.ngayThuDuKien ? window.BanXanhTienIch.ngayThuDuKien(lan.nhan) : null;
+    if (thDK) {
+      $(`th-${lan.id}`).value = thDK.iso;
+      const g = document.createElement('p'); g.className = 'ghi';
+      g.textContent = `Ngày dự kiến thu hoạch lấy từ mục Mùa vụ (${thDK.ten}). Thuốc nào có thời gian cách ly dài hơn số ngày còn lại sẽ bị gạch.`;
+      vung.querySelector('.may-tinh').appendChild(g);
+    }
     vung.addEventListener('input', tinh);
     vung.addEventListener('change', tinh);
     vung.addEventListener('click', (ev) => {
@@ -836,7 +846,7 @@
       <div><b>${tienVN(tien)}</b><span>tiền thuốc đã chi</span></div>`;
     $('dsSo').innerHTML = so.length ? so.slice().reverse().map((x) => `
       <div class="dong-so"><div class="ds-dau"><span>${esc(x.ngay.split('-').reverse().join('/'))}, ${esc(x.cay)}${x.vanDe ? ': ' + esc(x.vanDe) : ''}</span>
-        <span class="ds-loai ds-${x.cach}">${TEN_CACH[x.cach]}</span></div>
+        <span class="ds-loai ds-${x.cach}">${TEN_CACH[x.cach]}</span></div>${window.BanXanhTienIch && window.BanXanhTienIch.ghiSo ? window.BanXanhTienIch.ghiSo(x) : ''}
         <p>${[x.thuoc && 'Thuốc: ' + esc(x.thuoc), x.binh && esc(soVN(+x.binh)) + ' bình', x.dienTich && esc(soVN(+x.dienTich)) + ' sào', x.tien && tienVN(+x.tien), x.ghiChu && esc(x.ghiChu)].filter(Boolean).join('; ')}</p>
         <button type="button" class="xoa" data-xoa="${x.id}">Xóa dòng này</button></div>`).join('')
       : '<div class="trong">Sổ còn trống. Sau mỗi lần xử lý cây, ghi lại ở mẫu phía trên.</div>';
@@ -970,6 +980,7 @@
       cach: $('soCach').value, thuoc: $('soThuoc').value.trim(), binh: $('soBinh').value, dienTich: $('soDienTich').value,
       tien: $('soTien').value, ghiChu: $('soGhiChu').value.trim() });
     if (!ghiLuu(KHOA_SO, so)) { thongBao('Bộ nhớ điện thoại đầy, chưa lưu được.'); return; }
+    document.dispatchEvent(new CustomEvent('banxanh:sovuon', { detail: so[so.length - 1] }));   // tien_ich.js: tính ngày cách ly
     ['soVanDe', 'soThuoc', 'soBinh', 'soDienTich', 'soTien', 'soGhiChu'].forEach((id) => { $(id).value = ''; });
     thongBao('Đã lưu vào sổ.'); veSo();
   });
@@ -1019,5 +1030,5 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
-  window.__banXanh = { moMan, CAY_CUA_LOP, TEN_CAY, tenLop: (l) => tenLop(l), laAnhCay, PHAT_AM, duGhiAm: (ngu, ds) => duGhiAm(ngu, ds), chuoiDoc: (lan, e) => chuoiMuong(lan, e), CAU_DOC, maThuoc, kiemTraMa, soKiemTra, anhThanhSo, kiemTraAnh, duDoan, phanTich, tinhPha, docLieu, san: () => !!moHinh };
+  window.__banXanh = { moMan, kho: () => kho, thongBao, CAY_CUA_LOP, TEN_CAY, tenLop: (l) => tenLop(l), laAnhCay, PHAT_AM, duGhiAm: (ngu, ds) => duGhiAm(ngu, ds), chuoiDoc: (lan, e) => chuoiMuong(lan, e), CAU_DOC, maThuoc, kiemTraMa, soKiemTra, anhThanhSo, kiemTraAnh, duDoan, phanTich, tinhPha, docLieu, san: () => !!moHinh };
 })();

@@ -1,7 +1,7 @@
 /* Bản Xanh AI – mục Mùa vụ (đi kèm mua_vu.js). Dùng lại màu, bo góc của index.html. */
 
 /* ---------- Thanh dưới: 3 mục ---------- */
-nav.duoi ul{grid-template-columns:repeat(3,1fr)}
+nav.duoi ul{grid-template-columns:repeat(4,1fr)}
 nav.duoi button{position:relative}
 .nhan-so{position:absolute;top:4px;right:10px;min-width:22px;height:22px;border-radius:99px;background:var(--do);color:#fff;font-size:13px;font-weight:800;line-height:22px;text-align:center;padding:0 6px;box-shadow:0 0 0 2px #fff}
 @media (max-width:560px){

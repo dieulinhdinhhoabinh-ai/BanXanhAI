@@ -22,3 +22,11 @@ Các file: `mua_vu.js`, `mua_vu.css`, `mua_vu.json` (lịch mùa vụ 5 cây), `
 - **Thời tiết** lấy từ Open-Meteo (miễn phí, không cần mã), chỉ cần mạng; mất mạng thì hiện bản đã lưu.
 - **Trình diễn**: thêm `?ngay=2027-03-10` vào cuối địa chỉ web để xem lịch ở một ngày khác (ví dụ khi thuyết trình).
 - Mọi ghi chép (ruộng, việc đã làm, hẹn khám lại) chỉ lưu trên điện thoại người dùng.
+
+## Ba tiện ích thêm ngày 15/12/2026
+
+Các file: `tien_ich.js`, `tien_ich.css` (sửa nhỏ ở `app.js`, `mua_vu.js`, `index.html`). Chạy được khi mất sóng, dữ liệu chỉ lưu trên điện thoại.
+
+- **Đếm ngày cách ly.** Trong danh sách thuốc hóa học ở kết quả khám, bấm "Tôi đã phun thuốc này" → chọn ngày phun, ruộng → app báo "được thu hoạch từ ngày …" (ngày phun + số ngày cách ly trong `dieu_tri.json`), cho thêm nhắc vào lịch điện thoại (.ics hoặc Google Lịch). Ghi sổ vườn có thuốc hóa học cũng tự tính. Nếu ngày thu hoạch dự kiến ở mục Mùa vụ rơi vào thời gian cách ly, app cảnh báo đỏ ở đầu mục Mùa vụ, trong thẻ ruộng và ở ô "hôm nay" màn Khám cây. Ô "Ngày dự kiến thu hoạch" trong danh sách thuốc tự lấy từ mục Mùa vụ.
+- **Chế độ dễ dùng cho người lớn tuổi.** Nút "Chữ to, dễ dùng" ở màn Khám cây: chữ và nút to hơn, màn đầu chỉ còn "Chụp ảnh cây" và "Nghe việc hôm nay" (đọc giai đoạn, việc chưa làm, nhắc cách ly, thời tiết; không đọc liều thuốc; hiện cả chữ cho máy chưa có giọng tiếng Việt). Nút "Nhờ con cháu cài giúp" gửi đường link và cách cài qua Zalo (hoặc chép để dán).
+- **Kiểm tra thuốc trước khi mua** (mục "Tra thuốc" ở thanh dưới). Gõ tên thuốc (không cần dấu, gõ sai nhẹ vẫn gợi ý): thuốc sinh học / hóa học, dùng cho cây, bệnh nào, cách ly bao nhiêu ngày, có thuốc sinh học thay thế không, thuốc đang chờ Chi cục ý kiến; thuốc nhóm đã loại thì báo "Không dùng" kèm lý do; thuốc lạ báo "không có trong danh sách của app, hỏi cán bộ" (không kết luận là thuốc cấm).

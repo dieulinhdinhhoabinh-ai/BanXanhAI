@@ -479,6 +479,7 @@ nav.duoi button:not([aria-current="page"]):hover{background:#E0F0E4;color:var(--
 @media print{.dau,nav.duoi,.hanh-dong{display:none}}
 </style>
 <link rel="stylesheet" href="mua_vu.css?v=20261215-2">
+<link rel="stylesheet" href="tien_ich.css?v=20261215-1">
 </head>
 <body>
 <div class="khung">
@@ -498,6 +499,7 @@ nav.duoi button:not([aria-current="page"]):hover{background:#E0F0E4;color:var(--
   <section class="man hien" id="man-kham" aria-labelledby="td-kham">
     <h1 class="an-di" id="td-kham">Khám cây</h1>
     <div class="cot-trai">
+    <div id="deDungO"></div>
     <div id="homNayKham"></div>
     <div class="trang-thai" id="trangThai" role="status">
       <span id="trangThaiChu">Đang chuẩn bị AI…</span>
@@ -527,6 +529,7 @@ nav.duoi button:not([aria-current="page"]):hover{background:#E0F0E4;color:var(--
         <input type="file" accept="image/*" id="anhChon" class="an-di">
       </label>
     </div>
+    <div id="deDungNghe"></div>
     <div class="hd-chup" id="goiY">
       <p class="hd-tieu-de">📌 Hướng dẫn chọn ảnh</p>
       <ul>
@@ -546,6 +549,9 @@ nav.duoi button:not([aria-current="page"]):hover{background:#E0F0E4;color:var(--
 
   <!-- ================= MÙA VỤ (mua_vu.js) ================= -->
   <section class="man" id="man-mua" aria-label="Mùa vụ"></section>
+
+  <!-- ================= KIỂM TRA THUỐC (tien_ich.js) ================= -->
+  <section class="man" id="man-tra" aria-label="Kiểm tra thuốc"></section>
 
   <!-- ================= SỔ VƯỜN ================= -->
   <section class="man" id="man-so" aria-label="Sổ vườn">
@@ -593,6 +599,8 @@ nav.duoi button:not([aria-current="page"]):hover{background:#E0F0E4;color:var(--
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21c-5-3-7-7-7-11 3-1 6 0 7 2 1-2 4-3 7-2 0 4-2 8-7 11z"/><path d="M12 12v9"/></svg>Khám cây</button></li>
     <li><button type="button" data-man="man-mua">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke-linecap="round"/><path d="M12 17.5c-2-1-2.6-2.6-2.4-4 1.2-.3 2.1.2 2.4 1 .3-.8 1.2-1.3 2.4-1 .2 1.4-.4 3-2.4 4z"/></svg>Mùa vụ</button></li>
+    <li><button type="button" data-man="man-tra">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h5M10 3v3.5L6.5 11v8.5A1.5 1.5 0 0 0 8 21h5"/><path d="M13 3v3.5l1.5 2"/><circle cx="17" cy="15" r="3.2"/><path d="m19.4 17.4 2.1 2.1"/></svg>Tra thuốc</button></li>
     <li><button type="button" data-man="man-so">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg>Sổ vườn</button></li>
   </ul>
@@ -602,7 +610,8 @@ nav.duoi button:not([aria-current="page"]):hover{background:#E0F0E4;color:var(--
 
 <script src="vendor/tf.min.js"></script>
 <script src="vendor/html2pdf.bundle.min.js" defer></script>
-<script src="app.js?v=20261215-36"></script>
-<script src="mua_vu.js?v=20261215-2"></script>
+<script src="app.js?v=20261215-37"></script>
+<script src="mua_vu.js?v=20261215-3"></script>
+<script src="tien_ich.js?v=20261215-1"></script>
 </body>
 </html>
