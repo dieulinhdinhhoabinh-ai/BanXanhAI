@@ -1,0 +1,31 @@
+{
+ "_huong_dan": "Nhóm cập nhật file này mỗi tuần trên GitHub. Mỗi tin: ngay (năm-tháng-ngày), tieu_de, tom_tat (2-4 câu, không ghi liều thuốc), cay (lua, ngo, mia, cam, chanh; để trống là tin chung), nguon, link. Tin đối tác (quảng cáo đã kiểm duyệt) thêm \"loai\": \"doi_tac\" và \"doi_tac\": tên đơn vị. su_kien: lịch tập huấn, hội thảo. uu_dai: ưu đãi của đối tác cho hộ ghi nhật ký đủ vụ.",
+ "tin": [
+  {
+   "ngay": "2026-12-15",
+   "tieu_de": "Chuẩn bị vụ Xuân 2027: ưu tiên trà Xuân muộn",
+   "tom_tat": "Cục Trồng trọt và Bảo vệ thực vật khuyến cáo hạn chế tối đa trà Xuân sớm, mở rộng trà Xuân muộn bằng giống lúa ngắn ngày, năng suất cao, chống chịu sâu bệnh. Cuối năm 2026, đầu năm 2027 dự báo mùa đông ấm, dễ bùng phát dịch bệnh trên cây trồng. Bà con chuẩn bị giống, làm đất và gieo mạ theo lịch thời vụ của xã.",
+   "cay": ["lua"],
+   "nguon": "Bộ Nông nghiệp và Môi trường",
+   "link": "https://mae.gov.vn/uu-tien-giong-nang-suat-cao-chong-chiu-tot-cho-vu-dong-xuan-20262027-23176.htm"
+  },
+  {
+   "ngay": "2026-12-15",
+   "tieu_de": "Vào vụ thu hoạch cam: hái đúng cách, chăm cây sau thu hoạch",
+   "tom_tat": "Không hái cam lúc trời mưa, không hái quả non, tránh để quả bị dập. Sau thu hoạch, cắt tỉa cành khô, cành sâu bệnh và bón phân phục hồi để cây ra hoa tốt vụ sau. Lượng phân theo nhãn bao bì hoặc hướng dẫn của cán bộ.",
+   "cay": ["cam", "chanh"],
+   "nguon": "Kinh nghiệm HTX trồng cam Cao Phong; quy trình kỹ thuật cây có múi",
+   "link": "https://vnbusiness.vn/tim-dau-ra-cho-qua-cam-cao-phong.html"
+  },
+  {
+   "ngay": "2026-12-15",
+   "tieu_de": "Trời rét: bảo vệ mạ và cây con",
+   "tom_tat": "Khi gieo mạ vụ Xuân, che nilon cho mạ lúc trời rét. Không gieo, không cấy trong những ngày nhiệt độ không khí xuống dưới 15°C. Xem dự báo thời tiết ở mục Mùa vụ trước khi xuống đồng.",
+   "cay": ["lua", "ngo"],
+   "nguon": "Khuyến cáo vụ Đông Xuân của ngành nông nghiệp",
+   "link": "https://baodienbienphu.vn/tin-bai/kinh-te/chuan-bi-dieu-kien-san-xuat-vu-dong-xuan"
+  }
+ ],
+ "su_kien": [],
+ "uu_dai": []
+}

@@ -1,0 +1,1451 @@
+{
+ "phien_ban": "2026-12-15",
+ "trang_thai": "Chờ cán bộ khuyến nông xã Lạc Lương xác nhận",
+ "ghi_chu": "Lịch tổng hợp từ khung thời vụ, quy trình kỹ thuật của ngành nông nghiệp. Mốc ngày là ước tính cho giống ngắn ngày phổ biến; ruộng thực tế có thể sớm hoặc muộn vài ngày. Lượng phân, thuốc theo nhãn bao bì và hướng dẫn của cán bộ.",
+ "cay": {
+  "lua": {
+   "ten": "Lúa",
+   "icon": "🌾",
+   "nhom": "lua",
+   "nhan_ngay": "Ngày cấy (hoặc ngày gieo sạ)",
+   "vu": {
+    "xuan": {
+     "ten": "Vụ Xuân",
+     "chuan_bi": [
+      "15/01",
+      "15/02"
+     ],
+     "trong": [
+      "01/02",
+      "10/03"
+     ],
+     "thu": [
+      "20/05",
+      "25/06"
+     ],
+     "tong": 110,
+     "chuan_bi_gd": {
+      "ten": "Chuẩn bị, làm mạ",
+      "viec": [
+       "Chọn giống theo khuyến cáo của xã, mỗi thôn nên cấy ít giống để dễ chăm sóc",
+       "Mạ dược: cấy khi mạ được 4–5 lá. Mạ nền, mạ khay: cấy khi mạ được 2,5–3 lá",
+       "Làm đất kỹ, san phẳng mặt ruộng, bón lót theo hướng dẫn",
+       "Vụ Xuân: che nilon cho mạ khi rét; không gieo, không cấy khi nhiệt độ dưới 15°C"
+      ],
+      "chu_y": [
+       {
+        "ten": "Rầy lưng trắng trên mạ",
+        "nhan": null
+       },
+       {
+        "ten": "Ốc bươu vàng, chuột",
+        "nhan": null
+       }
+      ]
+     },
+     "giai_doan": [
+      {
+       "key": "hoi_xanh",
+       "ten": "Bén rễ, hồi xanh",
+       "den": 10,
+       "mo_ta": "Lúa vừa cấy, rễ mới đang ra.",
+       "viec": [
+        "Giữ nước nông 3–5 cm, không để ruộng khô nứt",
+        "Dặm lại chỗ mạ chết sau cấy khoảng 5–7 ngày",
+        "Nhặt ốc bươu vàng, đặt bẫy chuột quanh bờ"
+       ],
+       "chu_y": [
+        {
+         "ten": "Ốc bươu vàng",
+         "nhan": null
+        },
+        {
+         "ten": "Bọ trĩ (lúa non, trời nắng hạn)",
+         "nhan": null
+        },
+        {
+         "ten": "Rầy lưng trắng",
+         "nhan": null
+        }
+       ]
+      },
+      {
+       "key": "de_nhanh",
+       "ten": "Đẻ nhánh",
+       "den": 45,
+       "mo_ta": "Lúa ra thêm nhánh mới; đây là lúc quyết định số bông.",
+       "viec": [
+        "Bón thúc đẻ nhánh sớm, lượng theo hướng dẫn trên bao phân hoặc của cán bộ; không bón thừa đạm",
+        "Làm cỏ, sục bùn cho rễ thoáng",
+        "Khi ruộng đủ số dảnh, rút nước phơi ruộng nhẹ vài ngày để lúa cứng cây"
+       ],
+       "chu_y": [
+        {
+         "ten": "Đạo ôn lá (trời âm u, ẩm, bón thừa đạm)",
+         "nhan": "lua_bi_nam"
+        },
+        {
+         "ten": "Sâu cuốn lá nhỏ",
+         "nhan": "lua_sau_cuon_la"
+        },
+        {
+         "ten": "Khô vằn (cuối đẻ nhánh, ruộng rậm)",
+         "nhan": "lua_bi_nam"
+        },
+        {
+         "ten": "Sâu đục thân (dảnh héo)",
+         "nhan": "lua_sau_duc_than"
+        }
+       ]
+      },
+      {
+       "key": "lam_dong",
+       "ten": "Làm đòng",
+       "den": 75,
+       "mo_ta": "Đòng lúa hình thành trong bẹ; cần nước và dinh dưỡng đầy đủ.",
+       "viec": [
+        "Bón đón đòng theo hướng dẫn; ruộng lá đang xanh đậm thì không bón thêm đạm",
+        "Giữ đủ nước, không để ruộng khô khi lúa đang làm đòng",
+        "Thăm đồng 5–7 ngày một lần, xem kỹ gốc lúa và mặt lá"
+       ],
+       "chu_y": [
+        {
+         "ten": "Khô vằn",
+         "nhan": "lua_bi_nam"
+        },
+        {
+         "ten": "Rầy nâu, rầy lưng trắng ở gốc lúa",
+         "nhan": null
+        },
+        {
+         "ten": "Sâu cuốn lá nhỏ",
+         "nhan": "lua_sau_cuon_la"
+        },
+        {
+         "ten": "Đạo ôn lá: giữ lá sạch bệnh trước khi trỗ",
+         "nhan": "lua_bi_nam"
+        }
+       ]
+      },
+      {
+       "key": "tro",
+       "ten": "Trỗ bông",
+       "den": 88,
+       "mo_ta": "Bông lúa thoát khỏi bẹ và nở hoa.",
+       "viec": [
+        "Giữ nước đủ trong suốt thời gian lúa trỗ",
+        "Nếu phải phun, phun chiều mát; tránh buổi sáng lúc lúa đang phơi màu",
+        "Trời âm u, mưa phùn khi lúa trỗ: thăm đồng ngay, dễ bị đạo ôn cổ bông"
+       ],
+       "chu_y": [
+        {
+         "ten": "Đạo ôn cổ bông",
+         "nhan": "lua_bi_nam"
+        },
+        {
+         "ten": "Sâu đục thân (bông bạc)",
+         "nhan": "lua_sau_duc_than"
+        },
+        {
+         "ten": "Rầy nâu",
+         "nhan": null
+        },
+        {
+         "ten": "Lem lép hạt",
+         "nhan": null
+        }
+       ]
+      },
+      {
+       "key": "chin",
+       "ten": "Ngậm sữa, chín",
+       "den": 110,
+       "mo_ta": "Hạt vào chắc rồi chín vàng.",
+       "viec": [
+        "Rút cạn nước ruộng trước khi thu hoạch khoảng 7–10 ngày",
+        "Thu hoạch khi khoảng 85–90% số hạt trên bông đã chín vàng",
+        "Phơi, sấy thóc khô ngay, không để thóc ướt ủ thành đống"
+       ],
+       "chu_y": [
+        {
+         "ten": "Rầy nâu gây cháy chòm ở chân ruộng rậm",
+         "nhan": null
+        },
+        {
+         "ten": "Chuột",
+         "nhan": null
+        },
+        {
+         "ten": "Lem lép hạt",
+         "nhan": null
+        }
+       ]
+      }
+     ]
+    },
+    "mua": {
+     "ten": "Vụ Mùa",
+     "chuan_bi": [
+      "25/05",
+      "30/06"
+     ],
+     "trong": [
+      "10/06",
+      "31/07"
+     ],
+     "thu": [
+      "10/09",
+      "31/10"
+     ],
+     "tong": 95,
+     "chuan_bi_gd": {
+      "ten": "Chuẩn bị, làm mạ",
+      "viec": [
+       "Chọn giống theo khuyến cáo của xã, mỗi thôn nên cấy ít giống để dễ chăm sóc",
+       "Mạ dược: cấy khi mạ được 4–5 lá. Mạ nền, mạ khay: cấy khi mạ được 2,5–3 lá",
+       "Làm đất kỹ, san phẳng mặt ruộng, bón lót theo hướng dẫn"
+      ],
+      "chu_y": [
+       {
+        "ten": "Rầy lưng trắng trên mạ",
+        "nhan": null
+       },
+       {
+        "ten": "Ốc bươu vàng, chuột",
+        "nhan": null
+       }
+      ]
+     },
+     "giai_doan": [
+      {
+       "key": "hoi_xanh",
+       "ten": "Bén rễ, hồi xanh",
+       "den": 7,
+       "mo_ta": "Lúa vừa cấy, rễ mới đang ra.",
+       "viec": [
+        "Giữ nước nông 3–5 cm, không để ruộng khô nứt",
+        "Dặm lại chỗ mạ chết sau cấy khoảng 5–7 ngày",
+        "Nhặt ốc bươu vàng, đặt bẫy chuột quanh bờ"
+       ],
+       "chu_y": [
+        {
+         "ten": "Ốc bươu vàng",
+         "nhan": null
+        },
+        {
+         "ten": "Bọ trĩ (lúa non, trời nắng hạn)",
+         "nhan": null
+        },
+        {
+         "ten": "Rầy lưng trắng",
+         "nhan": null
+        }
+       ]
+      },
+      {
+       "key": "de_nhanh",
+       "ten": "Đẻ nhánh",
+       "den": 30,
+       "mo_ta": "Lúa ra thêm nhánh mới; đây là lúc quyết định số bông.",
+       "viec": [
+        "Bón thúc đẻ nhánh sớm, lượng theo hướng dẫn trên bao phân hoặc của cán bộ; không bón thừa đạm",
+        "Làm cỏ, sục bùn cho rễ thoáng",
+        "Khi ruộng đủ số dảnh, rút nước phơi ruộng nhẹ vài ngày để lúa cứng cây"
+       ],
+       "chu_y": [
+        {
+         "ten": "Đạo ôn lá (trời âm u, ẩm, bón thừa đạm)",
+         "nhan": "lua_bi_nam"
+        },
+        {
+         "ten": "Sâu cuốn lá nhỏ",
+         "nhan": "lua_sau_cuon_la"
+        },
+        {
+         "ten": "Khô vằn (cuối đẻ nhánh, ruộng rậm)",
+         "nhan": "lua_bi_nam"
+        },
+        {
+         "ten": "Sâu đục thân (dảnh héo)",
+         "nhan": "lua_sau_duc_than"
+        }
+       ]
+      },
+      {
+       "key": "lam_dong",
+       "ten": "Làm đòng",
+       "den": 55,
+       "mo_ta": "Đòng lúa hình thành trong bẹ; cần nước và dinh dưỡng đầy đủ.",
+       "viec": [
+        "Bón đón đòng theo hướng dẫn; ruộng lá đang xanh đậm thì không bón thêm đạm",
+        "Giữ đủ nước, không để ruộng khô khi lúa đang làm đòng",
+        "Thăm đồng 5–7 ngày một lần, xem kỹ gốc lúa và mặt lá"
+       ],
+       "chu_y": [
+        {
+         "ten": "Khô vằn",
+         "nhan": "lua_bi_nam"
+        },
+        {
+         "ten": "Rầy nâu, rầy lưng trắng ở gốc lúa",
+         "nhan": null
+        },
+        {
+         "ten": "Sâu cuốn lá nhỏ",
+         "nhan": "lua_sau_cuon_la"
+        },
+        {
+         "ten": "Đạo ôn lá: giữ lá sạch bệnh trước khi trỗ",
+         "nhan": "lua_bi_nam"
+        }
+       ]
+      },
+      {
+       "key": "tro",
+       "ten": "Trỗ bông",
+       "den": 68,
+       "mo_ta": "Bông lúa thoát khỏi bẹ và nở hoa.",
+       "viec": [
+        "Giữ nước đủ trong suốt thời gian lúa trỗ",
+        "Nếu phải phun, phun chiều mát; tránh buổi sáng lúc lúa đang phơi màu",
+        "Trời âm u, mưa phùn khi lúa trỗ: thăm đồng ngay, dễ bị đạo ôn cổ bông"
+       ],
+       "chu_y": [
+        {
+         "ten": "Đạo ôn cổ bông",
+         "nhan": "lua_bi_nam"
+        },
+        {
+         "ten": "Sâu đục thân (bông bạc)",
+         "nhan": "lua_sau_duc_than"
+        },
+        {
+         "ten": "Rầy nâu",
+         "nhan": null
+        },
+        {
+         "ten": "Lem lép hạt",
+         "nhan": null
+        }
+       ]
+      },
+      {
+       "key": "chin",
+       "ten": "Ngậm sữa, chín",
+       "den": 95,
+       "mo_ta": "Hạt vào chắc rồi chín vàng.",
+       "viec": [
+        "Rút cạn nước ruộng trước khi thu hoạch khoảng 7–10 ngày",
+        "Thu hoạch khi khoảng 85–90% số hạt trên bông đã chín vàng",
+        "Phơi, sấy thóc khô ngay, không để thóc ướt ủ thành đống"
+       ],
+       "chu_y": [
+        {
+         "ten": "Rầy nâu gây cháy chòm ở chân ruộng rậm",
+         "nhan": null
+        },
+        {
+         "ten": "Chuột",
+         "nhan": null
+        },
+        {
+         "ten": "Lem lép hạt",
+         "nhan": null
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "ngo": {
+   "ten": "Ngô",
+   "icon": "🌽",
+   "nhom": "ngo",
+   "nhan_ngay": "Ngày gieo hạt",
+   "vu": {
+    "xuan": {
+     "ten": "Vụ Xuân",
+     "trong": [
+      "01/02",
+      "20/03"
+     ],
+     "thu": [
+      "01/06",
+      "15/07"
+     ],
+     "tong": 115,
+     "chuan_bi_gd": {
+      "ten": "Chuẩn bị gieo",
+      "viec": [
+       "Chọn giống phù hợp với vụ, mua ở cơ sở có giấy phép",
+       "Làm đất tơi, lên luống hoặc rạch hàng; ruộng ngô đông làm rãnh thoát nước",
+       "Bón lót theo hướng dẫn"
+      ],
+      "chu_y": [
+       {
+        "ten": "Sâu xám, kiến hại hạt mới gieo",
+        "nhan": null
+       }
+      ]
+     },
+     "giai_doan": [
+      {
+       "key": "moc",
+       "ten": "Mọc, cây con 1–3 lá",
+       "den": 14,
+       "mo_ta": "",
+       "viec": [
+        "Dặm hạt chỗ mất khoảng 5–7 ngày sau gieo",
+        "Giữ đất đủ ẩm cho hạt mọc đều",
+        "Đặt bẫy chuột; chú ý sâu xám cắn ngang cây con"
+       ],
+       "chu_y": [
+        {
+         "ten": "Sâu xám cắn cây con",
+         "nhan": null
+        },
+        {
+         "ten": "Sâu keo mùa thu (lá thủng lỗ, có phân như mùn cưa trong nõn)",
+         "nhan": null
+        }
+       ]
+      },
+      {
+       "key": "cay_con",
+       "ten": "Cây con 3–6 lá",
+       "den": 30,
+       "mo_ta": "",
+       "viec": [
+        "Tỉa định cây, để lại cây khỏe",
+        "Xới nhẹ, làm cỏ; bón thúc lần 1 theo hướng dẫn",
+        "Xem nõn ngô 3–5 ngày một lần để phát hiện sâu keo sớm"
+       ],
+       "chu_y": [
+        {
+         "ten": "Sâu keo mùa thu",
+         "nhan": null
+        },
+        {
+         "ten": "Sâu đục thân ngô",
+         "nhan": null
+        },
+        {
+         "ten": "Cháy lá, đốm lá",
+         "nhan": "ngo_chay_la"
+        }
+       ]
+      },
+      {
+       "key": "xoan_non",
+       "ten": "Cây lớn, xoắn nõn",
+       "den": 55,
+       "mo_ta": "",
+       "viec": [
+        "Bón thúc lần 2 và vun cao gốc chống đổ",
+        "Tưới khi đất khô (ngô xuân, ngô đông hay gặp hạn)",
+        "Làm sạch cỏ trước khi ngô khép tán"
+       ],
+       "chu_y": [
+        {
+         "ten": "Sâu keo mùa thu trong nõn",
+         "nhan": null
+        },
+        {
+         "ten": "Khô vằn ở bẹ lá gốc",
+         "nhan": null
+        },
+        {
+         "ten": "Cháy lá, đốm lá lớn",
+         "nhan": "ngo_chay_la"
+        }
+       ]
+      },
+      {
+       "key": "tro_co",
+       "ten": "Trỗ cờ, phun râu",
+       "den": 75,
+       "mo_ta": "",
+       "viec": [
+        "Lúc ngô cần nước nhất: không để ruộng khô hạn khi trỗ cờ, phun râu",
+        "Hạn chế đi lại làm gãy cây",
+        "Không phun thuốc khi ngô đang tung phấn nếu không thật cần"
+       ],
+       "chu_y": [
+        {
+         "ten": "Rệp cờ",
+         "nhan": null
+        },
+        {
+         "ten": "Sâu đục bắp",
+         "nhan": null
+        },
+        {
+         "ten": "Cháy lá",
+         "nhan": "ngo_chay_la"
+        }
+       ]
+      },
+      {
+       "key": "chin",
+       "ten": "Chín",
+       "den": 115,
+       "mo_ta": "",
+       "viec": [
+        "Thu hoạch khi lá bi khô, hạt cứng, chân hạt có chấm đen",
+        "Phơi khô bắp, hạt ngay; ngô ẩm dễ mốc",
+        "Dọn sạch thân lá sau thu hoạch, không để mầm bệnh cho vụ sau"
+       ],
+       "chu_y": [
+        {
+         "ten": "Mốc hạt khi gặp mưa lúc thu hoạch",
+         "nhan": null
+        },
+        {
+         "ten": "Chuột",
+         "nhan": null
+        }
+       ]
+      }
+     ]
+    },
+    "he_thu": {
+     "ten": "Vụ Hè thu",
+     "trong": [
+      "15/05",
+      "30/06"
+     ],
+     "thu": [
+      "01/09",
+      "15/10"
+     ],
+     "tong": 100,
+     "chuan_bi_gd": {
+      "ten": "Chuẩn bị gieo",
+      "viec": [
+       "Chọn giống phù hợp với vụ, mua ở cơ sở có giấy phép",
+       "Làm đất tơi, lên luống hoặc rạch hàng; ruộng ngô đông làm rãnh thoát nước",
+       "Bón lót theo hướng dẫn"
+      ],
+      "chu_y": [
+       {
+        "ten": "Sâu xám, kiến hại hạt mới gieo",
+        "nhan": null
+       }
+      ]
+     },
+     "giai_doan": [
+      {
+       "key": "moc",
+       "ten": "Mọc, cây con 1–3 lá",
+       "den": 10,
+       "mo_ta": "",
+       "viec": [
+        "Dặm hạt chỗ mất khoảng 5–7 ngày sau gieo",
+        "Giữ đất đủ ẩm cho hạt mọc đều",
+        "Đặt bẫy chuột; chú ý sâu xám cắn ngang cây con"
+       ],
+       "chu_y": [
+        {
+         "ten": "Sâu xám cắn cây con",
+         "nhan": null
+        },
+        {
+         "ten": "Sâu keo mùa thu (lá thủng lỗ, có phân như mùn cưa trong nõn)",
+         "nhan": null
+        }
+       ]
+      },
+      {
+       "key": "cay_con",
+       "ten": "Cây con 3–6 lá",
+       "den": 25,
+       "mo_ta": "",
+       "viec": [
+        "Tỉa định cây, để lại cây khỏe",
+        "Xới nhẹ, làm cỏ; bón thúc lần 1 theo hướng dẫn",
+        "Xem nõn ngô 3–5 ngày một lần để phát hiện sâu keo sớm"
+       ],
+       "chu_y": [
+        {
+         "ten": "Sâu keo mùa thu",
+         "nhan": null
+        },
+        {
+         "ten": "Sâu đục thân ngô",
+         "nhan": null
+        },
+        {
+         "ten": "Cháy lá, đốm lá",
+         "nhan": "ngo_chay_la"
+        }
+       ]
+      },
+      {
+       "key": "xoan_non",
+       "ten": "Cây lớn, xoắn nõn",
+       "den": 48,
+       "mo_ta": "",
+       "viec": [
+        "Bón thúc lần 2 và vun cao gốc chống đổ",
+        "Tưới khi đất khô (ngô xuân, ngô đông hay gặp hạn)",
+        "Làm sạch cỏ trước khi ngô khép tán"
+       ],
+       "chu_y": [
+        {
+         "ten": "Sâu keo mùa thu trong nõn",
+         "nhan": null
+        },
+        {
+         "ten": "Khô vằn ở bẹ lá gốc",
+         "nhan": null
+        },
+        {
+         "ten": "Cháy lá, đốm lá lớn",
+         "nhan": "ngo_chay_la"
+        }
+       ]
+      },
+      {
+       "key": "tro_co",
+       "ten": "Trỗ cờ, phun râu",
+       "den": 65,
+       "mo_ta": "",
+       "viec": [
+        "Lúc ngô cần nước nhất: không để ruộng khô hạn khi trỗ cờ, phun râu",
+        "Hạn chế đi lại làm gãy cây",
+        "Không phun thuốc khi ngô đang tung phấn nếu không thật cần"
+       ],
+       "chu_y": [
+        {
+         "ten": "Rệp cờ",
+         "nhan": null
+        },
+        {
+         "ten": "Sâu đục bắp",
+         "nhan": null
+        },
+        {
+         "ten": "Cháy lá",
+         "nhan": "ngo_chay_la"
+        }
+       ]
+      },
+      {
+       "key": "chin",
+       "ten": "Chín",
+       "den": 100,
+       "mo_ta": "",
+       "viec": [
+        "Thu hoạch khi lá bi khô, hạt cứng, chân hạt có chấm đen",
+        "Phơi khô bắp, hạt ngay; ngô ẩm dễ mốc",
+        "Dọn sạch thân lá sau thu hoạch, không để mầm bệnh cho vụ sau"
+       ],
+       "chu_y": [
+        {
+         "ten": "Mốc hạt khi gặp mưa lúc thu hoạch",
+         "nhan": null
+        },
+        {
+         "ten": "Chuột",
+         "nhan": null
+        }
+       ]
+      }
+     ]
+    },
+    "dong": {
+     "ten": "Vụ Đông",
+     "trong": [
+      "10/09",
+      "10/10"
+     ],
+     "thu": [
+      "20/12",
+      "10/02"
+     ],
+     "tong": 115,
+     "chuan_bi_gd": {
+      "ten": "Chuẩn bị gieo",
+      "viec": [
+       "Chọn giống phù hợp với vụ, mua ở cơ sở có giấy phép",
+       "Làm đất tơi, lên luống hoặc rạch hàng; ruộng ngô đông làm rãnh thoát nước",
+       "Bón lót theo hướng dẫn"
+      ],
+      "chu_y": [
+       {
+        "ten": "Sâu xám, kiến hại hạt mới gieo",
+        "nhan": null
+       }
+      ]
+     },
+     "giai_doan": [
+      {
+       "key": "moc",
+       "ten": "Mọc, cây con 1–3 lá",
+       "den": 12,
+       "mo_ta": "",
+       "viec": [
+        "Dặm hạt chỗ mất khoảng 5–7 ngày sau gieo",
+        "Giữ đất đủ ẩm cho hạt mọc đều",
+        "Đặt bẫy chuột; chú ý sâu xám cắn ngang cây con"
+       ],
+       "chu_y": [
+        {
+         "ten": "Sâu xám cắn cây con",
+         "nhan": null
+        },
+        {
+         "ten": "Sâu keo mùa thu (lá thủng lỗ, có phân như mùn cưa trong nõn)",
+         "nhan": null
+        }
+       ]
+      },
+      {
+       "key": "cay_con",
+       "ten": "Cây con 3–6 lá",
+       "den": 28,
+       "mo_ta": "",
+       "viec": [
+        "Tỉa định cây, để lại cây khỏe",
+        "Xới nhẹ, làm cỏ; bón thúc lần 1 theo hướng dẫn",
+        "Xem nõn ngô 3–5 ngày một lần để phát hiện sâu keo sớm"
+       ],
+       "chu_y": [
+        {
+         "ten": "Sâu keo mùa thu",
+         "nhan": null
+        },
+        {
+         "ten": "Sâu đục thân ngô",
+         "nhan": null
+        },
+        {
+         "ten": "Cháy lá, đốm lá",
+         "nhan": "ngo_chay_la"
+        }
+       ]
+      },
+      {
+       "key": "xoan_non",
+       "ten": "Cây lớn, xoắn nõn",
+       "den": 55,
+       "mo_ta": "",
+       "viec": [
+        "Bón thúc lần 2 và vun cao gốc chống đổ",
+        "Tưới khi đất khô (ngô xuân, ngô đông hay gặp hạn)",
+        "Làm sạch cỏ trước khi ngô khép tán"
+       ],
+       "chu_y": [
+        {
+         "ten": "Sâu keo mùa thu trong nõn",
+         "nhan": null
+        },
+        {
+         "ten": "Khô vằn ở bẹ lá gốc",
+         "nhan": null
+        },
+        {
+         "ten": "Cháy lá, đốm lá lớn",
+         "nhan": "ngo_chay_la"
+        }
+       ]
+      },
+      {
+       "key": "tro_co",
+       "ten": "Trỗ cờ, phun râu",
+       "den": 75,
+       "mo_ta": "",
+       "viec": [
+        "Lúc ngô cần nước nhất: không để ruộng khô hạn khi trỗ cờ, phun râu",
+        "Hạn chế đi lại làm gãy cây",
+        "Không phun thuốc khi ngô đang tung phấn nếu không thật cần"
+       ],
+       "chu_y": [
+        {
+         "ten": "Rệp cờ",
+         "nhan": null
+        },
+        {
+         "ten": "Sâu đục bắp",
+         "nhan": null
+        },
+        {
+         "ten": "Cháy lá",
+         "nhan": "ngo_chay_la"
+        }
+       ]
+      },
+      {
+       "key": "chin",
+       "ten": "Chín",
+       "den": 115,
+       "mo_ta": "",
+       "viec": [
+        "Thu hoạch khi lá bi khô, hạt cứng, chân hạt có chấm đen",
+        "Phơi khô bắp, hạt ngay; ngô ẩm dễ mốc",
+        "Dọn sạch thân lá sau thu hoạch, không để mầm bệnh cho vụ sau"
+       ],
+       "chu_y": [
+        {
+         "ten": "Mốc hạt khi gặp mưa lúc thu hoạch",
+         "nhan": null
+        },
+        {
+         "ten": "Chuột",
+         "nhan": null
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "mia": {
+   "ten": "Mía",
+   "icon": "🎋",
+   "nhom": "mia",
+   "nhan_ngay": "Ngày trồng (mía mới) hoặc ngày chặt vụ trước (mía gốc)",
+   "vu": {
+    "xuan": {
+     "ten": "Mía trồng vụ Xuân",
+     "trong": [
+      "01/02",
+      "30/04"
+     ],
+     "thu": [
+      "01/11",
+      "31/03"
+     ],
+     "tong": 330,
+     "giai_doan": [
+      {
+       "key": "nay_mam",
+       "ten": "Nảy mầm",
+       "den": 30,
+       "mo_ta": "",
+       "viec": [
+        "Giữ ẩm đất cho hom mía nảy mầm",
+        "Trồng dặm chỗ hom không mọc",
+        "Làm cỏ sớm"
+       ],
+       "chu_y": [
+        {
+         "ten": "Sâu đục mầm",
+         "nhan": null
+        },
+        {
+         "ten": "Bọ hung hại gốc",
+         "nhan": null
+        }
+       ]
+      },
+      {
+       "key": "de_nhanh",
+       "ten": "Đẻ nhánh",
+       "den": 120,
+       "mo_ta": "",
+       "viec": [
+        "Bón thúc, xới xáo, vun gốc lần 1 theo hướng dẫn",
+        "Làm sạch cỏ",
+        "Tưới khi hạn kéo dài"
+       ],
+       "chu_y": [
+        {
+         "ten": "Rệp xơ trắng ở mặt dưới lá",
+         "nhan": null
+        },
+        {
+         "ten": "Sâu đục thân mía",
+         "nhan": null
+        },
+        {
+         "ten": "Gỉ sắt",
+         "nhan": "mia_gi_sat"
+        }
+       ]
+      },
+      {
+       "key": "vuon_long",
+       "ten": "Vươn lóng",
+       "den": 270,
+       "mo_ta": "",
+       "viec": [
+        "Vun cao gốc lần cuối; bóc bỏ lá già, lá khô cho ruộng thoáng",
+        "Mùa mưa bão: chống đổ (buộc túm, vun cao)",
+        "Khơi rãnh thoát nước khi mưa lớn"
+       ],
+       "chu_y": [
+        {
+         "ten": "Gỉ sắt",
+         "nhan": "mia_gi_sat"
+        },
+        {
+         "ten": "Thối đỏ",
+         "nhan": "mia_thoi_do"
+        },
+        {
+         "ten": "Rệp xơ trắng",
+         "nhan": null
+        }
+       ]
+      },
+      {
+       "key": "chin",
+       "ten": "Chín, thu hoạch",
+       "den": 330,
+       "mo_ta": "",
+       "viec": [
+        "Ngừng bón đạm; ngừng tưới khoảng 1 tháng trước khi chặt",
+        "Chặt sát gốc, chặt đến đâu chuyển đi đến đó",
+        "Chọn cây khỏe, không bệnh để làm giống"
+       ],
+       "chu_y": [
+        {
+         "ten": "Thối đỏ",
+         "nhan": "mia_thoi_do"
+        },
+        {
+         "ten": "Mía trỗ cờ, để quá lứa sẽ giảm độ ngọt",
+         "nhan": null
+        }
+       ]
+      }
+     ]
+    },
+    "thu": {
+     "ten": "Mía trồng vụ Thu",
+     "trong": [
+      "01/09",
+      "31/10"
+     ],
+     "thu": [
+      "01/11",
+      "31/03"
+     ],
+     "tong": 420,
+     "giai_doan": [
+      {
+       "key": "nay_mam",
+       "ten": "Nảy mầm",
+       "den": 45,
+       "mo_ta": "",
+       "viec": [
+        "Giữ ẩm đất cho hom mía nảy mầm",
+        "Trồng dặm chỗ hom không mọc",
+        "Làm cỏ sớm"
+       ],
+       "chu_y": [
+        {
+         "ten": "Sâu đục mầm",
+         "nhan": null
+        },
+        {
+         "ten": "Bọ hung hại gốc",
+         "nhan": null
+        }
+       ]
+      },
+      {
+       "key": "de_nhanh",
+       "ten": "Đẻ nhánh",
+       "den": 180,
+       "mo_ta": "",
+       "viec": [
+        "Bón thúc, xới xáo, vun gốc lần 1 theo hướng dẫn",
+        "Làm sạch cỏ",
+        "Tưới khi hạn kéo dài"
+       ],
+       "chu_y": [
+        {
+         "ten": "Rệp xơ trắng ở mặt dưới lá",
+         "nhan": null
+        },
+        {
+         "ten": "Sâu đục thân mía",
+         "nhan": null
+        },
+        {
+         "ten": "Gỉ sắt",
+         "nhan": "mia_gi_sat"
+        }
+       ]
+      },
+      {
+       "key": "vuon_long",
+       "ten": "Vươn lóng",
+       "den": 360,
+       "mo_ta": "",
+       "viec": [
+        "Vun cao gốc lần cuối; bóc bỏ lá già, lá khô cho ruộng thoáng",
+        "Mùa mưa bão: chống đổ (buộc túm, vun cao)",
+        "Khơi rãnh thoát nước khi mưa lớn"
+       ],
+       "chu_y": [
+        {
+         "ten": "Gỉ sắt",
+         "nhan": "mia_gi_sat"
+        },
+        {
+         "ten": "Thối đỏ",
+         "nhan": "mia_thoi_do"
+        },
+        {
+         "ten": "Rệp xơ trắng",
+         "nhan": null
+        }
+       ]
+      },
+      {
+       "key": "chin",
+       "ten": "Chín, thu hoạch",
+       "den": 420,
+       "mo_ta": "",
+       "viec": [
+        "Ngừng bón đạm; ngừng tưới khoảng 1 tháng trước khi chặt",
+        "Chặt sát gốc, chặt đến đâu chuyển đi đến đó",
+        "Chọn cây khỏe, không bệnh để làm giống"
+       ],
+       "chu_y": [
+        {
+         "ten": "Thối đỏ",
+         "nhan": "mia_thoi_do"
+        },
+        {
+         "ten": "Mía trỗ cờ, để quá lứa sẽ giảm độ ngọt",
+         "nhan": null
+        }
+       ]
+      }
+     ]
+    },
+    "goc": {
+     "ten": "Mía gốc",
+     "trong": [
+      "01/11",
+      "31/03"
+     ],
+     "thu": [
+      "01/11",
+      "31/03"
+     ],
+     "tong": 330,
+     "giai_doan": [
+      {
+       "key": "nay_mam",
+       "ten": "Tái sinh mầm gốc",
+       "den": 30,
+       "mo_ta": "",
+       "viec": [
+        "Bạt gốc thấp sau khi chặt, dọn lá khô, xả luống",
+        "Dặm mầm vào chỗ bị mất khoảng",
+        "Làm cỏ sớm"
+       ],
+       "chu_y": [
+        {
+         "ten": "Sâu đục mầm",
+         "nhan": null
+        },
+        {
+         "ten": "Bọ hung hại gốc",
+         "nhan": null
+        }
+       ]
+      },
+      {
+       "key": "de_nhanh",
+       "ten": "Đẻ nhánh",
+       "den": 120,
+       "mo_ta": "",
+       "viec": [
+        "Bón thúc, xới xáo, vun gốc lần 1 theo hướng dẫn",
+        "Làm sạch cỏ",
+        "Tưới khi hạn kéo dài"
+       ],
+       "chu_y": [
+        {
+         "ten": "Rệp xơ trắng ở mặt dưới lá",
+         "nhan": null
+        },
+        {
+         "ten": "Sâu đục thân mía",
+         "nhan": null
+        },
+        {
+         "ten": "Gỉ sắt",
+         "nhan": "mia_gi_sat"
+        }
+       ]
+      },
+      {
+       "key": "vuon_long",
+       "ten": "Vươn lóng",
+       "den": 270,
+       "mo_ta": "",
+       "viec": [
+        "Vun cao gốc lần cuối; bóc bỏ lá già, lá khô cho ruộng thoáng",
+        "Mùa mưa bão: chống đổ (buộc túm, vun cao)",
+        "Khơi rãnh thoát nước khi mưa lớn"
+       ],
+       "chu_y": [
+        {
+         "ten": "Gỉ sắt",
+         "nhan": "mia_gi_sat"
+        },
+        {
+         "ten": "Thối đỏ",
+         "nhan": "mia_thoi_do"
+        },
+        {
+         "ten": "Rệp xơ trắng",
+         "nhan": null
+        }
+       ]
+      },
+      {
+       "key": "chin",
+       "ten": "Chín, thu hoạch",
+       "den": 330,
+       "mo_ta": "",
+       "viec": [
+        "Ngừng bón đạm; ngừng tưới khoảng 1 tháng trước khi chặt",
+        "Chặt sát gốc, chặt đến đâu chuyển đi đến đó",
+        "Chọn cây khỏe, không bệnh để làm giống"
+       ],
+       "chu_y": [
+        {
+         "ten": "Thối đỏ",
+         "nhan": "mia_thoi_do"
+        },
+        {
+         "ten": "Mía trỗ cờ, để quá lứa sẽ giảm độ ngọt",
+         "nhan": null
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "cam": {
+   "ten": "Cam",
+   "icon": "🍊",
+   "nhom": "cammuoi",
+   "lau_nam": true,
+   "thu": [
+    "01/11",
+    "31/01"
+   ],
+   "theo_thang": [
+    {
+     "key": "thu_hoach",
+     "ten": "Quả chín, thu hoạch",
+     "thang": [
+      11,
+      12
+     ],
+     "mo_ta": "",
+     "viec": [
+      "Hái khi quả đủ chín; không hái lúc trời mưa, không hái quả non, tránh làm dập quả",
+      "Ngừng bón đạm trước thu hoạch",
+      "Nhặt quả rụng, quả sâu đem tiêu hủy"
+     ],
+     "chu_y": [
+      {
+       "ten": "Ruồi vàng đục quả",
+       "nhan": null
+      },
+      {
+       "ten": "Xì mủ thân, gốc",
+       "nhan": "cam_bi_xi_mu"
+      }
+     ]
+    },
+    {
+     "key": "sau_thu",
+     "ten": "Cuối vụ thu hoạch, chăm sóc sau thu hoạch",
+     "thang": [
+      1
+     ],
+     "mo_ta": "",
+     "viec": [
+      "Cắt tỉa cành khô, cành sâu bệnh, cành vượt cho tán thoáng",
+      "Bón phân phục hồi sau thu hoạch theo hướng dẫn",
+      "Quét vôi gốc; dọn sạch cỏ, lá rụng quanh gốc"
+     ],
+     "chu_y": [
+      {
+       "ten": "Xì mủ gốc",
+       "nhan": "cam_bi_xi_mu"
+      },
+      {
+       "ten": "Rệp sáp, nhện đỏ",
+       "nhan": null
+      }
+     ]
+    },
+    {
+     "key": "ra_hoa",
+     "ten": "Ra lộc xuân, ra hoa",
+     "thang": [
+      2,
+      3
+     ],
+     "mo_ta": "",
+     "viec": [
+      "Bón phân trước khi ra hoa theo hướng dẫn",
+      "Tưới đủ ẩm nếu trời hanh khô khi cây ra hoa",
+      "Khi lộc non ra: xem rầy chổng cánh, sâu vẽ bùa, rệp"
+     ],
+     "chu_y": [
+      {
+       "ten": "Rầy chổng cánh (truyền bệnh vàng lá gân xanh)",
+       "nhan": null
+      },
+      {
+       "ten": "Sâu vẽ bùa trên lộc non",
+       "nhan": null
+      },
+      {
+       "ten": "Nhện đỏ",
+       "nhan": null
+      }
+     ]
+    },
+    {
+     "key": "dau_qua",
+     "ten": "Đậu quả, quả non",
+     "thang": [
+      4,
+      5
+     ],
+     "mo_ta": "",
+     "viec": [
+      "Bón phân sau đậu quả theo hướng dẫn",
+      "Tỉa bớt quả dị dạng, quả sâu",
+      "Tủ gốc bằng rơm, cỏ khô để giữ ẩm"
+     ],
+     "chu_y": [
+      {
+       "ten": "Nhện, rệp",
+       "nhan": null
+      },
+      {
+       "ten": "Loét",
+       "nhan": "benh_loet_chanh"
+      },
+      {
+       "ten": "Xì mủ",
+       "nhan": "cam_bi_xi_mu"
+      }
+     ]
+    },
+    {
+     "key": "mua_mua",
+     "ten": "Lộc hè, mùa mưa",
+     "thang": [
+      6,
+      7,
+      8
+     ],
+     "mo_ta": "",
+     "viec": [
+      "Khơi rãnh thoát nước, không để đọng nước quanh gốc",
+      "Sau mưa, xem thân và gốc: vết chảy nhựa, nứt vỏ",
+      "Cắt bỏ lộc hè yếu, mọc không đều"
+     ],
+     "chu_y": [
+      {
+       "ten": "Xì mủ, thối gốc",
+       "nhan": "cam_bi_xi_mu"
+      },
+      {
+       "ten": "Loét",
+       "nhan": "benh_loet_chanh"
+      },
+      {
+       "ten": "Sâu đục cành",
+       "nhan": null
+      }
+     ]
+    },
+    {
+     "key": "qua_lon",
+     "ten": "Quả lớn, lộc thu",
+     "thang": [
+      9,
+      10
+     ],
+     "mo_ta": "",
+     "viec": [
+      "Bón thúc nuôi quả theo hướng dẫn",
+      "Tưới khi hanh khô kéo dài",
+      "Đặt bẫy ruồi vàng, nhặt quả rụng"
+     ],
+     "chu_y": [
+      {
+       "ten": "Ruồi vàng đục quả",
+       "nhan": null
+      },
+      {
+       "ten": "Nhện hại quả",
+       "nhan": null
+      },
+      {
+       "ten": "Vàng lá gân xanh: báo cán bộ để xác định",
+       "nhan": null
+      }
+     ]
+    }
+   ]
+  },
+  "chanh": {
+   "ten": "Chanh",
+   "icon": "🍋",
+   "nhom": "cammuoi",
+   "lau_nam": true,
+   "thu": [
+    "01/06",
+    "30/09"
+   ],
+   "theo_thang": [
+    {
+     "key": "nghi",
+     "ten": "Cắt tỉa, phục hồi",
+     "thang": [
+      12,
+      1
+     ],
+     "mo_ta": "",
+     "viec": [
+      "Cắt tỉa cành khô, cành sâu bệnh",
+      "Bón phân phục hồi theo hướng dẫn",
+      "Vệ sinh vườn, quét vôi gốc"
+     ],
+     "chu_y": [
+      {
+       "ten": "Vàng lá",
+       "nhan": "chanh_vang_la"
+      },
+      {
+       "ten": "Loét",
+       "nhan": "benh_loet_chanh"
+      }
+     ]
+    },
+    {
+     "key": "ra_hoa",
+     "ten": "Ra lộc, ra hoa chính vụ",
+     "thang": [
+      2,
+      3
+     ],
+     "mo_ta": "",
+     "viec": [
+      "Bón phân trước khi ra hoa theo hướng dẫn",
+      "Giữ ẩm gốc khi trời hanh khô",
+      "Khi lộc non ra: xem rầy chổng cánh, sâu vẽ bùa"
+     ],
+     "chu_y": [
+      {
+       "ten": "Rầy chổng cánh",
+       "nhan": null
+      },
+      {
+       "ten": "Sâu vẽ bùa",
+       "nhan": null
+      },
+      {
+       "ten": "Nhện đỏ",
+       "nhan": null
+      }
+     ]
+    },
+    {
+     "key": "dau_qua",
+     "ten": "Đậu quả",
+     "thang": [
+      4,
+      5
+     ],
+     "mo_ta": "",
+     "viec": [
+      "Bón phân sau đậu quả theo hướng dẫn",
+      "Tỉa quả sâu, quả dị dạng",
+      "Tủ gốc giữ ẩm"
+     ],
+     "chu_y": [
+      {
+       "ten": "Loét (mưa xuân)",
+       "nhan": "benh_loet_chanh"
+      },
+      {
+       "ten": "Nhện",
+       "nhan": null
+      }
+     ]
+    },
+    {
+     "key": "thu_ro",
+     "ten": "Thu hoạch rộ, mùa mưa",
+     "thang": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "mo_ta": "",
+     "viec": [
+      "Hái quả đủ lứa, tránh hái lúc mưa",
+      "Khơi rãnh thoát nước",
+      "Sau mưa giông, xem lá và quả có vết loét"
+     ],
+     "chu_y": [
+      {
+       "ten": "Loét",
+       "nhan": "benh_loet_chanh"
+      },
+      {
+       "ten": "Vàng lá",
+       "nhan": "chanh_vang_la"
+      },
+      {
+       "ten": "Sâu vẽ bùa trên lộc thu",
+       "nhan": null
+      }
+     ]
+    },
+    {
+     "key": "loc_thu",
+     "ten": "Lộc thu, nuôi quả cuối vụ",
+     "thang": [
+      10,
+      11
+     ],
+     "mo_ta": "",
+     "viec": [
+      "Bón thúc theo hướng dẫn",
+      "Tưới khi hanh khô",
+      "Xem rầy chổng cánh trên lộc thu"
+     ],
+     "chu_y": [
+      {
+       "ten": "Rầy chổng cánh",
+       "nhan": null
+      },
+      {
+       "ten": "Vàng lá",
+       "nhan": "chanh_vang_la"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "nguon": [
+  "Sở Nông nghiệp và Môi trường Phú Thọ: định hướng cơ cấu giống, thời vụ năm 2026 (lúa Mùa sớm gieo mạ cuối tháng 5 đến 15/6, Mùa trung 15/6 đến 30/6).",
+  "Khung thời vụ vụ Xuân 2026 của các tỉnh trung du phía Bắc: trà Xuân muộn là chính, gieo mạ quanh tiết Lập xuân, cấy trong tháng 2.",
+  "Khuyến cáo vụ Xuân: không gieo cấy khi nhiệt độ không khí dưới 15°C; che nilon cho mạ khi rét.",
+  "Quy trình kỹ thuật cây có múi: bón sau thu hoạch, trước ra hoa, sau đậu quả; thu hoạch không hái lúc mưa, không hái non."
+ ]
+}

@@ -47,6 +47,7 @@
       if (b.dataset.man === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     if (id === 'man-so') veSo();
+    if (id === 'man-mua' && window.BanXanhMuaVu) window.BanXanhMuaVu.ve();
     window.scrollTo(0, 0);
   }
   document.querySelectorAll('nav.duoi button').forEach((b) => b.addEventListener('click', () => moMan(b.dataset.man)));
@@ -228,6 +229,8 @@
       dem.kham++; if (kho[lan.nhan] && kho[lan.nhan].loai === 'khoe' && lan.muc !== 'THAP') dem.khoe++;
       ghiLuu(KHOA_DEM, dem);
       veKetQua(lan); veLichSu();
+      // mục Mùa vụ: đếm lần khám của ruộng đang theo dõi, so ảnh trước/sau nếu có hẹn khám lại
+      document.dispatchEvent(new CustomEvent('banxanh:kham', { detail: { lan, e: kho[lan.nhan] || { ten: lan.nhan, loai: 'benh' } } }));
       $('ketQua').scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (e) {
       console.error(e);
@@ -353,6 +356,8 @@
       </div>`;
     const kq = $('ketQua'); kq.innerHTML = ''; kq.appendChild(box);
     ganSuKien(box, lan, e);
+    // mục Mùa vụ (mua_vu.js) thêm nút nhắc khám lại, gửi cán bộ
+    document.dispatchEvent(new CustomEvent('banxanh:ketqua', { detail: { box, lan, e, moLai: !!moLai } }));
   }
 
   function veChiTiet(e, lan) {
@@ -837,13 +842,13 @@
       <div class="bang-goi">
         <article class="goi goi-mien-phi">
           <h3>Cơ bản</h3><p class="gia">Miễn phí</p>
-          <ul><li>Khám cây không giới hạn</li><li>Độ chắc chắn của AI</li><li>Hướng dẫn xử lý 3 bậc, pha thuốc đúng liều</li><li>Đọc to kết quả, lưu báo cáo PDF</li></ul>
+          <ul><li>Khám cây không giới hạn</li><li>Độ chắc chắn của AI</li><li>Hướng dẫn xử lý 3 bậc, pha thuốc đúng liều</li><li>Đọc to kết quả, lưu báo cáo PDF</li><li>Lịch mùa vụ, nhắc việc, thời tiết, bản tin</li></ul>
           <p class="dang-dung">Bà con đang dùng</p>
         </article>
         <article class="goi goi-plus">
           <span class="nhan-goi">Cho hộ gia đình</span>
           <h3>Nhà vườn Plus</h3><p class="gia">99.000 đ<small>/năm</small></p><p class="gia-nho">khoảng 8.250 đ mỗi tháng</p>
-          <ul><li>Sổ vườn điện tử: ghi mỗi lần phun, tiền thuốc</li><li>Thống kê số lần không phải dùng thuốc hóa học</li><li>Nhắc lịch phun, cảnh báo bệnh theo mùa</li><li>Giảm 20% phí tư vấn chuyên gia</li></ul>
+          <ul><li>Sổ vườn điện tử: ghi mỗi lần phun, tiền thuốc</li><li>Thống kê số lần không phải dùng thuốc hóa học</li><li>Tổng kết tiền thuốc, số bình phun cuối mỗi vụ</li><li>Giảm 20% phí tư vấn chuyên gia</li></ul>
           <button type="button" class="nut chinh" data-dk="plus">Đăng ký gói Plus</button>
         </article>
         <article class="goi goi-tochuc">
@@ -1003,5 +1008,5 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
-  window.__banXanh = { laAnhCay, PHAT_AM, duGhiAm: (ngu, ds) => duGhiAm(ngu, ds), chuoiDoc: (lan, e) => chuoiMuong(lan, e), CAU_DOC, maThuoc, kiemTraMa, soKiemTra, anhThanhSo, kiemTraAnh, duDoan, phanTich, tinhPha, docLieu, san: () => !!moHinh };
+  window.__banXanh = { moMan, CAY_CUA_LOP, TEN_CAY, tenLop: (l) => tenLop(l), laAnhCay, PHAT_AM, duGhiAm: (ngu, ds) => duGhiAm(ngu, ds), chuoiDoc: (lan, e) => chuoiMuong(lan, e), CAU_DOC, maThuoc, kiemTraMa, soKiemTra, anhThanhSo, kiemTraAnh, duDoan, phanTich, tinhPha, docLieu, san: () => !!moHinh };
 })();
