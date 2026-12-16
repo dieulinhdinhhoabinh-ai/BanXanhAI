@@ -6,7 +6,7 @@ Dự án của học sinh Trường THCS Lạc Lương, tỉnh Phú Thọ. Bản
 
 ## Sử dụng
 
-- **Khám cây** phân tích ảnh trên thiết bị. Điểm mô hình cho biết mức khớp với các mẫu đã học. Cần đối chiếu thực địa trước khi đưa ra quyết định. Người dùng có thể tự chọn gửi riêng ảnh cho cán bộ.
+- **Khám cây** phân tích ảnh trên thiết bị. Điểm mô hình cho biết mức khớp với các mẫu đã học. Cần đối chiếu thực địa trước khi đưa ra quyết định. Người dùng có thể tự chọn góp phiếu kèm ảnh minh chứng hoặc gửi riêng ảnh cho cán bộ.
 - **Chữ to, dễ dùng** đơn giản hóa màn hình cho người lớn tuổi. Giọng Mường dùng các câu được thu sẵn. Nếu thiếu, ứng dụng thử bản tiếng Việt rồi đến giọng máy và hiện thông báo.
 - **Mùa vụ** hiển thị ngày dự kiến và trạng thái thẩm định. Dự báo từ Open-Meteo cần mạng để cập nhật. Chỉ khi người dùng chọn và xác nhận dùng vị trí cá nhân, tọa độ làm tròn mới được dùng thay khu vực mặc định cho các truy vấn thời tiết. Có thể xóa vị trí này.
 - **Bản đồ** hiển thị tổng hợp theo khu vực, cây và tuần. Chọn điểm để xem thống kê, lọc, tải CSV hoặc in báo cáo. Nút “Xem minh họa” dùng số liệu giả lập có gắn nhãn, tách riêng khỏi nguồn công bố.
@@ -15,9 +15,11 @@ Dự án của học sinh Trường THCS Lạc Lương, tỉnh Phú Thọ. Bản
 
 ## Bản đồ cộng đồng
 
-Phiếu được tạo khi người dùng chủ động chọn khu vực, cây, ngày, ghi nhận ban đầu và đồng ý. Có thể chuyển mã cho cán bộ, hoặc gửi đến sổ duyệt nếu địa phương đã cấu hình kênh kết nối. Mã không kèm ảnh, tọa độ, tên hay số điện thoại. Kênh nhắn tin riêng có thể cho người nhận thấy danh tính tài khoản. Giữ mã nếu muốn đề nghị điều chỉnh hoặc rút phiếu.
+Phiếu được tạo khi người dùng chọn khu vực, cây, ngày, ghi nhận ban đầu và đồng ý. Với sổ trực tuyến đã cập nhật Apps Script, có thể tự nguyện gửi thêm ảnh cây. Ảnh của lần khám có thể được đính kèm cùng gợi ý và điểm AI. Ảnh chọn khác không mang điểm AI của lần khám cũ. Phiếu không yêu cầu tên, số điện thoại hay GPS.
 
-Người phụ trách duyệt sau khi đối chiếu. Dữ liệu được gom theo thứ Hai đầu tuần, khu vực và cây. Chỉ nhóm từ 3 phiếu được công bố. Số phiếu không phải số hộ hay tỉ lệ bệnh trong cộng đồng. Các nhóm dưới ngưỡng hoặc chưa xác minh không xuất hiện. Tệp tổng hợp không chứa mã của từng lượt.
+Ảnh được xử lý lại trên máy, tối đa 400 KB một ảnh, lưu trong thư mục Drive hạn chế của nhóm. Chỉ gửi khi người dùng xác nhận. Người phụ trách có quyền chỉnh sửa bảng tính riêng và xem thư mục ảnh. Bản đồ, CSV và báo cáo tổng hợp chỉ chứa thống kê; đường dẫn ảnh, mã phiếu và ghi chú nội bộ không xuất hiện. Giữ mã để tra trạng thái, gửi tối đa một ảnh bổ sung sau ảnh đầu, hoặc đề nghị cán bộ sửa và rút phiếu. Nếu chưa có mạng hay chưa cấu hình sổ trực tuyến, có thể giữ mã và chuyển ảnh riêng cùng mã qua kênh đã thỏa thuận.
+
+Người phụ trách xem ảnh hoặc kiểm tra thực tế trước khi duyệt. Với sổ Google Sheets, chọn cả kết luận (cột F) và căn cứ đối chiếu (cột L). Người gửi xem phản hồi bằng nút Tra phiếu. Dữ liệu được gom theo thứ Hai đầu tuần, khu vực và cây. Chỉ nhóm từ 3 phiếu được công bố. Số phiếu không phải số hộ hay tỉ lệ bệnh trong cộng đồng. Các nhóm dưới ngưỡng hoặc chưa xác minh không xuất hiện. Tệp tổng hợp không chứa mã của từng lượt.
 
 Các điểm trên sơ đồ là mốc xấp xỉ, tính từ một số tọa độ xóm trong [danh mục địa danh Hòa Bình, Thông tư 46/2013/TT-BTNMT](https://lawplayer.com/vn/act/vn-vbpl-138928). Tên khu vực theo địa bàn trước sắp xếp, thuận tiện cho người dân nhận biết. Không dùng sơ đồ để xác định ranh giới hoặc tìm vị trí hộ.
 
@@ -26,7 +28,7 @@ Các điểm trên sơ đồ là mốc xấp xỉ, tính từ một số tọa �
 - Giữ các thư mục `model/`, `vendor/`, `fonts/`, `img/`, `audio/` cùng `manifest.webmanifest` và ba tệp dữ liệu nghiệp vụ cũ. Bản nâng cấp không thay mô hình MobileNetV2 kế thừa từ đề tài KHKT trước đó. Mô hình chạy bằng TensorFlow.js.
 - `cau_hinh.js` chứa giá dự kiến, thông tin liên hệ công khai nếu có và địa chỉ kết nối tùy chọn. Không ghi mật khẩu hoặc khóa bí mật.
 - `ban_do_core.js` định nghĩa khu vực, loại cây, danh mục dấu hiệu và quy tắc tổng hợp. `cong_dong.js`, `cong_dong.css` điều khiển giao diện. Mặc định chỉ đọc `ban_do.json` cùng thư mục.
-- Chỉ công bố tệp tổng hợp do người phụ trách xuất. Giữ sổ riêng, dữ liệu cá nhân và mã phiếu ngoài kho mã nguồn.
+- Chỉ công bố dữ liệu tổng hợp đạt ngưỡng. Giữ bảng tính, thư mục ảnh và mã phiếu riêng. Bản cập nhật Apps Script bổ sung cột H–O, giữ nguyên A–G; chỉ người quản lý triển khai và cấp quyền cho cán bộ được phân công.
 - `mua_vu.json`, `ban_tin.json`, `dieu_tri.json` là các nguồn dữ liệu có thể cập nhật độc lập. Lịch trong bản dùng thử cần được cán bộ địa phương đối chiếu.
 - Đặt tệp âm thanh đã được phép sử dụng vào `audio/vi/` hoặc `audio/muong/`. Thêm cặp mã câu và tên tệp vào đối tượng `cau` trong `danh_sach.json` của ngôn ngữ tương ứng. Kiểm tra từng bản thu trên máy thật.
 - Dùng máy chủ cục bộ hoặc HTTPS. Từ thư mục dự án có thể chạy `python -m http.server 8000` rồi mở http://localhost:8000/. Mở lần đầu có Internet và chờ tải đủ tài nguyên trước khi thử tắt mạng. Trình duyệt có thể thu hồi bộ nhớ đệm khi thiếu dung lượng.

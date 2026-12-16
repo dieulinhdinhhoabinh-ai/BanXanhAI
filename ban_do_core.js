@@ -77,3 +77,22 @@ var BXData = (function () {
   }
   return {zones,crops,signs,choices,fromAI,dateVN,valid,week,shift,vn,minimum,parse,encode,summarize,readPublic,total,has};
 })();
+
+/* Phiếu ảnh phiên bản 2: cùng quy tắc cho trình duyệt và Apps Script.
+   Điểm do thiết bị báo, chỉ là gợi ý. Kết luận cán bộ độc lập với AI. */
+var BXEvidence = (function(){
+  'use strict';
+  const maxBytes=400*1024, max64=Math.ceil(maxBytes/3)*4;
+  const validAI=x=>!!x && typeof x==='object' &&
+    BXData.has(BXData.fromAI,x.label) &&
+    Number.isInteger(x.score) && x.score>=0 && x.score<=100 &&
+    ['clear','check','mismatch'].includes(x.quality);
+  function describeAI(x){
+    if(!validAI(x))return '';
+    const a=BXData.fromAI[x.label];
+    const t=(x.label==='benh_loet_chanh'?'Cam, chanh':BXData.crops[a[0]])+' · '+BXData.signs[a[1]];
+    return x.quality==='mismatch'?'Cây chọn chưa khớp · Cần kiểm tra thêm':
+      t+(x.quality==='check'?' · Cần kiểm tra thêm':'');
+  }
+  return {maxBytes,max64,validAI,describeAI};
+})();
