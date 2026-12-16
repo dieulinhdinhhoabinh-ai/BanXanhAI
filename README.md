@@ -1,39 +1,35 @@
-# Bản Xanh AI – Biết đúng bệnh, phun đúng liều
+# BẢN XANH AI – Ứng dụng trí tuệ nhân tạo chẩn đoán bệnh cây trồng, điều trị an toàn, tiết kiệm
 
-Ứng dụng web chẩn đoán bệnh cây trồng bằng trí tuệ nhân tạo và hướng dẫn điều trị an toàn, tiết kiệm.
-Chạy hoàn toàn trên trình duyệt điện thoại (TensorFlow.js), dùng được khi mất sóng sau lần mở đầu tiên.
+**Hiểu cây – Giảm chi phí – Xanh bản làng**
 
-- AI: MobileNetV2, 14 trạng thái trên lúa, ngô, mía, cam, chanh (kế thừa đề tài KHKT "AI chẩn đoán bệnh cây trồng", giải Nhất cấp tỉnh năm học 2025 – 2026).
-- Điều trị theo 3 bậc, ưu tiên sinh học: canh tác → thuốc sinh học → thuốc hóa học đã đăng ký (Thông tư 75/2025/TT-BNNMT, sửa đổi bởi Thông tư 28/2026/TT-BNNMT), chỉ mở khi cán bộ khuyên.
-  - Quy tắc hiển thị (15/12/2026): bậc 1 canh tác luôn làm trước. Bệnh có thuốc sinh học (loét chanh, xì mủ cam, lúa bị nấm, sâu cuốn lá, sâu đục thân) thì gợi ý thuốc sinh học; thuốc hóa học thu gọn, chỉ mở khi bậc 1, 2 không xử lý được. Bệnh chưa có thuốc sinh học (ngô cháy lá) thì ghi rõ "chưa có thuốc sinh học cho bệnh này" và gợi ý thuốc hóa học trong Danh mục. Bệnh chưa có cả hai (mía gỉ sắt, mía thối đỏ) thì chỉ hướng dẫn canh tác, báo cán bộ. Khi AI chưa chắc chắn, thuốc hóa học luôn bị khóa.
-- Máy tính pha thuốc theo diện tích, cảnh báo thời gian cách ly, ẩn liều thuốc khi AI chưa chắc chắn.
-- Sổ vườn ghi các lần xử lý, xuất tệp mở bằng Excel.
+Dự án của học sinh Trường THCS Lạc Lương, tỉnh Phú Thọ. Bản thử nghiệm hỗ trợ đối chiếu ảnh của 5 loại cây với 14 trạng thái, xem lịch mùa vụ, tra cứu tên thuốc, ghi sổ và tổng hợp phiếu cộng đồng.
 
-Dự án của học sinh Trường THCS Lạc Lương, xã Lạc Lương, tỉnh Phú Thọ.
-Kết quả mang tính tham khảo; hỏi cán bộ kỹ thuật trước khi dùng thuốc bảo vệ thực vật.
+## Sử dụng
 
-## Mục Mùa vụ (thêm ngày 15/12/2026)
+- **Khám cây** phân tích ảnh trên thiết bị. Điểm mô hình cho biết mức khớp với các mẫu đã học. Cần đối chiếu thực địa trước khi đưa ra quyết định. Người dùng có thể tự chọn gửi riêng ảnh cho cán bộ.
+- **Chữ to, dễ dùng** đơn giản hóa màn hình cho người lớn tuổi. Giọng Mường dùng các câu được thu sẵn. Nếu thiếu, ứng dụng thử bản tiếng Việt rồi đến giọng máy và hiện thông báo.
+- **Mùa vụ** hiển thị ngày dự kiến và trạng thái thẩm định. Dự báo từ Open-Meteo cần mạng để cập nhật. Chỉ khi người dùng chọn và xác nhận dùng vị trí cá nhân, tọa độ làm tròn mới được dùng thay khu vực mặc định cho các truy vấn thời tiết. Có thể xóa vị trí này.
+- **Bản đồ** hiển thị tổng hợp theo khu vực, cây và tuần. Chọn điểm để xem thống kê, lọc, tải CSV hoặc in báo cáo. Nút “Xem minh họa” dùng số liệu giả lập có gắn nhãn, tách riêng khỏi nguồn công bố.
+- **Tra thuốc** chỉ tra tên trong dữ liệu của nhóm khi kho đang chờ thẩm định. Bản thử nghiệm tạm ẩn hướng dẫn dùng thuốc và liều trong kết quả. Báo cáo PDF giúp trao đổi với người phụ trách.
+- **Sổ vườn** giữ dữ liệu tại trình duyệt đang dùng. Xuất CSV trước khi đổi máy hay xóa dữ liệu trình duyệt. Các gói dịch vụ và mã kích hoạt chỉ phục vụ thí điểm. Web không xử lý thanh toán.
 
-Các file: `mua_vu.js`, `mua_vu.css`, `mua_vu.json` (lịch mùa vụ 5 cây), `ban_tin.json` (bản tin nông vụ).
+## Bản đồ cộng đồng
 
-- **Mùa này có cây gì** tự tính theo ngày trên điện thoại, dựa vào khung thời vụ trong `mua_vu.json`.
-- **Lịch chăm sóc** đang chờ cán bộ khuyến nông xã xác nhận. Khi cán bộ sửa, chỉ cần sửa `mua_vu.json` (ngày dạng `dd/mm`, số ngày tính từ ngày cấy/gieo/trồng). Không ghi liều lượng phân, thuốc.
-- **Bản tin hằng tuần**: sửa `ban_tin.json` trên GitHub, thêm tin mới vào đầu mục `tin` (ngày, tiêu đề, tóm tắt 2–4 câu, nguồn, đường link). Tin của đối tác đã kiểm duyệt thêm `"loai": "doi_tac"`. Lịch tập huấn ghi vào `su_kien`; ưu đãi của đối tác ghi vào `uu_dai`.
-- **Thời tiết** lấy từ Open-Meteo (miễn phí, không cần mã), chỉ cần mạng; mất mạng thì hiện bản đã lưu.
-- **Trình diễn**: thêm `?ngay=2027-03-10` vào cuối địa chỉ web để xem lịch ở một ngày khác (ví dụ khi thuyết trình).
-- Mọi ghi chép (ruộng, việc đã làm, hẹn khám lại) chỉ lưu trên điện thoại người dùng.
+Phiếu được tạo khi người dùng chủ động chọn khu vực, cây, ngày, ghi nhận ban đầu và đồng ý. Có thể chuyển mã cho cán bộ, hoặc gửi đến sổ duyệt nếu địa phương đã cấu hình kênh kết nối. Mã không kèm ảnh, tọa độ, tên hay số điện thoại. Kênh nhắn tin riêng có thể cho người nhận thấy danh tính tài khoản. Giữ mã nếu muốn đề nghị điều chỉnh hoặc rút phiếu.
 
-## Ba tiện ích thêm ngày 15/12/2026
+Người phụ trách duyệt sau khi đối chiếu. Dữ liệu được gom theo thứ Hai đầu tuần, khu vực và cây. Chỉ nhóm từ 3 phiếu được công bố. Số phiếu không phải số hộ hay tỉ lệ bệnh trong cộng đồng. Các nhóm dưới ngưỡng hoặc chưa xác minh không xuất hiện. Tệp tổng hợp không chứa mã của từng lượt.
 
-Các file: `tien_ich.js`, `tien_ich.css` (sửa nhỏ ở `app.js`, `mua_vu.js`, `index.html`). Chạy được khi mất sóng, dữ liệu chỉ lưu trên điện thoại.
+Các điểm trên sơ đồ là mốc xấp xỉ, tính từ một số tọa độ xóm trong [danh mục địa danh Hòa Bình, Thông tư 46/2013/TT-BTNMT](https://lawplayer.com/vn/act/vn-vbpl-138928). Tên khu vực theo địa bàn trước sắp xếp, thuận tiện cho người dân nhận biết. Không dùng sơ đồ để xác định ranh giới hoặc tìm vị trí hộ.
 
-- **Đếm ngày cách ly.** Trong danh sách thuốc hóa học ở kết quả khám, bấm "Tôi đã phun thuốc này" → chọn ngày phun, ruộng → app báo "được thu hoạch từ ngày …" (ngày phun + số ngày cách ly trong `dieu_tri.json`), cho thêm nhắc vào lịch điện thoại (.ics hoặc Google Lịch). Ghi sổ vườn có thuốc hóa học cũng tự tính. Nếu ngày thu hoạch dự kiến ở mục Mùa vụ rơi vào thời gian cách ly, app cảnh báo đỏ ở đầu mục Mùa vụ, trong thẻ ruộng và ở ô "hôm nay" màn Khám cây. Ô "Ngày dự kiến thu hoạch" trong danh sách thuốc tự lấy từ mục Mùa vụ.
-- **Chế độ dễ dùng cho người lớn tuổi.** Nút "Chữ to, dễ dùng" ở màn Khám cây: chữ và nút to hơn, màn đầu chỉ còn "Chụp ảnh cây" và "Nghe việc hôm nay" (đọc giai đoạn, việc chưa làm, nhắc cách ly, thời tiết; không đọc liều thuốc; hiện cả chữ cho máy chưa có giọng tiếng Việt). Nút "Nhờ con cháu cài giúp" gửi đường link và cách cài qua Zalo (hoặc chép để dán).
-- **Kiểm tra thuốc trước khi mua** (mục "Tra thuốc" ở thanh dưới). Gõ tên thuốc (không cần dấu, gõ sai nhẹ vẫn gợi ý): thuốc sinh học / hóa học, dùng cho cây, bệnh nào, cách ly bao nhiêu ngày, có thuốc sinh học thay thế không, thuốc đang chờ Chi cục ý kiến; thuốc nhóm đã loại thì báo "Không dùng" kèm lý do; thuốc lạ báo "không có trong danh sách của app, hỏi cán bộ" (không kết luận là thuốc cấm).
+## Cấu trúc và vận hành
 
-## Giọng đọc ghi âm (cập nhật 15/12/2026)
+- Giữ các thư mục `model/`, `vendor/`, `fonts/`, `img/`, `audio/` cùng `manifest.webmanifest` và ba tệp dữ liệu nghiệp vụ cũ. Bản nâng cấp không thay mô hình MobileNetV2 kế thừa từ đề tài KHKT trước đó. Mô hình chạy bằng TensorFlow.js.
+- `cau_hinh.js` chứa giá dự kiến, thông tin liên hệ công khai nếu có và địa chỉ kết nối tùy chọn. Không ghi mật khẩu hoặc khóa bí mật.
+- `ban_do_core.js` định nghĩa khu vực, loại cây, danh mục dấu hiệu và quy tắc tổng hợp. `cong_dong.js`, `cong_dong.css` điều khiển giao diện. Mặc định chỉ đọc `ban_do.json` cùng thư mục.
+- Chỉ công bố tệp tổng hợp do người phụ trách xuất. Giữ sổ riêng, dữ liệu cá nhân và mã phiếu ngoài kho mã nguồn.
+- `mua_vu.json`, `ban_tin.json`, `dieu_tri.json` là các nguồn dữ liệu có thể cập nhật độc lập. Lịch trong bản dùng thử cần được cán bộ địa phương đối chiếu.
+- Đặt tệp âm thanh đã được phép sử dụng vào `audio/vi/` hoặc `audio/muong/`. Thêm cặp mã câu và tên tệp vào đối tượng `cau` trong `danh_sach.json` của ngôn ngữ tương ứng. Kiểm tra từng bản thu trên máy thật.
+- Dùng máy chủ cục bộ hoặc HTTPS. Từ thư mục dự án có thể chạy `python -m http.server 8000` rồi mở http://localhost:8000/. Mở lần đầu có Internet và chờ tải đủ tài nguyên trước khi thử tắt mạng. Trình duyệt có thể thu hồi bộ nhớ đệm khi thiếu dung lượng.
+- Khi thay mã giao diện hoặc âm thanh, tăng hậu tố `CACHE` trong `sw.js`. Khi thay mô hình, đổi cả phiên bản `MODEL_CACHE` trong `app.js` và kiểm tra đúng thứ tự 14 lớp. Mở lại trang sau khi bản mới triển khai.
 
-- Web ưu tiên phát **giọng ghi âm** (thư mục `audio/vi`, `audio/muong`, danh sách trong `danh_sach.json`), để bà con không phải cài giọng đọc. Câu nào chưa có ghi âm: tiếng Mường thì phát bản tiếng Việt đã ghi âm; chưa có cả hai thì điện thoại tự đọc.
-- Đợt 1 (đã có): 74 câu tiếng Việt (gồm 22 tên thuốc), 52 câu tiếng Mường, đủ cho phần đọc kết quả khám.
-- Đợt 2 (cần thu): 52 câu mới trong bảng `CAU_DOC` của `app.js`: ưu tiên thuốc sinh học (`chung_*`), Nghe việc hôm nay (`hn_*`), việc theo giai đoạn 5 cây (`mv_*`), thời tiết (`tt_*`), tra thuốc (`tra_*`). Câu cố định, không có tên ruộng, ngày tháng, liều thuốc.
-- Thêm ghi âm mới: đặt file `<mã câu>.mp3` vào `audio/vi` hoặc `audio/muong`, thêm dòng `"<mã câu>": "<mã câu>.mp3"` vào `danh_sach.json` của thư mục đó, rồi đổi số phiên bản `CACHE` trong `sw.js`.
+Dự án đang được thử nghiệm. Số liệu minh họa, bảng giá dự kiến và kết quả AI chưa được xác nhận không dùng làm bằng chứng về hiệu quả hay doanh thu thực tế.

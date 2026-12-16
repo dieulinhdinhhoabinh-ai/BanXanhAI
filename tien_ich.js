@@ -1,5 +1,5 @@
 /* Bản Xanh AI – 3 tiện ích (thêm ngày 15/12/2026):
-   1. Đếm ngày cách ly: ghi ngày phun thuốc hóa học → "được thu hoạch từ ngày …", nhắc vào lịch điện thoại,
+   1. Đếm ngày cách ly: ghi ngày phun thuốc hóa học → "mốc cách ly tham khảo ngày …", nhắc vào lịch điện thoại,
       cảnh báo khi ngày thu hoạch dự kiến (mục Mùa vụ) rơi vào thời gian cách ly.
    2. Chế độ dễ dùng cho người lớn tuổi: chữ to, nút to, màn đầu chỉ còn "Chụp ảnh" và "Nghe việc hôm nay";
       nút "Nhờ con cháu cài giúp" gửi đường link và cách cài qua Zalo.
@@ -73,10 +73,11 @@
   // ================== 1. ĐẾM NGÀY CÁCH LY ==================
   /* Tìm thuốc hóa học trong kho theo tên (bỏ dấu, không phân biệt hoa thường). */
   function timThuocHH(ten) {
+    if(!cau().daThamDinh?.())return null;
     const k = chuan(ten); if (!k) return null;
     for (const e of Object.values(kho())) {
       if (!e || !e.bac3_thuoc) continue;
-      const t = e.bac3_thuoc.find((x) => chuan(x.ten) === k && x.cach_ly_ngay != null);
+      const t = e.bac3_thuoc.find((x) => chuan(x.ten) === k && x.cach_ly_ngay != null && !x.cho_chi_cuc);
       if (t) return t;
     }
     return null;
@@ -106,8 +107,8 @@
 
   function suKienCL(x) {
     const den = ngayDuoc(x), ten = tenCL(x);
-    return { ngay: den, td: `✅ Hết cách ly thuốc: được thu hoạch ${ten}`,
-      nd: `Đã phun ${x.thuoc} ngày ${ddmmyy(tuISO(x.ngayPhun))}; thời gian cách ly ${x.cachLy} ngày. Từ hôm nay được thu hoạch ${ten}. Bản Xanh AI: ${DIA_CHI()}` };
+    return { ngay: den, td: `Kiểm tra thời gian cách ly cho ${ten}`,
+      nd: `Đã phun ${x.thuoc} ngày ${ddmmyy(tuISO(x.ngayPhun))}; thời gian cách ly ${x.cachLy} ngày. Đối chiếu lại nhãn và mọi lần sử dụng tại ${ten} với cán bộ trước khi thu hoạch. Bản Xanh AI: ${DIA_CHI()}` };
   }
   function nutLich(x) {
     const s = suKienCL(x), B = MV();
@@ -127,7 +128,7 @@
   function htmlMotCL(x, d) {
     const den = ngayDuoc(x), con = cach(d, den);
     return `<div class="cl-dong"><p><b>${esc(tenCL(x))}</b>: phun ${esc(x.thuoc)} ngày ${esc(ddmm(tuISO(x.ngayPhun)))}, cách ly ${x.cachLy} ngày.</p>
-      <p class="cl-ngay">Được thu hoạch từ ngày <b>${esc(ddmmyy(den))}</b>${con > 0 ? ` (còn ${con} ngày)` : ''}</p>
+      <p class="cl-ngay">Mốc cách ly tham khảo theo lần ghi này, ngày <b>${esc(ddmmyy(den))}</b>${con > 0 ? ` (còn ${con} ngày)` : ''}</p>
       ${canhBaoTrung(x, d)}${nutLich(x)}
       <button type="button" class="mv-xoa" data-cl-xoa="${x.id}">Xóa dòng này (ghi nhầm)</button></div>`;
   }
@@ -135,7 +136,7 @@
   function htmlBanner(d) {
     const ds = dangCachLy(d); if (!ds.length) return '';
     return `<section class="cl-khoi" aria-labelledby="tdCachLy"><h2 id="tdCachLy">⛔ Đang trong thời gian cách ly</h2>
-      <p class="cl-giai">Thuốc còn tồn dư trên nông sản: chưa thu hoạch để ăn hoặc bán trước ngày ghi dưới đây.</p>
+      <p class="cl-giai">Mốc cũ trong sổ chỉ để nhắc kiểm tra. Hãy đối chiếu nhãn và hỏi cán bộ về tất cả các lần sử dụng trước khi thu hoạch.</p>
       ${ds.map((x) => htmlMotCL(x, d)).join('')}</section>`;
   }
   /* Trong thẻ từng ruộng */
@@ -147,7 +148,7 @@
     if (gd && gd.xong) canh = `Đã đến lúc thu hoạch nhưng còn cách ly: chưa thu hoạch trước ngày ${ddmmyy(den)}.`;
     else if (t && cach(t, den) > 0) canh = `Ngày thu hoạch dự kiến (khoảng ${ddmm(t)}) rơi vào thời gian cách ly. Không thu hoạch trước ngày ${ddmmyy(den)}.`;
     else if (!t && dangMuaThu(m, d)) canh = `Đang mùa thu hoạch: không hái quả trước ngày ${ddmmyy(den)}.`;
-    return `<div class="cl-ruong ${canh ? 'cl-do' : ''}">⛔ Đang cách ly thuốc ${esc(ds.map((x) => x.thuoc).join(', '))}: được thu hoạch từ <b>${esc(ddmmyy(den))}</b>.
+    return `<div class="cl-ruong ${canh ? 'cl-do' : ''}">⛔ Đang cách ly thuốc ${esc(ds.map((x) => x.thuoc).join(', '))}: mốc cách ly tham khảo <b>${esc(ddmmyy(den))}</b>.
       ${canh ? `<b class="cl-canh-chu">⚠️ ${esc(canh)}</b>` : ''}</div>`;
   }
   /* Một dòng trong ô "hôm nay" ở màn Khám cây */
@@ -156,14 +157,14 @@
     const x = ds[ds.length - 1];
     return `<span class="hn-cl">⛔ Chưa thu hoạch ${esc(chuDauThuong(tenCL(x)))} trước ${esc(ddmm(ngayDuoc(x)))}${ds.length > 1 ? ` (và ${ds.length - 1} lần phun khác)` : ''}</span>`;
   }
-  /* Trong sổ vườn (gói Plus): mỗi lần phun thuốc hóa học ghi ngày được thu hoạch */
+  /* Trong sổ vườn (gói Plus): mỗi lần phun thuốc hóa học ghi mốc cần kiểm tra */
   function ghiSo(x) {
     if (x.cach !== 'hoa_hoc' || !x.thuoc) return '';
     const t = timThuocHH(x.thuoc);
     if (!t) return '<p class="so-cl so-cl-xam">Xem thời gian cách ly trên nhãn thuốc.</p>';
     const den = cong(tuISO(x.ngay), t.cach_ly_ngay), con = cach(homNay(), den);
-    return con > 0 ? `<p class="so-cl">⛔ Cách ly ${t.cach_ly_ngay} ngày: được thu hoạch từ ${esc(ddmmyy(den))} (còn ${con} ngày)</p>`
-      : `<p class="so-cl so-cl-xong">✅ Đã hết cách ly từ ${esc(ddmmyy(den))}</p>`;
+    return con > 0 ? `<p class="so-cl">⛔ Cách ly ${t.cach_ly_ngay} ngày: mốc cách ly tham khảo ${esc(ddmmyy(den))} (còn ${con} ngày)</p>`
+      : `<p class="so-cl so-cl-xong">Mốc đã ghi là ${esc(ddmmyy(den))}</p>`;
   }
   /* Ghi sổ vườn có thuốc hóa học → tự thêm vào danh sách cách ly */
   document.addEventListener('banxanh:sovuon', (ev) => {
@@ -174,7 +175,7 @@
     const cay = CAY_SO[x.cay] || null, r = cay ? dsRuong([cay])[0] : null;
     const moi = themCL({ thuoc: t.ten, cachLy: t.cach_ly_ngay, ngayPhun: x.ngay, cay, mvId: r ? r.id : null, nguon: 'so' });
     const den = cong(tuISO(x.ngay), t.cach_ly_ngay);
-    if (cach(homNay(), den) > 0) setTimeout(() => thongBao(`${t.ten} cách ly ${t.cach_ly_ngay} ngày: được thu hoạch từ ${ddmmyy(den)}.${moi ? ' Đã ghi vào mục Mùa vụ.' : ''}`), 600);
+    if (cach(homNay(), den) > 0) setTimeout(() => thongBao(`${t.ten} cách ly ${t.cach_ly_ngay} ngày: mốc cách ly tham khảo ${ddmmyy(den)}.${moi ? ' Đã ghi vào mục Mùa vụ.' : ''}`), 600);
   });
 
   /* Nút "Tôi đã phun thuốc này" trong danh sách thuốc ở kết quả khám */
@@ -186,7 +187,7 @@
     o.innerHTML = `<div class="cl-form">
       <label for="${id}n">Ngày phun</label><input type="date" id="${id}n" value="${raISO(d)}" max="${raISO(d)}">
       <label for="${id}r">Phun cho</label><select id="${id}r">${rs.map((m) => `<option value="${esc(m.id)}">${esc(tenRuong(m))}</option>`).join('')}<option value="">${rs.length ? 'Ruộng, vườn khác' : 'Ruộng, vườn này (chưa theo dõi ở mục Mùa vụ)'}</option></select>
-      <button type="button" class="nut chinh nut-nho" data-cl-luu data-ten="${esc(nut.dataset.phun)}" data-cl="${esc(nut.dataset.cl)}" data-nhan="${esc(nut.dataset.nhan)}" data-id="${id}">Lưu, tính ngày được thu hoạch</button></div>`;
+      <button type="button" class="nut chinh nut-nho" data-cl-luu data-ten="${esc(nut.dataset.phun)}" data-cl="${esc(nut.dataset.cl)}" data-nhan="${esc(nut.dataset.nhan)}" data-id="${id}">Lưu mốc nhắc kiểm tra cách ly</button></div>`;
   }
   function luuFormPhun(b) {
     const o = b.closest('[data-phun-o]'), id = b.dataset.id;
@@ -196,7 +197,7 @@
     const x = { thuoc: b.dataset.ten, cachLy: +b.dataset.cl, ngayPhun: ngay, cay: r ? r.cay : (cays.length === 1 ? cays[0] : null), mvId, nguon: 'kq' };
     const moi = themCL(x) || dsCL().find((y) => y.thuoc === x.thuoc && y.ngayPhun === x.ngayPhun && String(y.mvId || '') === String(x.mvId || ''));
     const d = homNay(), den = ngayDuoc(moi), con = cach(d, den);
-    o.innerHTML = `<div class="cl-kq"><p>${con > 0 ? '⛔' : '✅'} Được thu hoạch từ ngày <b>${esc(ddmmyy(den))}</b>${con > 0 ? ` (còn ${con} ngày)` : ', đã hết thời gian cách ly'}.</p>
+    o.innerHTML = `<div class="cl-kq"><p>${con > 0 ? '⛔' : '✅'} Mốc cách ly tham khảo theo lần ghi này, ngày <b>${esc(ddmmyy(den))}</b>${con > 0 ? ` (còn ${con} ngày)` : ', cần đối chiếu lại nhãn'}.</p>
       ${canhBaoTrung(moi, d)}${con > 0 ? nutLich(moi) : ''}<p class="ghi">Đã ghi vào mục Mùa vụ. Trong thời gian cách ly không thu hoạch để ăn hoặc bán.</p></div>`;
   }
 
@@ -211,7 +212,7 @@
     // giao diện thường: hàng nút nhỏ ở đầu màn hình; chế độ dễ dùng: Chụp ảnh → Nghe việc hôm nay → hàng nút nhỏ
     const o = $('deDungO'); if (o) o.innerHTML = bat ? '' : hang;
     const n = $('deDungNghe');
-    if (n) n.innerHTML = bat ? `<button type="button" class="dd-nghe" data-dd="nghe">🔊 <span>Nghe việc hôm nay</span></button>${nutGiong()}<div class="dd-chu" id="ddChu" hidden></div>${hang}` : '';
+    if (n) n.innerHTML = bat ? `<button type="button" class="dd-nghe" data-dd="nghe">🔊 <span>Nghe việc hôm nay</span></button>${nutGiong()}<p class="bx-audio-note" role="status"></p><div class="dd-chu" id="ddChu" hidden></div>${hang}` : '';
   }
   /* Câu đọc "việc hôm nay": giai đoạn, việc chưa làm, cách ly, thời tiết. Không có liều thuốc. */
   function cauHomNay() {
@@ -219,13 +220,13 @@
     const cau1 = [`Hôm nay ${THU[d.getDay()]}, ngày ${d.getDate()} tháng ${d.getMonth() + 1}.`];
     if (!DL) { cau1.push('Lịch mùa vụ chưa tải xong, bác thử lại sau ít phút.'); return cau1; }
     const dang = dsRuong();
-    if (!dang.length) cau1.push('Bác chưa thêm ruộng, vườn nào để theo dõi. Bấm mục Mùa vụ ở dưới, chọn cây và ngày gieo trồng, app sẽ nhắc việc mỗi ngày.');
+    if (!dang.length) cau1.push('Bác chưa thêm ruộng, vườn nào để theo dõi. Bấm mục Mùa vụ ở dưới, chọn cây và ngày gieo trồng, mở ứng dụng để xem việc mỗi ngày.');
     dang.forEach((m) => {
       const gd = B.giaiDoan(m, d), ten = tenRuong(m);
       let tt;
       if (gd.lauNam) tt = `${ten}: ${gd.g.ten.toLowerCase()}.`;
       else if (gd.chuanBi) tt = `${ten}: còn ${gd.conNgay} ngày nữa đến ngày gieo trồng.`;
-      else if (gd.xong) tt = `${ten}: đã đến lúc thu hoạch.`;
+      else if (gd.xong) tt = `${ten}: đã đến mốc thu hoạch dự kiến, cần kiểm tra tại vườn.`;
       else tt = `${ten}: ngày thứ ${gd.n}, đang ${gd.g.ten.toLowerCase()}.`;
       cau1.push(tt);
       if (gd.g && gd.g.viec && gd.g.viec.length) {
@@ -238,7 +239,7 @@
       cau1.push(`Chú ý: ${tenCL(x)} vừa phun thuốc. Chưa được thu hoạch trước ngày ${den.getDate()} tháng ${den.getMonth() + 1}.`);
     });
     const tt = docLuu(K_TT, null);
-    if (tt && B.ngayTT && B.goiYThoiTiet) {
+    if (tt && Date.now()-tt.t<24*3600000 && B.ngayTT && B.goiYThoiTiet) {
       const gy = B.goiYThoiTiet(B.ngayTT(tt), d).slice(0, 2);
       if (gy.length) cau1.push('Thời tiết: ' + gy.map((g) => `${g.td}. ${g.nd}`).join(' '));
     }
@@ -259,10 +260,10 @@
     const dang = dsRuong();
     if (!dang.length) ds.push('hn_chua_co_ruong');
     dang.forEach((m) => { const ma = maGiaiDoan(m, B.giaiDoan(m, d)); if (ma && !ds.includes(ma)) ds.push(ma); });
-    if (dangCachLy(d).length) ds.push('hn_cach_ly');
+    if (dangCachLy(d).length) ds.push('hn_nhac_doi_chieu');
     if (docLuu('banxanh_khamlai_v1', []).some((k) => !k.xong && k.ngayHen && cach(d, tuISO(k.ngayHen)) <= 0)) ds.push('hn_kham_lai');
     const tt = docLuu(K_TT, null);
-    if (tt && B.ngayTT && B.goiYThoiTiet) B.goiYThoiTiet(B.ngayTT(tt), d).slice(0, 2).forEach((g) => { if (g.ma && !ds.includes(g.ma)) ds.push(g.ma); });
+    if (tt && Date.now()-tt.t<24*3600000 && B.ngayTT && B.goiYThoiTiet) B.goiYThoiTiet(B.ngayTT(tt), d).slice(0, 2).forEach((g) => { if (g.ma && !ds.includes(g.ma)) ds.push(g.ma); });
     ds.push('hn_ket');
     return ds;
   }
@@ -364,6 +365,7 @@ Cách cài:
     return Object.keys(B.CAU_DOC).find((k) => k.startsWith('thuoc_') && (m === k || m.startsWith(k + '_'))) || null;
   }
   function maTra(x) {
+    if(!cau().daThamDinh?.()||x?.dung?.some(u=>u.choChiCuc))return ['tra_xem_nhan','chung_hoi_can_bo'];
     if (!x) return ['tra_khong_co', 'tra_xem_nhan'];
     if (x.loai === 'loai_bo') return ['tra_loai_bo'];
     const ten = maTenThuoc(x.ten), ds = ten ? [ten] : [];
@@ -372,6 +374,11 @@ Cách cài:
   }
   const nutDocTra = (x) => `<button type="button" class="tk-doc" data-tra-doc="${esc(maTra(x).join(','))}">🔊 Nghe</button>`;
   function theThuoc(x) {
+    if(!cau().daThamDinh?.()||x.dung?.some(u=>u.choChiCuc)){
+      const pending=x.loai==='loai_bo'?'Tên này đã được loại khỏi danh sách gợi ý.':'Tên có trong dữ liệu tra cứu thử nghiệm.';
+      return `<article class="tk tk-la">${nutDocTra(x)}<h3>${esc(x.ten)}</h3><p>${pending}</p>
+        <p class="tk-nhac">Chưa xác nhận cho cây và mục đích cụ thể. Bác hãy đối chiếu nhãn và hỏi cán bộ trước khi quyết định.</p></article>`;
+    }
     if (x.loai === 'loai_bo') return `<article class="tk tk-loai">${nutDocTra(x)}<h3>${esc(x.ten)}</h3><p class="tk-nhan tk-nhan-do">⛔ Không dùng: nhóm đã loại khỏi app${x.ngucanh ? ` (${esc(x.ngucanh)})` : ''}</p><p>${esc(x.lyDo)}</p><p class="tk-nhac">Hỏi cán bộ bảo vệ thực vật, khuyến nông xã trước khi mua.</p></article>`;
     const sh = x.loai === 'sinh_hoc';
     const dong = x.dung.map((u) => `<li><b>${esc(u.cay)}</b>: ${esc(u.benh)}${u.cachLy != null ? `; cách ly ${u.cachLy} ngày trước thu hoạch` : ''}
@@ -380,8 +387,8 @@ Cách cài:
     return `<article class="tk ${sh ? 'tk-sh' : 'tk-hh'}">${nutDocTra(x)}<h3>${esc(x.ten)}</h3>
       <p class="tk-nhan ${sh ? 'tk-nhan-xanh' : 'tk-nhan-vang'}">${sh ? '🌿 Thuốc sinh học: ưu tiên dùng' : '⚠️ Thuốc hóa học: chỉ dùng khi bệnh vẫn lan hoặc cán bộ khuyên'}</p>
       ${x.hc ? `<p class="tk-hc">${esc(x.hc)}</p>` : ''}
-      <p>✅ Có trong danh sách thuốc của app. Dùng cho:</p><ul>${dong}</ul>
-      <p class="tk-nguon">Nhóm đã đối chiếu với Danh mục thuốc BVTV được phép sử dụng tại Việt Nam (Thông tư 75/2025/TT-BNNMT, sửa đổi bởi Thông tư 28/2026/TT-BNNMT); đang chờ cán bộ chuyên môn thẩm định.</p></article>`;
+      <p>✅ Có trong danh sách tra cứu của ứng dụng. Dùng cho:</p><ul>${dong}</ul>
+      <p class="tk-nguon">Nhóm cung cấp thông tin tra cứu tham khảo. Hãy đối chiếu lại nhãn sản phẩm và hỏi cán bộ chuyên môn.</p></article>`;
   }
   function veKQTra() {
     const o = $('traKQ'), q = ($('traO') || {}).value || '';
@@ -389,7 +396,7 @@ Cách cài:
     if (chuan(q).length < 3) { o.innerHTML = ''; return; }
     const { kq, goiY } = tim(q);
     if (kq.length) { o.innerHTML = kq.slice(0, 6).map(theThuoc).join('') + NHAC_MUA; return; }
-    o.innerHTML = `<article class="tk tk-la">${nutDocTra(null)}<h3>❓ “${esc(q.trim())}” không có trong danh sách thuốc của app</h3>
+    o.innerHTML = `<article class="tk tk-la">${nutDocTra(null)}<h3>❓ “${esc(q.trim())}” không có trong danh sách tra cứu của ứng dụng</h3>
       <p>Danh sách của app chỉ gồm thuốc cho các bệnh app nhận diện được trên lúa, ngô, mía, cam, chanh. Không có ở đây <b>chưa chắc là thuốc cấm</b>, nhưng app chưa kiểm tra được.</p>
       <p><b>Hỏi cán bộ bảo vệ thực vật, khuyến nông xã trước khi mua.</b> Không mua thuốc không có nhãn tiếng Việt, không rõ số đăng ký.</p>
       ${goiY.length ? `<p>Có phải bác tìm: ${goiY.map((x) => `<button type="button" class="tk-chip" data-tra-chon="${esc(x.ten)}">${esc(x.ten)}</button>`).join(' ')}</p>` : ''}</article>${NHAC_MUA}`;
@@ -397,13 +404,16 @@ Cách cài:
   function veTra() {
     const man = $('man-tra'); if (!man) return;
     CHI_MUC = CHI_MUC || lapChiMuc();
+    if(!CHI_MUC&&cau().daTaiKho?.()){man.innerHTML='<p class="bd-stamp">Chưa tải được danh mục. Kiểm tra mạng và mở lại ứng dụng.</p>';return;}
     if (!CHI_MUC) { man.innerHTML = '<p class="mv-nho">Đang tải danh sách thuốc…</p>'; setTimeout(veTra, 800); return; }
-    if (man.dataset.xong) { veKQTra(); return; }
+    if (man.dataset.xong) return;
     man.dataset.xong = '1';
     const sh = CHI_MUC.thuoc.filter((x) => x.loai === 'sinh_hoc'), hh = CHI_MUC.thuoc.filter((x) => x.loai === 'hoa_hoc');
     const chip = (x) => `<button type="button" class="tk-chip" data-tra-chon="${esc(x.ten)}">${esc(x.ten)}</button>`;
     man.innerHTML = `<h1 class="tieu-de-man">Kiểm tra thuốc trước khi mua</h1>
-      <p class="phu">Gõ tên thuốc bác thấy ở cửa hàng. App cho biết thuốc có trong danh sách của app không, dùng cho cây nào, bệnh nào. Chạy được cả khi mất sóng.</p>
+      <p class="phu">Nhập ít nhất 3 ký tự để tìm tên trong danh sách đã tải.</p>
+      ${!cau().daThamDinh?.()?'<p class="bd-stamp"><b>Đang chờ thẩm định chuyên môn.</b> Kết quả chỉ giúp tra tên, chưa xác nhận công dụng, liều hoặc thời gian cách ly.</p>':''}
+      <p class="bx-audio-note" role="status"></p>
       <div class="tra-o"><label for="traO" class="an-di">Tên thuốc</label>
         <input type="search" id="traO" placeholder="Ví dụ: Prevathon, Enasin, Serenade" autocomplete="off" autocapitalize="off" spellcheck="false" list="traDS">
         <datalist id="traDS">${CHI_MUC.thuoc.map((x) => `<option value="${esc(x.ten)}">`).join('')}</datalist></div>
@@ -430,7 +440,7 @@ Cách cài:
     const dd = t.closest('[data-dd]');
     if (dd) {
       const v = dd.dataset.dd;
-      if (v === 'bat' || v === 'tat') { ghiLuu(K_DD, v === 'bat'); if (v === 'tat' && dangDoc) { speechSynthesis.cancel(); dangDoc = false; } veDeDung(); thongBao(v === 'bat' ? 'Đã bật chữ to. Bấm "Giao diện thường" để trở lại.' : 'Đã trở về giao diện thường.'); }
+      if (v === 'bat' || v === 'tat') { ghiLuu(K_DD, v === 'bat'); if(cau().dungDoc)cau().dungDoc();dangDoc=false; veDeDung(); thongBao(v === 'bat' ? 'Đã bật chữ to. Bấm "Giao diện thường" để trở lại.' : 'Đã trở về giao diện thường.'); }
       if (v === 'nghe') nghe();
       if (v === 'nho') nhoConChau();
       return;
@@ -438,13 +448,16 @@ Cách cài:
     const docTra = t.closest('[data-tra-doc]');
     if (docTra) { if (cau().docDanhSach) cau().docDanhSach(docTra.dataset.traDoc.split(',')); return; }
     const gi = t.closest('[data-dd-giong]');
-    if (gi) { if (cau().chonGiong) cau().chonGiong(gi.dataset.ddGiong); if (dangDoc && cau().dungDoc) cau().dungDoc(); veDeDung(); return; }
+    if (gi) { document.querySelectorAll('[data-giong]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.giong===gi.dataset.ddGiong))); if (cau().chonGiong) cau().chonGiong(gi.dataset.ddGiong); if (dangDoc && cau().dungDoc) cau().dungDoc(); veDeDung(); return; }
     const chon = t.closest('[data-tra-chon]');
     if (chon) { const o = $('traO'); if (o) { o.value = chon.dataset.traChon; veKQTra(); o.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
   });
 
   veDeDung();
-  setTimeout(veDeDung, 2500);   // danh sách ghi âm tải xong thì hiện nút chọn giọng tiếng Mường
+  document.addEventListener('banxanh:giong', () => {
+    if(!deDung()||!cau().coMuong?.()||document.querySelector('.dd-giong'))return;
+    document.querySelector('[data-dd="nghe"]')?.insertAdjacentHTML('afterend',nutGiong());
+  });
   window.BanXanhTienIch = { maHomNay, ngayThuDuKien, htmlBanner, htmlRuong, dongHomNay, ghiSo, veTra, timThuocHH, cauHomNay, tim: (q) => { CHI_MUC = CHI_MUC || lapChiMuc(); return tim(q); } };
   if (MV().napXong) MV().napXong.then(() => { if (MV().capNhat) MV().capNhat(); });
 })();

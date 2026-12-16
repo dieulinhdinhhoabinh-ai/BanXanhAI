@@ -1,46 +1,85 @@
-/* Bản Xanh AI – lưu các tệp trên máy để mở được khi mất sóng.
-   Trang, app.js, dieu_tri.json: ưu tiên bản mới trên mạng, mất mạng thì dùng bản đã lưu.
-   Mô hình, thư viện, phông chữ: dùng bản đã lưu. Khi thay mô hình mới, đổi số phiên bản CACHE. */
-const CACHE = 'banxanhai-v12'; // đổi số này mỗi khi thay file ghi âm, ảnh, logo
-const FONTS = ['latin', 'latin-ext', 'vietnamese'].flatMap((s) => [400, 600, 800].map((w) => `fonts/be-vietnam-pro-${s}-${w}-normal.woff2`));
-const FILES = ['./', 'index.html', 'app.js', 'dieu_tri.json', 'mua_vu.js', 'mua_vu.css', 'tien_ich.js', 'tien_ich.css', 'mua_vu.json', 'ban_tin.json', 'manifest.webmanifest', 'fonts/fonts.css', ...FONTS,
-  'vendor/tf.min.js', 'vendor/html2pdf.bundle.min.js', 'model/model.json', 'model/group1-shard1of1.bin',
-  'img/icon-64.png', 'img/icon-192.png', 'img/icon-512.png', 'img/icon-maskable-512.png', 'img/logo-ngang.png', 'img/canh-ban.jpg'];
-const NET_FIRST = /(\/|index\.html|app\.js|mua_vu\.js|mua_vu\.css|tien_ich\.js|tien_ich\.css|dieu_tri\.json|mua_vu\.json|ban_tin\.json|manifest\.webmanifest|danh_sach\.json)$/;
-
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES).then(() => luuGiongMuong(c))).then(() => self.skipWaiting()));
-});
-/* Giọng đọc ghi âm (tiếng Mường, tiếng Việt): nếu đã có file ghi âm thì lưu sẵn để nghe được khi mất sóng. Thiếu file nào thì bỏ qua. */
-function luuGiongMuong(c) {
-  return Promise.all(['muong', 'vi'].map((ngu) => fetch(`audio/${ngu}/danh_sach.json`, { cache: 'no-cache' })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => d && d.cau ? Promise.all(['danh_sach.json', ...Object.values(d.cau)].map((f) => c.add(`audio/${ngu}/${f}`).catch(() => {}))) : null)
-    .catch(() => {})));
+/* Bản Xanh AI – tăng phiên bản khi thay giao diện, tài nguyên hoặc mô hình. */
+const PREFIX='banxanhai:'+self.registration.scope+':';
+const CACHE=PREFIX+'v13-1';
+const ROOT=new URL('./',self.location.href);
+const core=['index.html','app.js','cau_hinh.js','ban_do_core.js','cong_dong.js','cong_dong.css',
+ 'mua_vu.js','mua_vu.css','tien_ich.js','tien_ich.css','dieu_tri.json','mua_vu.json','ban_tin.json','ban_do.json'];
+const extras=['manifest.webmanifest','img/icon-64.png','img/icon-192.png','img/icon-512.png',
+ 'img/icon-maskable-512.png','img/logo-ngang.png','img/canh-ban.jpg','fonts/fonts.css','vendor/tf.min.js',
+ 'vendor/html2pdf.bundle.min.js','model/model.json','model/group1-shard1of1.bin',
+ ...['latin','latin-ext','vietnamese'].flatMap(s=>[400,600,800].map(w=>`fonts/be-vietnam-pro-${s}-${w}-normal.woff2`))];
+const pathFor=s=>new URL(s,ROOT).href;
+async function store(cache,item){
+  const url=pathFor(item);
+  const res=await fetch(url,{cache:'reload'});
+  if(!res.ok||res.status===206) throw Error(item);
+  if(item.endsWith('.json'))await res.clone().json();
+  await cache.put(url,res.clone());return res;
 }
-self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-    .then(() => self.clients.claim()));
-});
-const fromCache = (req) => caches.match(req, { ignoreSearch: true });
-function networkFirst(req) {
-  const net = fetch(new Request(req.url, { cache: 'no-cache' })).then((res) => {
-    if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
-    return res;
-  });
-  const slow = new Promise((r) => setTimeout(r, 4000)).then(() => fromCache(req));
-  return Promise.race([net, slow]).then((res) => res || net).catch(() => fromCache(req).then((hit) => hit || net));
+async function prefetchAudio(cache,lang){
+  const dir='audio/'+lang+'/';
+  const list=await (await store(cache,dir+'danh_sach.json')).json();
+  const queue=Object.values(list.cau||{}).filter(f=>typeof f==='string'&&!/[\\/:]/.test(f)&&!f.includes('..'));
+  await Promise.all(Array.from({length:4},async()=>{
+    while(queue.length)try{await store(cache,dir+queue.shift());}catch(_){}
+  }));
 }
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  const url = new URL(e.request.url);
-  if (url.origin !== self.location.origin) return;
-  if (/danh_sach\.json$/.test(url.pathname)) {
-    // danh sách giọng ghi âm: chưa có hoặc đang mất sóng thì trả danh sách rỗng, không báo lỗi
-    e.respondWith(networkFirst(e.request).catch(() => new Response('{}', { headers: { 'Content-Type': 'application/json' } })));
-  } else if (NET_FIRST.test(url.pathname)) e.respondWith(networkFirst(e.request));
-  else e.respondWith(fromCache(e.request).then((hit) => hit || fetch(e.request).then((res) => {
-    if (res && res.ok && /\/audio\//.test(url.pathname)) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  await Promise.all(core.map(f=>store(cache,f)));
+  // Thiếu giọng, phông, ảnh hoặc tệp mô hình không ngăn tải phần bản đồ và mùa vụ.
+  await Promise.allSettled([...extras.map(f=>store(cache,f)),prefetchAudio(cache,'muong'),prefetchAudio(cache,'vi')]);
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)));
+  await self.clients.claim();
+})()));
+// Tệp động có thể đổi trên Pages, luôn hỏi mạng trước. Mã giao diện dùng đồng bộ theo phiên bản.
+const fresh=new Set(['ban_do.json','ban_tin.json','mua_vu.json','dieu_tri.json','cau_hinh.js','audio/vi/danh_sach.json','audio/muong/danh_sach.json']);
+async function respond(req,item){
+  const cache=await caches.open(CACHE), url=pathFor(item);
+  const saved=await cache.match(url);
+  const range=req.headers.get('Range');
+  if(range&&saved&&item.startsWith('audio/')){
+    const m=/^bytes=(\d+)-(\d*)$/.exec(range);
+    if(m){
+      const bytes=await saved.arrayBuffer(), start=Number(m[1]), end=Math.min(m[2]?Number(m[2]):bytes.byteLength-1,bytes.byteLength-1);
+      if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+bytes.byteLength}});
+      return new Response(bytes.slice(start,end+1),{status:206,headers:{
+        'Content-Type':saved.headers.get('Content-Type')||'audio/mpeg','Accept-Ranges':'bytes',
+        'Content-Length':String(end-start+1),'Content-Range':`bytes ${start}-${end}/${bytes.byteLength}`}});
+    }
+  }
+  if(saved&&!fresh.has(item))return saved;
+  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),saved?5000:30000);
+  try{
+    const res=await fetch(req,{cache:'no-cache',signal:ctrl.signal});
+    if(!res.ok){if(saved)throw Error('Chưa tải được');return res;}
+    if(res.status===200&&!range){
+      if(item.endsWith('.json'))await res.clone().json();
+      try{await cache.put(url,res.clone());}catch(_){}
+    }
     return res;
-  })));
+  }catch(err){
+    if(saved){
+      if(item==='ban_do.json'){
+        const headers=new Headers(saved.headers);headers.set('X-BX-Source','cached');
+        return new Response(saved.body,{headers});
+      }
+      return saved;
+    }
+    if(item.endsWith('/danh_sach.json'))return new Response('{}',{headers:{'Content-Type':'application/json'}});
+    return new Response('Chưa có bản lưu trên máy.',{status:503});
+  }finally{clearTimeout(timeout);}
+}
+self.addEventListener('fetch',event=>{
+  const req=event.request;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url);
+  if(url.origin!==ROOT.origin||!url.pathname.startsWith(ROOT.pathname))return;
+  const item=url.pathname.slice(ROOT.pathname.length)||'index.html';
+  if(!core.includes(item)&&!extras.includes(item)&&!item.startsWith('audio/')&&!item.startsWith('model/'))return;
+  event.respondWith(respond(req,item));
 });

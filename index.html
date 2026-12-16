@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Bản Xanh AI – Chẩn đoán bệnh cây trồng, điều trị an toàn, tiết kiệm</title>
-<meta name="description" content="Bản Xanh AI: chụp một tấm ảnh lá là biết cây bị bệnh gì và nên xử lý thế nào cho an toàn, tiết kiệm. Chạy ngay trên điện thoại, dùng được khi mất sóng.">
+<title>BẢN XANH AI – Ứng dụng trí tuệ nhân tạo chẩn đoán bệnh cây trồng, điều trị an toàn, tiết kiệm</title>
+<meta name="description" content="Bản Xanh AI – Hiểu cây – Giảm chi phí – Xanh bản làng. Hỗ trợ nhận biết dấu hiệu trên 5 cây trồng, theo dõi mùa vụ và xem bản đồ sức khỏe cây trồng tại Lạc Lương.">
 <meta name="theme-color" content="#1F4D2B">
 <link rel="icon" type="image/png" href="img/icon-64.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
@@ -478,17 +478,18 @@ nav.duoi button:not([aria-current="page"]):hover{background:#E0F0E4;color:var(--
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.dau,nav.duoi,.hanh-dong{display:none}}
 </style>
-<link rel="stylesheet" href="mua_vu.css?v=20261215-2">
-<link rel="stylesheet" href="tien_ich.css?v=20261215-2">
+<link rel="stylesheet" href="mua_vu.css?v=13">
+<link rel="stylesheet" href="tien_ich.css?v=13">
+<link rel="stylesheet" href="cong_dong.css?v=13">
 </head>
 <body>
 <div class="khung">
 <header class="dau">
   <div class="dau-trong">
-    <img src="img/icon-192.png" alt="">
+    <img src="img/icon-192.png" alt="" onerror="this.hidden=true">
     <div>
       <div class="ten-app">Bản Xanh<span>AI</span></div>
-      <div class="khau-hieu">Biết đúng bệnh – Phun đúng liều</div>
+      <div class="khau-hieu">Hiểu cây – Giảm chi phí – Xanh bản làng</div>
     </div>
   </div>
   <div class="tho-cam" aria-hidden="true"></div>
@@ -538,7 +539,7 @@ nav.duoi button:not([aria-current="page"]):hover{background:#E0F0E4;color:var(--
         <li data-cay="lua">Lúa: chụp <b>lá hoặc thân</b></li>
         <li data-cay="ngo mia">Ngô &amp; Mía: chụp <b>lá</b></li>
       </ul>
-      <p class="hd-ghi">Chụp gần, rõ vết bệnh, đủ sáng. 🔒 Ảnh không gửi lên mạng.</p>
+      <p class="hd-ghi">Chụp gần, rõ vết bệnh, đủ sáng. 🔒 Ứng dụng không tự gửi ảnh.</p>
     </div>
     <div class="lich-su" id="lichSu"></div>
     </div>
@@ -550,6 +551,8 @@ nav.duoi button:not([aria-current="page"]):hover{background:#E0F0E4;color:var(--
   <!-- ================= MÙA VỤ (mua_vu.js) ================= -->
   <section class="man" id="man-mua" aria-label="Mùa vụ"></section>
 
+  <section class="man" id="man-bando" aria-label="Bản đồ sức khỏe cây trồng"></section>
+
   <!-- ================= KIỂM TRA THUỐC (tien_ich.js) ================= -->
   <section class="man" id="man-tra" aria-label="Kiểm tra thuốc"></section>
 
@@ -559,7 +562,7 @@ nav.duoi button:not([aria-current="page"]):hover{background:#E0F0E4;color:var(--
     <div id="soNoiDung" hidden>
     <h1 class="tieu-de-man">Sổ vườn</h1>
     <p class="goi-dang-dung" id="soGoi"></p>
-    <p class="phu">Ghi lại mỗi lần xử lý để biết mình đã bớt được bao nhiêu thuốc và tiền. Sổ chỉ lưu trên điện thoại này.</p>
+    <p class="phu">Ghi mỗi lần xử lý để theo dõi số bình và chi phí thực tế. Sổ chỉ lưu trên điện thoại này.</p>
     <div class="so-lieu" id="soLieu"></div>
 
     <form class="form-so" id="formSo">
@@ -599,6 +602,8 @@ nav.duoi button:not([aria-current="page"]):hover{background:#E0F0E4;color:var(--
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21c-5-3-7-7-7-11 3-1 6 0 7 2 1-2 4-3 7-2 0 4-2 8-7 11z"/><path d="M12 12v9"/></svg>Khám cây</button></li>
     <li><button type="button" data-man="man-mua">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke-linecap="round"/><path d="M12 17.5c-2-1-2.6-2.6-2.4-4 1.2-.3 2.1.2 2.4 1 .3-.8 1.2-1.3 2.4-1 .2 1.4-.4 3-2.4 4z"/></svg>Mùa vụ</button></li>
+    <li><button type="button" data-man="man-bando">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="m2 5 6-3 8 3 6-3v17l-6 3-8-3-6 3zM8 2v17M16 5v17"/></svg>Bản đồ</button></li>
     <li><button type="button" data-man="man-tra">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h5M10 3v3.5L6.5 11v8.5A1.5 1.5 0 0 0 8 21h5"/><path d="M13 3v3.5l1.5 2"/><circle cx="17" cy="15" r="3.2"/><path d="m19.4 17.4 2.1 2.1"/></svg>Tra thuốc</button></li>
     <li><button type="button" data-man="man-so">
@@ -608,10 +613,13 @@ nav.duoi button:not([aria-current="page"]):hover{background:#E0F0E4;color:var(--
 </div>
 <div class="thong-bao" id="thongBao" role="status"></div>
 
-<script src="vendor/tf.min.js"></script>
+<script src="cau_hinh.js?v=13"></script>
+<script src="ban_do_core.js?v=13"></script>
+<script src="vendor/tf.min.js" async></script>
 <script src="vendor/html2pdf.bundle.min.js" defer></script>
-<script src="app.js?v=20261215-38"></script>
-<script src="mua_vu.js?v=20261215-4"></script>
-<script src="tien_ich.js?v=20261215-2"></script>
+<script src="app.js?v=13"></script>
+<script src="mua_vu.js?v=13"></script>
+<script src="tien_ich.js?v=13"></script>
+<script src="cong_dong.js?v=13"></script>
 </body>
 </html>

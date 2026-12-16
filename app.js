@@ -46,6 +46,11 @@
     document.querySelectorAll('nav.duoi button').forEach((b) => {
       if (b.dataset.man === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
+    dungDoc();
+    if (id === 'man-bando') {
+      if(window.BanXanhBanDo) window.BanXanhBanDo.ve();
+      else $('man-bando').innerHTML='<p class="bd-stamp">Chưa tải được bản đồ. Hãy mở lại khi có mạng.</p>';
+    }
     if (id === 'man-so') veSo();
     if (id === 'man-mua' && window.BanXanhMuaVu) window.BanXanhMuaVu.ve();
     if (id === 'man-tra' && window.BanXanhTienIch) window.BanXanhTienIch.veTra();
@@ -54,32 +59,56 @@
   document.querySelectorAll('nav.duoi button').forEach((b) => b.addEventListener('click', () => moMan(b.dataset.man)));
 
   // ================== NẠP MÔ HÌNH + KHO TRI THỨC ==================
-  let moHinh = null, kho = {}, dangXuLy = false;
+  let moHinh = null, kho = {}, dangXuLy = false, daTaiKho = false;
+  // Chỉ mở nội dung đã có phiếu xác nhận cho đúng phiên bản trong kho dữ liệu.
+  function daThamDinh() {
+    const info = kho._thong_tin, x = info && info.tham_dinh;
+    return !!(x && x.da_duyet === true && typeof x.so_phieu === 'string' && x.so_phieu.trim()
+      && x.phien_ban === info.phien_ban && window.BXData?.valid(x.ngay) && x.ngay <= window.BXData.dateVN());
+  }
+  function canKiemTra(lan) {
+    return !!lan.khongKhop || !Number.isFinite(lan.tinCay) || lan.tinCay < NGUONG_CAO || lan.muc !== 'CAO' || !!lan.loiAnh?.length;
+  }
 
   function trangThai(chu, loai) {
     $('trangThaiChu').textContent = chu;
     $('trangThai').classList.toggle('loi', loai === 'loi');
   }
   function batNutChup(bat) {
+    ['anhChup', 'anhChon'].forEach(id => { $(id).disabled = !bat; });
     ['nutChup', 'nutChon'].forEach((id) => $(id).setAttribute('aria-disabled', bat ? 'false' : 'true'));
   }
 
   async function napTatCa() {
-    try { kho = await (await fetch('dieu_tri.json', { cache: 'no-cache' })).json(); }
+    try { const d = await (await fetch('dieu_tri.json', { cache: 'no-cache' })).json(); if(d && typeof d==='object')kho=d; }
     catch (e) { console.warn('Không đọc được dieu_tri.json', e); }
+    daTaiKho = true;
     napDanhSachThuoc();
     veLichSu();          // vẽ lại lịch sử khi đã có tên bệnh tiếng Việt
 
+    if (!CAC_LOP.every(n => kho?.[n]?.ten)) throw Error('Thiếu dữ liệu nhận diện');
+    if (!window.tf) {
+      const script = document.querySelector('script[src="vendor/tf.min.js"]');
+      await new Promise((resolve, reject) => {
+        if (!script) return reject(Error('Chưa có thư viện AI'));
+        const done = () => { clearTimeout(t); window.tf ? resolve() : reject(Error('Thiếu thư viện AI')); };
+        const t = setTimeout(done, 15000);
+        script.addEventListener('load',done,{once:true});
+        script.addEventListener('error',done,{once:true});
+        if (window.tf || document.readyState === 'complete') done();
+        else window.addEventListener('load',done,{once:true});
+      });
+    }
     await tf.ready();
     try {
       moHinh = await tf.loadLayersModel(MODEL_CACHE);
     } catch (e) {
-      trangThai('Đang tải AI lần đầu (khoảng 10 MB). Lần sau mất sóng vẫn dùng được.');
+      trangThai('Đang tải AI lần đầu (khoảng 10 MB). Giữ kết nối cho đến khi tải xong.');
       moHinh = await tf.loadLayersModel(MODEL_URL, { onProgress: (p) => { $('thanhTai').style.width = Math.round(p * 100) + '%'; } });
       try { await moHinh.save(MODEL_CACHE); } catch (e2) { console.warn('Không lưu được mô hình', e2); }
     }
     tf.tidy(() => moHinh.predict(tf.zeros([1, INPUT_SIZE, INPUT_SIZE, 3])).dataSync());
-    trangThai('AI đã sẵn sàng, dùng được cả khi mất sóng.');
+    trangThai('AI đã sẵn sàng trên máy này.');
     $('thanhTai').parentElement.style.display = 'none';
     setTimeout(() => { $('trangThai').style.display = 'none'; }, 1800);
     batNutChup(true);
@@ -200,6 +229,7 @@
     if (!moHinh) { thongBao('AI chưa tải xong, chờ vài giây rồi thử lại.'); return; }
     if (!/^image\//.test(file.type || 'image/')) { veLoi('Tệp đã chọn không phải ảnh. Hãy chọn ảnh JPG hoặc PNG.'); return; }
     dangXuLy = true; batNutChup(false);
+    dungDoc();
     const kq = $('ketQua');
     kq.innerHTML = '<div class="dang-xem"><div class="vong"></div>AI đang xem ảnh…</div>';
     kq.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -210,12 +240,13 @@
       const px = anhThanhSo(src);
       const chatLuong = kiemTraAnh(px);
       const xs = duDoan(px);
+      if (xs.length !== CAC_LOP.length || xs.some(n=>!Number.isFinite(n)||n<0||n>1)) throw Error('Dữ liệu AI chưa hợp lệ');
       if (!laAnhCay(px, xs).la) {
         const anh = anhNho(src, 640); if (src.close) src.close();
         veKhongPhaiCay(anh);
         return;
       }
-      const cay = document.querySelector('input[name=cay]:checked').value;
+      const cay = document.body.classList.contains('de-dung') ? 'tatca' : document.querySelector('input[name=cay]:checked').value;
       const pt = phanTich(xs, cay);
       const muc = pt.muc;   // mức chỉ dựa vào % của AI; lỗi ảnh (tối, chói, mờ) hiện thành khung nhắc riêng
       const lan = {
@@ -225,9 +256,13 @@
       };
       if (src.close) src.close();
       const ls = docLuu(KHOA_LICH_SU, []); ls.push(lan);
-      while (ls.length > LICH_SU_TOI_DA || (ls.length && !ghiLuu(KHOA_LICH_SU, ls))) ls.shift();
+      while (ls.length > LICH_SU_TOI_DA || (ls.length && !ghiLuu(KHOA_LICH_SU, ls))) {
+        const dropped=ls.shift();
+        try { localStorage.removeItem('bx_consent_'+dropped.id); } catch (_) {}
+      }
+      if(!ls.length)thongBao('Máy chưa lưu được lịch sử. Hãy tải PDF nếu muốn giữ kết quả.');
       const dem = docLuu(KHOA_DEM, { kham: 0, khoe: 0 });
-      dem.kham++; if (kho[lan.nhan] && kho[lan.nhan].loai === 'khoe' && lan.muc !== 'THAP') dem.khoe++;
+      dem.kham++; if (kho[lan.nhan] && kho[lan.nhan].loai === 'khoe' && !canKiemTra(lan)) dem.khoe++;
       ghiLuu(KHOA_DEM, dem);
       veKetQua(lan); veLichSu();
       // mục Mùa vụ: đếm lần khám của ruộng đang theo dõi, so ảnh trước/sau nếu có hẹn khám lại
@@ -305,7 +340,7 @@
     const e = kho[lan.nhan] || { ten: lan.nhan, loai: 'benh' };
     const pt = Math.floor(lan.tinCay * 100);
     const chuaNhanRa = !!lan.khongKhop || lan.tinCay < 0.4;
-    const quaThap = chuaNhanRa && lan.tinCay < 0.2;   // dưới 20%: không gợi ý tên bệnh để tránh gây hoang mang
+    const quaThap = !!lan.khongKhop || chuaNhanRa && lan.tinCay < 0.2;   // dưới 20%: không gợi ý tên bệnh để tránh gây hoang mang
     const tenMuc = { CAO: 'mức cao', TB: 'mức trung bình', THAP: 'mức thấp' }[lan.muc];
     const baoTruoc = [];
     if (lan.khongKhop) baoTruoc.push(`<div class="bao do"><strong>Ảnh không giống cây ${esc(lan.khongKhop.cayDaChon.toLowerCase())}</strong>AI thấy ảnh giống ${esc(lan.khongKhop.giongCay.toLowerCase())} hơn (${esc(lan.khongKhop.ten)}). Kiểm tra lại đã chọn đúng cây chưa, hoặc chụp lại ảnh.</div>`);
@@ -313,7 +348,7 @@
     if (lan.tinCay < 0.4 && !lan.khongKhop) baoTruoc.push('<div class="bao do"><strong>AI chưa nhận ra bệnh trên ảnh này</strong>Chụp lại đúng bộ phận (cam: thân cây; chanh: lá hoặc quả; lúa: lá hoặc thân; ngô, mía: lá), chụp gần chỗ có vết bệnh, không chụp cả khóm cây.</div>');
     else if (lan.muc === 'THAP' && !lan.khongKhop) baoTruoc.push('<div class="bao do"><strong>AI chưa chắc chắn</strong>Chụp lại ảnh rõ hơn ở góc khác, hoặc hỏi cán bộ kỹ thuật trước khi dùng thuốc.</div>');
     else if (lan.muc === 'TB') baoTruoc.push('<div class="bao vang"><strong>Nên kiểm tra thêm</strong>Chụp thêm 1–2 ảnh ở lá khác để chắc chắn trước khi dùng thuốc.</div>');
-    if (e.loai === 'khoe' && lan.muc !== 'THAP') baoTruoc.push(`<div class="bao xanh"><strong>Cây khỏe, chưa cần phun thuốc</strong>${esc(e.loi_khuyen || 'Tiếp tục chăm sóc và thăm đồng thường xuyên.')}</div>`);
+    if (e.loai === 'khoe' && !canKiemTra(lan)) baoTruoc.push('<div class="bao xanh"><strong>Ảnh chưa cho thấy dấu hiệu rõ ràng</strong>Tiếp tục quan sát cả cây. Nếu thấy bất thường, hãy nhờ cán bộ kiểm tra.</div>');
 
     const khac = lan.top3 && lan.top3.length
       ? `<div class="top3"><p class="top3-td">3 khả năng AI đưa ra</p><ol>${lan.top3.map((k) => `<li><span class="ten">${esc(tenLop(k.nhan))}</span><span class="vach"><i style="width:${Math.max(k.p * 100, 1).toFixed(1)}%"></i></span><b>${phanTram(k.p)}</b></li>`).join('')}</ol></div>`
@@ -327,12 +362,12 @@
         <img src="${lan.anh}" alt="Ảnh cây vừa khám">
         <div>
           ${quaThap ? '' : `<p class="kq-cay">${esc(TEN_CAY[CAY_CUA_LOP(lan.nhan)])}</p>`}
-          ${chuaNhanRa ? `<h2>Chưa nhận ra chắc chắn</h2>${quaThap ? '' : `<p class="co-the">Có thể là: ${esc(e.ten)}</p>`}` : `<h2>${esc(e.ten)}</h2>`}
+          ${chuaNhanRa ? `<h2>Chưa nhận ra chắc chắn</h2>${quaThap ? '' : `<p class="co-the">Có thể là: ${esc(e.ten)}</p>`}` : `<h2>Gợi ý từ ảnh · ${esc(e.ten)}</h2>`}
           <p class="gio-kham">🕒 Khám lúc ${esc(gioKham(lan.t, true))}</p>
         </div>
         <div class="thanh-tin">
-          <p class="muc-chu">AI chắc chắn ${pt}%, ${tenMuc}</p>
-          <div class="do-tin" role="img" aria-label="Độ chắc chắn ${pt}%">
+          <p class="muc-chu">Điểm AI ${pt}% · ${tenMuc}</p>
+          <div class="do-tin" role="img" aria-label="Điểm mô hình ${pt}%">
             <div class="phu" style="left:${pt}%"></div>
             <div class="moc" style="left:60%"></div><div class="moc" style="left:80%"></div>
             <span class="kim" style="left:${Math.min(Math.max(pt, 2), 98)}%"></span>
@@ -341,15 +376,16 @@
         </div>
       </div>
       <div class="kq-than">
+        <p class="bd-note">Điểm AI thể hiện mức khớp của ảnh với mẫu đã học. Đây là gợi ý ban đầu, chưa phải kết luận chuyên môn.</p>
         ${baoTruoc.join('')}
-        ${khac}
+        ${quaThap?'':khac}
         ${nutChonGiong()}
         <div class="hanh-dong">
           <button type="button" class="nut nut-nho" data-hd="doc">${ICON.loa}Đọc to</button>
           <button type="button" class="nut nut-nho" data-hd="so">${ICON.so}Ghi sổ</button>
           <button type="button" class="nut nut-nho" data-hd="pdf">${ICON.pdf}Lưu PDF</button>
         </div>
-        ${e.loai === 'khoe' ? '' : `<div class="moi-tu-van ${lan.muc === 'THAP' ? 'noi' : ''}"><span><b>Chưa yên tâm?</b> Gửi báo cáo cho cán bộ kỹ thuật xem trực tiếp, 80.000 đ/ca (gói Plus giảm 20%).</span><button type="button" class="nut nut-nho" data-hd="tuvan">Hỏi chuyên gia</button></div>`}
+        ${e.loai === 'khoe' ? '' : `<div class="moi-tu-van ${lan.muc === 'THAP' ? 'noi' : ''}"><span><b>Chưa yên tâm?</b> Gửi báo cáo cho cán bộ kỹ thuật xem trực tiếp, giá dự kiến ${tienVN(giaTuVanHienTai())}/ca.</span><button type="button" class="nut nut-nho" data-hd="tuvan">Hỏi chuyên gia</button></div>`}
         ${e.loai === 'khoe' || quaThap ? '' : (chuaNhanRa
           ? `<details class="tham-khao-them"><summary>Xem hướng dẫn cho “${esc(e.ten)}” để tham khảo</summary>${veChiTiet(e, lan)}</details>`
           : veChiTiet(e, lan))}
@@ -367,6 +403,10 @@
     if (e.canh_bao) h += `<div class="bao do" style="margin-top:12px"><strong>${esc(e.canh_bao.tieu_de)}</strong>${esc(e.canh_bao.noi_dung)}</div>`;
     if (e.de_nham) h += `<div class="bao vang" style="margin-top:12px"><strong>${esc(e.de_nham.tieu_de)}</strong>${esc(e.de_nham.noi_dung)}</div>`;
 
+    if (!daThamDinh() || canKiemTra(lan)) {
+      const lyDo = !daThamDinh() ? 'Kho hướng dẫn đang chờ thẩm định chuyên môn.' : 'Ảnh hoặc kết quả cần được kiểm tra thêm.';
+      return h + `<div class="bd-stamp"><strong>${lyDo}</strong> Tạm ẩn thuốc và liều lượng. Bác có thể chụp thêm ảnh rõ hoặc gửi riêng cho cán bộ để đối chiếu.</div>`;
+    }
     h += `<section class="bac-thang"><h3>Xử lý theo 3 bậc</h3><p>Làm từ bậc 1. Chỉ lên bậc trên khi bệnh vẫn lan.</p>`;
     // Bậc 1
     h += `<div class="bac bac-1"><h4><b>1</b>Làm ngay, không cần thuốc</h4><ul>${(e.bac1_canh_tac || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
@@ -388,10 +428,6 @@
     if (!thuoc.length) {
       h += `<div class="bac bac-3"><h4><b>3</b>Thuốc hóa học</h4><p>${coSinhHoc || e.phan_bon ? '' : 'Bệnh này cũng chưa có thuốc hóa học được đăng ký trên cây này. '}Không tự ý dùng thuốc của cây khác; làm kỹ bậc 1 và báo cán bộ BVTV khi bệnh lan rộng.</p>`;
       (e.luu_y || []).forEach((x) => { h += `<p class="ghi">${esc(x)}</p>`; });
-    } else if (lan.muc === 'THAP') {
-      h += `<div class="bac bac-3"><h4><b>3</b>Thuốc hóa học</h4><div class="khoa" data-khoa><p>AI chưa chắc chắn nên chưa hiện liều thuốc hóa học, tránh phun nhầm. Hãy làm bậc 1, chụp lại ảnh rõ hơn hoặc hỏi cán bộ kỹ thuật.</p>
-            <button type="button" class="nut" data-hd="mokhoa">Tôi đã hỏi cán bộ, cho xem để tham khảo</button></div>
-            <div data-thuoc hidden></div>`;
     } else if (coSinhHoc) {
       // Có thuốc sinh học: thuốc hóa học thu gọn, chỉ mở khi bậc 1, 2 không xử lý được
       h += `<div class="bac bac-3"><h4><b>3</b>Thuốc hóa học: chỉ khi bậc 1, 2 không xử lý được</h4><div class="khoa" data-khoa><p>Làm bậc 1 và dùng thuốc sinh học ở bậc 2 trước. Sau 5 – 7 ngày, nếu bệnh vẫn lan (không xử lý được) thì mới dùng thuốc hóa học, và hỏi cán bộ trước khi phun.</p>
@@ -407,6 +443,7 @@
   }
 
   function veThuoc(vung, e, lan) {
+    if(!daThamDinh() || canKiemTra(lan)) return;
     const coLoc = !!e.phan_biet;
     vung.innerHTML = `
       ${coLoc ? `<p style="font-weight:700">${esc(e.phan_biet.tieu_de)}</p>
@@ -429,7 +466,7 @@
       const ngayThu = $(`th-${lan.id}`).value;
       const conNgay = ngayThu ? Math.ceil((new Date(ngayThu) - new Date(homNay())) / 86400000) : null;
       const loc = coLoc ? (vung.querySelector('[data-loc][aria-pressed="true"]') || {}).dataset?.loc : '';
-      const ds = (e.bac3_thuoc || []).filter((t) => !loc || (t.dung_cho || []).includes(loc))
+      const ds = (e.bac3_thuoc || []).filter((t) => !t.cho_chi_cuc && (!loc || (t.dung_cho || []).includes(loc)))
         .sort((a, b) => (a.cho_chi_cuc ? 1 : 0) - (b.cho_chi_cuc ? 1 : 0));   // thuốc đang đề nghị bỏ xếp cuối
       vung.querySelector('[data-ds]').innerHTML = ds.map((t) => {
         const p = tinhPha(t, m2), dong = [];
@@ -454,7 +491,7 @@
           ${t.ghi_chu ? `<p class="ghi">${esc(t.ghi_chu)}</p>` : ''}
           ${t.cho_chi_cuc ? `<p class="ghi" style="color:var(--do);font-weight:700">Chờ Chi cục ý kiến: ${esc(t.cho_chi_cuc)}</p>` : ''}
           ${t.nguon ? `<p class="nguon"><a href="${esc(t.nguon)}" target="_blank" rel="noopener">Nguồn đăng ký thuốc</a></p>` : ''}
-          ${t.cach_ly_ngay != null ? `<button type="button" class="nut nut-nho nut-phun" data-phun="${esc(t.ten)}" data-cl="${t.cach_ly_ngay}" data-nhan="${esc(lan.nhan)}">📅 Tôi đã phun thuốc này: tính ngày được thu hoạch</button><div data-phun-o></div>` : ''}</div>`;
+          ${t.cach_ly_ngay != null ? `<button type="button" class="nut nut-nho nut-phun" data-phun="${esc(t.ten)}" data-cl="${t.cach_ly_ngay}" data-nhan="${esc(lan.nhan)}">📅 Ghi lần phun để nhắc kiểm tra cách ly</button><div data-phun-o></div>` : ''}</div>`;
       }).join('') || '<p class="ghi">Chọn đúng loại bệnh ở trên để xem thuốc phù hợp.</p>';
     };
     // lấy sẵn ngày dự kiến thu hoạch từ mục Mùa vụ (nếu bà con đang theo dõi ruộng, vườn cây này)
@@ -486,13 +523,14 @@
           return;
         }
         ghiLuu(KHOA_GIONG, g.dataset.giong);
+        document.querySelectorAll('[data-dd-giong]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.ddGiong===g.dataset.giong)));
         box.querySelectorAll('[data-giong]').forEach((x) => x.setAttribute('aria-pressed', String(x === g)));
         dungDoc(); docTo(lan, e);
         return;
       }
       const b = ev.target.closest('[data-hd]'); if (!b) return;
       const hd = b.dataset.hd;
-      if (hd === 'mokhoa') { box.querySelector('[data-khoa]').remove(); vung.hidden = false; veThuoc(vung, e, lan); }
+      if (hd === 'mokhoa' && daThamDinh() && !canKiemTra(lan) && vung) { box.querySelector('[data-khoa]').remove(); vung.hidden = false; veThuoc(vung, e, lan); }
       if (hd === 'doc') docTo(lan, e);
       if (hd === 'so') moSoTuKetQua(lan, e);
       if (hd === 'pdf') taiBaoCao(lan, e);
@@ -514,7 +552,10 @@
       .then((d) => {
         if (!d || !d.cau || !Object.keys(d.cau).length) return;
         amThanh[ngu] = {};
-        Object.entries(d.cau).forEach(([ma, tep]) => { amThanh[ngu][ma] = `audio/${ngu}/${tep}`; });
+        Object.entries(d.cau).forEach(([ma, tep]) => {
+          if (typeof tep==='string' && !/[\\/:]/.test(tep) && !tep.includes('..')) amThanh[ngu][ma] = `audio/${ngu}/${tep}`;
+        });
+        document.dispatchEvent(new CustomEvent('banxanh:giong'));
       })
       .catch(() => {});
   });
@@ -524,7 +565,7 @@
     const g = giongDangChon();
     return `<div class="chon-giong" data-cho-giong role="group" aria-label="Giọng đọc"><span>Giọng đọc:</span>
       <button type="button" data-giong="vi" aria-pressed="${g !== 'muong'}">Tiếng Việt</button>
-      <button type="button" data-giong="muong" aria-pressed="${g === 'muong'}">Tiếng Mường</button></div>`;
+      <button type="button" data-giong="muong" aria-pressed="${g === 'muong'}">Tiếng Mường</button></div><p role="status" class="bx-audio-note"></p>`;
   }
   /* Kịch bản đọc: mỗi mã là một câu trong bảng câu thu âm. Giọng điện thoại đọc đúng các câu này,
      ghi âm của nhóm (tiếng Việt, tiếng Mường) phát theo đúng thứ tự này. Đọc tên thuốc, không đọc liều và con số. */
@@ -584,10 +625,10 @@
     // ---- câu thêm ngày 15/12/2026: ưu tiên sinh học, việc hôm nay, mùa vụ, thời tiết, tra thuốc ----
     "chung_sinh_hoc_truoc": "Dùng thuốc sinh học trước. Sau năm đến bảy ngày mà bệnh vẫn lan, hỏi cán bộ rồi mới dùng thuốc hóa học.",
     "chung_chua_sinh_hoc": "Bệnh này chưa có thuốc sinh học.",
-    "chung_ghi_phun": "Phun thuốc hóa học xong, bấm nút Tôi đã phun thuốc này để app tính ngày được thu hoạch.",
+    "chung_ghi_phun": "Phun thuốc hóa học xong, bấm nút Tôi đã phun thuốc này để app nhắc kiểm tra lại thời gian cách ly.",
     "hn_mo_dau": "Việc hôm nay ở ruộng, vườn nhà mình.",
     "hn_chua_co_ruong": "Bà con chưa thêm ruộng, vườn nào để theo dõi. Bấm mục Mùa vụ ở dưới, chọn cây và ngày gieo trồng, app sẽ nhắc việc mỗi ngày.",
-    "hn_cach_ly": "Chú ý: có ruộng, vườn vừa phun thuốc hóa học, đang trong thời gian cách ly. Chưa thu hoạch để ăn hoặc bán. Ngày được thu hoạch ghi trên màn hình.",
+    "hn_nhac_doi_chieu": "Sổ có ghi nhận ruộng, vườn đang trong thời gian cách ly. Các mốc trên màn hình chỉ để nhắc kiểm tra. Hãy đối chiếu nhãn và hỏi cán bộ trước khi thu hoạch.",
     "hn_kham_lai": "Có cây đến hạn khám lại. Chụp lại ảnh cây đó để xem bệnh đã đỡ chưa.",
     "hn_ket": "Thấy cây có vết bệnh lạ thì bấm nút Chụp ảnh cây để khám.",
     "mv_lua_chuan_bi": "Ruộng lúa sắp đến ngày cấy. Việc cần làm: chọn giống theo khuyến cáo của xã, làm mạ; làm đất kỹ, bón lót theo hướng dẫn. Trời rét đậm thì chưa gieo, chưa cấy.",
@@ -621,7 +662,6 @@
     "mv_chanh_loc_thu": "Vườn chanh đang ra lộc thu, nuôi quả cuối vụ. Việc cần làm: bón thúc theo hướng dẫn; tưới khi hanh khô; xem rầy chổng cánh trên lộc thu.",
     "mv_xong": "Ruộng đã qua ngày thu hoạch dự kiến. Thu hoạch xong thì bấm nút Kết thúc vụ để xem tổng kết.",
     "tt_mua": "Mấy ngày tới có mưa. Chưa nên phun thuốc, bón phân lá, vì mưa dễ rửa trôi.",
-    "tt_phun_duoc": "Mấy ngày tới có ngày ít mưa, gió nhẹ, phù hợp nếu cần phun thuốc. Phun lúc sáng sớm hoặc chiều mát, mặc đồ bảo hộ.",
     "tt_gio": "Sắp có gió mạnh. Không phun thuốc khi gió to.",
     "tt_ret_lua": "Trời rét. Không gieo, không cấy khi rét đậm. Che nilon cho mạ; ruộng mới cấy thì giữ nước để giữ ấm gốc lúa.",
     "tt_ret": "Trời rét. Giữ ấm cho mạ, cây con; chưa gieo trồng trong những ngày rét đậm.",
@@ -688,6 +728,8 @@
   function chuoiMuong(lan, e) {
     if (lan.khongKhop) return ['anh_khong_khop'];
     if (lan.tinCay < 0.4) return ['chua_nhan_ra'];
+    if (canKiemTra(lan)) return ['chung_mo_dau', lan.muc==='TB'&&!lan.loiAnh?.length?'muc_tb':'muc_thap','chung_hoi_can_bo'];
+    if (!daThamDinh()) return ['chung_mo_dau',lan.nhan+'_ten','chung_hoi_can_bo'];
     const ds = ['chung_mo_dau', lan.nhan + '_ten', { CAO: 'muc_cao', TB: 'muc_tb', THAP: 'muc_thap' }[lan.muc]];
     if (e.loai === 'khoe') { if (lan.muc !== 'THAP') ds.push('chung_khoe'); return ds; }
     if (e.canh_bao) ds.push('canh_bao_vang_la'); else if (e.de_nham) ds.push('chung_de_nham');
@@ -696,7 +738,7 @@
     // ưu tiên sinh học: có thuốc sinh học thì không đọc tên thuốc hóa học
     const hoaHoc = lan.muc !== 'THAP' && !sinhHoc.length ? (e.bac3_thuoc || []).filter((t) => !t.cho_chi_cuc).map((t) => maThuoc(t.ten)) : [];
     if (sinhHoc.length) ds.push('chung_thuoc_sinh_hoc', ...sinhHoc, 'chung_sinh_hoc_truoc');
-    if (hoaHoc.length) ds.push('chung_chua_sinh_hoc', 'chung_thuoc_hoa_hoc', ...hoaHoc, 'chung_lieu', 'chung_cach_ly', 'chung_ghi_phun');
+    if (hoaHoc.length) ds.push('chung_chua_sinh_hoc', 'chung_thuoc_hoa_hoc', ...hoaHoc, 'chung_lieu', 'chung_cach_ly');
     if (!sinhHoc.length && !(e.bac3_thuoc || []).length && !e.phan_bon) ds.push('chung_chua_co_thuoc');
     if (sinhHoc.length || hoaHoc.length) ds.push('chung_thoi_tiet', 'chung_bao_ho');
     if (sinhHoc.length || (e.bac3_thuoc || []).length) ds.push('chung_hoi_can_bo', 'chung_tre_em');
@@ -729,38 +771,54 @@
     const viec = ds.map((ma) => {
       const rieng = amThanh[ngu] && amThanh[ngu][ma];
       const tep = rieng || (amThanh.vi && amThanh.vi[ma]);
-      if (ngu === 'muong' && !laThuoc(ma) && !rieng) thieuMuong++;
-      if (tep) return { tep };
+      if (ngu === 'muong' && !rieng) thieuMuong++;
+      if (tep) return { tep, ma };
       if (coMay && CAU_DOC[ma]) { docMay++; return { noi: chuMay(ma) }; }
       return null;
     }).filter(Boolean);
     const ket = () => { if (khiXong) { const f = khiXong; khiXong = null; f(); } };
-    if (!viec.length) { thongBao('Điện thoại này chưa đọc to được. Bà con xem chữ trên màn hình.'); ket(); return false; }
-    if (thieuMuong) thongBao('Một vài câu chưa có giọng tiếng Mường nên được đọc bằng tiếng Việt.');
+    if (!viec.length) { document.querySelectorAll('.man.hien .bx-audio-note').forEach(n=>{n.textContent='Chưa có bản thu phù hợp và máy chưa có giọng đọc. Bác xem nội dung bằng chữ.';});thongBao('Điện thoại này chưa đọc to được. Bà con xem chữ trên màn hình.'); ket(); return false; }
+    const note = msg => document.querySelectorAll('.man.hien .bx-audio-note').forEach(n=>{n.textContent=msg;});
+    note('');
+    if (thieuMuong) note(`Có ${thieuMuong} câu chưa có bản thu tiếng Mường. Ứng dụng sẽ thử đọc các câu đó bằng tiếng Việt.${viec.length<ds.length?' Một số câu chỉ hiện bằng chữ.':''}`);
     else if (docMay && !giongVi()) thongBao('Một vài câu chưa có ghi âm. Nếu không nghe thấy, vào Cài đặt điện thoại để tải giọng đọc tiếng Việt.');
     if (viec.some((v) => v.noi)) {
       // iPhone chỉ cho đọc bằng máy nếu lần đầu được gọi ngay khi bấm nút
       const mo = new SpeechSynthesisUtterance(' '); mo.volume = 0; speechSynthesis.speak(mo);
     }
-    const a = new Audio(); let i = 0; let dung = false; let cho = null;
-    const phien = { dung: () => { dung = true; clearTimeout(cho); a.pause(); ket(); } };
-    dangPhat = phien;
-    const tiep = () => {
+    let i=0, dung=false, cho=null, a=null;
+    const phien = {dung:()=>{dung=true;clearTimeout(cho);if(a){a.onerror=a.onended=null;a.pause();}ket();}};
+    dangPhat=phien;
+    const tiep=()=>{
       clearTimeout(cho);
-      if (dung || dangPhat !== phien) return;
-      if (i >= viec.length) { dangPhat = null; ket(); return; }
-      const v = viec[i++];
-      if (v.tep) { a.src = v.tep; a.play().catch(() => setTimeout(tiep, 50)); return; }
-      const u = new SpeechSynthesisUtterance(v.noi);
-      u.lang = 'vi-VN'; u.rate = 0.9;
-      const giong = giongVi(); if (giong) u.voice = giong;
-      let xong = false; const het = () => { if (!xong) { xong = true; tiep(); } };
-      u.onend = het; u.onerror = het;
-      cho = setTimeout(het, Math.max(6000, v.noi.length * 120)); // máy không đọc được thì bỏ qua, không đứng im
-      speechSynthesis.speak(u);
+      if(dung||dangPhat!==phien) return;
+      if(i>=viec.length){dangPhat=null;ket();return;}
+      const v=viec[i++];
+      let ended=false;
+      const next=()=>{if(ended||dung||dangPhat!==phien)return;ended=true;clearTimeout(cho);tiep();};
+      const speech=txt=>{
+        if(!txt||!coMay){note('Thiếu bản ghi âm. Bác xem nội dung trên màn hình.');next();return;}
+        const u=new SpeechSynthesisUtterance(txt);
+        u.lang='vi-VN';u.rate=0.9;
+        const g=giongVi();if(g)u.voice=g;
+        u.onend=next;u.onerror=()=>{if(!ended&&!dung)note('Máy chưa đọc được câu này. Bác xem phần chữ.');next();};
+        cho=setTimeout(next,Math.max(6000,txt.length*120));speechSynthesis.speak(u);
+      };
+      const play=path=>{
+        const audio=a=new Audio();
+        let handled=false;
+        const fail=()=>{
+          if(handled||ended||dung||dangPhat!==phien)return;
+          handled=true;clearTimeout(cho);audio.onerror=audio.onended=null;audio.pause();
+          const vi=amThanh.vi?.[v.ma];
+          note('Có câu chưa phát được bản thu. Ứng dụng thử đọc tiếng Việt hoặc hiện chữ.');
+          if(vi&&vi!==path)play(vi);else speech(chuMay(v.ma));
+        };
+        audio.onerror=fail;audio.onended=next;cho=setTimeout(fail,45000);
+        audio.src=path;audio.play()?.catch(fail);
+      };
+      if(v.tep)play(v.tep);else speech(v.noi);
     };
-    a.addEventListener('ended', tiep);
-    a.addEventListener('error', tiep);
     tiep();
     return true;
   }
@@ -781,27 +839,20 @@
     const muc = { CAO: 'cao', TB: 'trung bình', THAP: 'thấp' }[lan.muc];
     const el = document.createElement('div');
     el.style.cssText = 'width:180mm;padding:8mm;font-family:"Be Vietnam Pro",sans-serif;color:#1C2A1F;background:#fff;font-size:12pt;line-height:1.5';
-    const li = (a) => (a || []).map((x) => `<li>${esc(x)}</li>`).join('');
     el.innerHTML = `
       <div style="display:flex;align-items:center;gap:10px;border-bottom:3px solid #8DBF3F;padding-bottom:6px;margin-bottom:10px">
         <img src="img/icon-192.png" style="width:40px;height:40px;border-radius:8px"><div><b style="font-size:16pt">Báo cáo khám cây – Bản Xanh AI</b><br><span style="font-size:10pt">Khám lúc ${esc(gioKham(lan.t))}</span></div></div>
       <img src="${lan.anh}" style="max-height:80mm;max-width:100%;border-radius:6px;margin-bottom:8px">
-      <p><b>Kết quả:</b> ${esc(e.ten)}</p>
-      <p><b>Độ chắc chắn của AI:</b> ${Math.floor(lan.tinCay * 100)}% (mức ${muc})</p>
-      ${lan.top3 && lan.top3.length ? `<p><b>3 khả năng AI đưa ra:</b></p><ol style="padding-left:20px">${lan.top3.map((k) => `<li>${esc(tenLop(k.nhan))} – ${phanTram(k.p)}</li>`).join('')}</ol>`
-        : (lan.khac && lan.khac.length ? `<p><b>Khả năng khác:</b> ${lan.khac.map((k) => `${esc(tenLop(k.nhan))} ${Math.floor(k.p * 100)}%`).join(', ')}</p>` : '')}
-      ${e.loai === 'khoe' ? '<p>Cây khỏe, chưa cần phun thuốc.</p>' : `
-      <p style="margin-top:6px"><b>Dấu hiệu</b></p><ul style="padding-left:18px">${li(e.dau_hieu)}</ul>
-      ${e.canh_bao ? `<p style="margin-top:6px"><b>${esc(e.canh_bao.tieu_de)}</b></p><p>${esc(e.canh_bao.noi_dung)}</p>` : ''}
-      ${e.de_nham ? `<p style="margin-top:6px"><b>${esc(e.de_nham.tieu_de)}</b></p><p>${esc(e.de_nham.noi_dung)}</p>` : ''}
-      <p style="margin-top:6px"><b>Bậc 1 – làm ngay, không cần thuốc</b></p><ul style="padding-left:18px">${li(e.bac1_canh_tac)}</ul>
-      ${e.bac2_sinh_hoc ? `<p style="margin-top:6px"><b>Bậc 2 – thuốc sinh học (dùng trước)</b></p><p>${esc(e.bac2_sinh_hoc.cach_lam)}</p>` : (e.phan_bon ? '' : '<p style="margin-top:6px"><b>Bậc 2 – thuốc sinh học:</b> chưa có thuốc sinh học cho bệnh này.</p>')}
-      <p style="margin-top:6px"><b>Bậc 3 – thuốc hóa học đã đăng ký (${e.bac2_sinh_hoc ? 'chỉ dùng khi thuốc sinh học không xử lý được' : 'vì chưa có thuốc sinh học'}; hỏi cán bộ trước khi phun)</b></p>
-      <ul style="padding-left:18px">${(e.bac3_thuoc || []).map((t) => `<li>${esc(t.ten)}: ${esc(t.lieu_moi_binh_16l || t.lieu_dang_ky || 'xem nhãn')}; cách ly ${t.cach_ly_ngay != null ? t.cach_ly_ngay + ' ngày' : 'xem nhãn'}</li>`).join('') || '<li>Chưa có thuốc đăng ký, hỏi cán bộ BVTV.</li>'}</ul>`}
+      <p><b>Gợi ý từ ảnh</b> · ${lan.khongKhop||lan.tinCay<0.4?'Chưa đủ thông tin để nhận diện':esc(e.ten)}</p>
+      <p><b>Điểm mô hình</b> · ${Math.floor(lan.tinCay*100)}% (mức ${muc}). Chưa phải kết luận chuyên môn.</p>
+      ${canKiemTra(lan)?'<p><b>Cần chụp bổ sung hoặc nhờ cán bộ đối chiếu.</b></p>':''}
+      ${lan.loiAnh?.length?`<p>${lan.loiAnh.map(esc).join(' ')}</p>`:''}
+      ${!canKiemTra(lan)&&lan.top3?.length?`<p><b>Các khả năng từ mô hình</b></p><ol style="padding-left:20px">${lan.top3.map(k=>`<li>${esc(tenLop(k.nhan))} – ${phanTram(k.p)}</li>`).join('')}</ol>`:''}
+      <p>Phiếu này dùng để trao đổi với cán bộ. Chưa có xác nhận về việc sử dụng thuốc hay ngày thu hoạch.</p>
       <p style="margin-top:10px;font-size:10pt;color:#4A5D4D">Kết quả do AI đưa ra để tham khảo. Đọc kỹ nhãn thuốc và hỏi cán bộ BVTV, khuyến nông xã trước khi dùng thuốc.</p>`;
     document.body.appendChild(el);
     html2pdf().set({ margin: 8, filename: `BanXanhAI_bao_cao_${lan.id}.pdf`, image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4' } })
-      .from(el).save().then(() => el.remove(), () => el.remove());
+      .from(el).save().then(() => el.remove(), () => {el.remove();thongBao('Chưa tạo được PDF. Bác thử lại hoặc chụp màn hình.');});
   }
 
   // ================== LỊCH SỬ ==================
@@ -809,16 +860,17 @@
     const ls = docLuu(KHOA_LICH_SU, []).slice().reverse();
     const vung = $('lichSu');
     if (!$('ketQua').innerHTML) $('ketQua').innerHTML = `<div class="chao">
-        <div class="canh-ban canh-anh"><img src="img/canh-ban.jpg" alt="Bản làng vùng cao với nhà sàn, ruộng bậc thang và cây trồng được AI nhận diện"></div>
+        <div class="canh-ban canh-anh"><img src="img/canh-ban.jpg" onerror="this.parentElement.hidden=true" alt="Bản làng vùng cao với nhà sàn, ruộng bậc thang và cây trồng được AI nhận diện"></div>
         <div class="chao-noi-dung">
         <h2>Chào mừng đến với Bản Xanh AI</h2>
-        <p>Chụp một tấm ảnh cây, AI nhận ra <b>14 trạng thái bệnh, khỏe</b> trên <b>lúa, ngô, mía, cam, chanh</b> và chỉ cách xử lý an toàn, tiết kiệm.</p>
+        <p>Chụp ảnh để đối chiếu với <b>14 trạng thái</b> trên <b>lúa, ngô, mía, cam và chanh</b>. AI gợi ý dấu hiệu để bà con kiểm tra thêm.</p>
         <ol class="ba-buoc">
           <li><b>1</b><div><strong>Chọn loại cây</strong><small>Lúa, ngô, mía hoặc cam, chanh</small></div></li>
           <li><b>2</b><div><strong>Chụp đúng bộ phận</strong><small>Chụp gần, rõ vết bệnh, đủ sáng</small></div></li>
-          <li><b>3</b><div><strong>Làm theo 3 bậc xử lý</strong><small>Canh tác trước, thuốc chỉ khi thật cần</small></div></li>
+          <li><b>3</b><div><strong>Kiểm tra kết quả</strong><small>Nghe gợi ý, nhờ cán bộ xem nếu chưa rõ</small></div></li>
         </ol>
-        <p class="rieng-tu">🔒 Ảnh phân tích ngay trên máy, không gửi lên mạng, dùng được khi mất sóng.</p>
+        <p class="rieng-tu">Ảnh được phân tích trên máy. Chỉ chia sẻ khi bác chủ động chọn.</p>
+        <button class="bd-line bd-home" data-bx-map type="button">Xem bản đồ sức khỏe cây trồng →</button>
         </div>
       </div>`;
     if (!ls.length) { vung.innerHTML = ''; return; }
@@ -844,7 +896,7 @@
   $('lichSu').addEventListener('click', (ev) => {
     if (ev.target.closest('[data-xoals]')) {
       if (confirm('Xóa toàn bộ các lần khám trước trên điện thoại này?')) {
-        try { localStorage.removeItem(KHOA_LICH_SU); } catch (e) { /* bỏ qua */ }
+        try { localStorage.removeItem(KHOA_LICH_SU); Object.keys(localStorage).filter(k=>k.startsWith('bx_consent_')).forEach(k=>localStorage.removeItem(k)); } catch (e) { /* bỏ qua */ }
         $('ketQua').innerHTML = ''; veLichSu();
         document.querySelector('input[name=cay][value=tatca]').checked = true;      // về trạng thái ban đầu
         document.querySelectorAll('#goiY li').forEach((li) => li.classList.remove('dang-chon'));
@@ -860,7 +912,9 @@
 
   // ================== GÓI PLUS / TỔ CHỨC ==================
   // Điền số điện thoại (có Zalo) của nhóm để nhận đăng ký. Để trống thì chỉ hiện hướng dẫn liên hệ trực tiếp.
-  const SDT_DANG_KY = '';
+  const SDT_DANG_KY = String(window.BXConfig?.lienHe||'').replace(/[^0-9]/g,'');
+  const GIA = window.BXConfig?.gia || {plus:99000,tochuc:1500000,tuvan:80000,taphuan:2000000};
+  const giaTuVanHienTai=()=>{ const g=goiHienTai(); return g&&g.goi!=='demo'?GIA.tuvan*0.8:GIA.tuvan; };
   const KHOA_GOI = 'banxanh_goi_v1';
   const TEN_GOI = { plus: 'Nhà vườn Plus', tochuc: 'Tổ chức', demo: 'Dùng thử (trình diễn)' };
   // Mã kích hoạt dạng BX-P-ABCDE-XY (Plus) hoặc BX-T-ABCDE-XY (Tổ chức); XY là chữ số kiểm tra.
@@ -902,7 +956,7 @@
     const tien = so.reduce((t, x) => t + (+x.tien || 0), 0);
     const binh = so.reduce((t, x) => t + (+x.binh || 0), 0);
     $('soLieu').innerHTML = `
-      <div class="noi-bat"><b>${dem.khoe + khongHoaHoc}</b><span>lần không phải dùng thuốc hóa học (cây khỏe, hoặc xử lý bằng canh tác, sinh học)</span></div>
+      <div class="noi-bat"><b>${khongHoaHoc}</b><span>lần xử lý đã ghi không dùng thuốc hóa học</span></div>
       <div><b>${dem.kham}</b><span>lần khám cây</span></div>
       <div><b>${so.length}</b><span>lần xử lý đã ghi</span></div>
       <div><b>${soVN(binh)}</b><span>bình thuốc đã phun</span></div>
@@ -916,29 +970,28 @@
   }
 
   function veKhoa() {
-    const coSdt = !!SDT_DANG_KY;
     $('soKhoa').innerHTML = `
       <div class="khoa-dau">
         <div class="khoa-icon" aria-hidden="true">🔒</div>
-        <h1 class="tieu-de-man" id="td-so">Sổ vườn là tính năng gói Plus</h1>
-        <p class="phu">Khám cây và nghe đọc kết quả luôn miễn phí. Nâng cấp để ghi sổ vườn và theo dõi tiền thuốc, số lần phun của gia đình.</p>
+        <h1 class="tieu-de-man" id="td-so">Sổ vườn và dịch vụ cho hợp tác xã</h1>
+        <p class="phu">Khám cây và nghe đọc kết quả luôn miễn phí. Các mức phí dưới đây là giá dự kiến trong giai đoạn thí điểm. Ứng dụng không nhận thanh toán.</p>
       </div>
       <div class="bang-goi">
         <article class="goi goi-mien-phi">
           <h3>Cơ bản</h3><p class="gia">Miễn phí</p>
-          <ul><li>Khám cây không giới hạn</li><li>Độ chắc chắn của AI</li><li>Hướng dẫn xử lý 3 bậc, pha thuốc đúng liều</li><li>Đọc to kết quả, lưu báo cáo PDF</li><li>Lịch mùa vụ, nhắc việc, thời tiết, bản tin</li></ul>
+          <ul><li>Khám cây không giới hạn</li><li>Điểm AI và cảnh báo ảnh chưa rõ</li><li>Bản đồ cộng đồng theo khu vực</li><li>Đọc to kết quả, lưu báo cáo PDF</li><li>Lịch mùa vụ, nhắc việc, thời tiết, bản tin</li></ul>
           <p class="dang-dung">Bà con đang dùng</p>
         </article>
         <article class="goi goi-plus">
           <span class="nhan-goi">Cho hộ gia đình</span>
-          <h3>Nhà vườn Plus</h3><p class="gia">99.000 đ<small>/năm</small></p><p class="gia-nho">khoảng 8.250 đ mỗi tháng</p>
-          <ul><li>Sổ vườn điện tử: ghi mỗi lần phun, tiền thuốc</li><li>Thống kê số lần không phải dùng thuốc hóa học</li><li>Tổng kết tiền thuốc, số bình phun cuối mỗi vụ</li><li>Giảm 20% phí tư vấn chuyên gia</li></ul>
+          <h3>Nhà vườn Plus</h3><p class="gia">${tienVN(GIA.plus)}<small>/năm</small></p><p class="gia-nho">khoảng ${tienVN(GIA.plus/12)} mỗi tháng</p>
+          <ul><li>Sổ vườn điện tử: ghi mỗi lần phun, tiền thuốc</li><li>Thống kê số lần đã ghi không dùng thuốc hóa học</li><li>Tổng kết tiền thuốc, số bình phun cuối mỗi vụ</li><li>Giảm 20% phí tư vấn chuyên gia</li></ul>
           <button type="button" class="nut chinh" data-dk="plus">Đăng ký gói Plus</button>
         </article>
         <article class="goi goi-tochuc">
           <span class="nhan-goi">Cho HTX, đại lý, trang trại</span>
-          <h3>Tổ chức</h3><p class="gia">1.500.000 đ<small>/năm</small></p>
-          <ul><li>Quyền lợi gói Plus cho các hộ thành viên</li><li>Quản lý nhiều hộ, thống kê bệnh theo thôn</li><li>Huấn luyện thêm 1 bệnh, 1 cây theo yêu cầu</li></ul>
+          <h3>Tổ chức</h3><p class="gia">${tienVN(GIA.tochuc)}<small>/năm</small></p>
+          <ul><li>Hỗ trợ tổng hợp phiếu của các hộ tham gia</li><li>Thống kê theo khu vực, tuần và loại cây</li><li>Hỗ trợ cán bộ duyệt phiếu và lập báo cáo định kỳ</li></ul>
           <button type="button" class="nut" data-dk="tochuc">Đăng ký gói Tổ chức</button>
         </article>
       </div>
@@ -951,16 +1004,17 @@
   }
 
   const DICH_VU = {
-    plus: { ten: 'Gói Nhà vườn Plus', gia: '99.000 đ/năm' },
-    tochuc: { ten: 'Gói Tổ chức', gia: '1.500.000 đ/năm' },
-    tuvan: { ten: 'Tư vấn chuyên gia', gia: '80.000 đ/ca' },
-    taphuan: { ten: 'Tập huấn STEM – AI', gia: '1.000.000 đ/buổi' }
+    plus: { ten: 'Gói Nhà vườn Plus', gia: tienVN(GIA.plus)+'/năm' },
+    tochuc: { ten: 'Gói Tổ chức', gia: tienVN(GIA.tochuc)+'/năm' },
+    tuvan: { ten: 'Tư vấn chuyên gia', gia: tienVN(GIA.tuvan)+'/ca' },
+    taphuan: { ten: 'Tập huấn STEM – AI', gia: tienVN(GIA.taphuan)+'/buổi' }
   };
   function veDichVu() {
-    const goi = goiHienTai(), coSdt = !!SDT_DANG_KY;
-    const giaTuVan = goi && goi.goi !== 'demo' ? '<p class="gia">64.000 đ<small>/ca</small></p><p class="gia-nho">gói Plus của bà con được giảm 20% (giá gốc 80.000 đ)</p>' : '<p class="gia">80.000 đ<small>/ca</small></p><p class="gia-nho">gói Plus được giảm 20%, còn 64.000 đ</p>';
+    const coSdt = !!SDT_DANG_KY;
+    DICH_VU.tuvan.gia=tienVN(giaTuVanHienTai())+'/ca';
+    const giaTuVan=`<p class="gia">${tienVN(giaTuVanHienTai())}<small>/ca</small></p><p class="gia-nho">Gói Plus giảm 20%, còn ${tienVN(GIA.tuvan*0.8)} mỗi ca</p>`;
     $('dichVu').innerHTML = `
-      <h2 class="td-dich-vu">Dịch vụ khác</h2>
+      <h2 class="td-dich-vu">Dịch vụ dự kiến</h2>
       <div class="bang-goi hai-cot">
         <article class="goi">
           <h3>Tư vấn chuyên gia</h3>${giaTuVan}
@@ -968,14 +1022,14 @@
           <button type="button" class="nut" data-dk="tuvan">Đăng ký tư vấn</button>
         </article>
         <article class="goi">
-          <h3>Tập huấn STEM – AI</h3><p class="gia">1.000.000 đ<small>/buổi</small></p><p class="gia-nho">cho trường học, xã, hội đoàn thể</p>
-          <ul><li>“AI cho nhà nông”: hướng dẫn bà con chụp ảnh, đọc kết quả, pha thuốc đúng liều</li><li>“Em làm kỹ sư AI”: học sinh trải nghiệm huấn luyện mô hình nhận diện</li></ul>
+          <h3>Tập huấn STEM – AI</h3><p class="gia">${tienVN(GIA.taphuan)}<small>/buổi</small></p><p class="gia-nho">cho trường học, xã, hội đoàn thể</p>
+          <ul><li>“AI cho nhà nông”: hướng dẫn bà con chụp ảnh, đọc kết quả, nhận biết khi nào cần hỏi cán bộ</li><li>“Em làm kỹ sư AI”: học sinh trải nghiệm huấn luyện mô hình nhận diện</li></ul>
           <button type="button" class="nut" data-dk="taphuan">Đăng ký tập huấn</button>
         </article>
       </div>
       <form class="form-dk" id="formDk" hidden>
         <h3 id="tdDk">Đăng ký</h3>
-        <p class="ghi">Điền thông tin rồi gửi cho nhóm Bản Xanh AI. Nhóm sẽ gọi lại để hướng dẫn thanh toán (tiền mặt qua học sinh của thôn, hoặc chuyển khoản). Với gói Plus, Tổ chức, nhóm gửi mã kích hoạt; với tư vấn, nhóm hẹn giờ cán bộ kỹ thuật gọi lại.</p>
+        <p class="ghi">Đây là phiếu bày tỏ nhu cầu dùng thử. Chỉ chuyển thông tin cho người phụ trách khi bác chủ động chia sẻ. Không thanh toán qua học sinh.</p>
         <div><label for="dkTen">Họ và tên</label><input type="text" id="dkTen" required autocomplete="name"></div>
         <div><label for="dkSdt">Số điện thoại</label><input type="tel" id="dkSdt" required inputmode="tel" autocomplete="tel"></div>
         <div class="rong"><label for="dkThon">Thôn, xóm</label><input type="text" id="dkThon" placeholder="Ví dụ: Xóm Nghia, xã Lạc Lương"></div>
@@ -984,7 +1038,7 @@
         ${coSdt ? `<button type="submit" class="nut chinh" data-gui="zalo">Gửi đăng ký qua Zalo</button>
         <button type="submit" class="nut" data-gui="sms">Gửi bằng tin nhắn</button>
         <a class="nut" href="tel:${esc(SDT_DANG_KY)}">Gọi điện cho nhóm: ${esc(SDT_DANG_KY)}</a>`
-        : `<p class="bao vang rong"><strong>Liên hệ trực tiếp</strong>Gặp học sinh nhóm Bản Xanh AI ở thôn hoặc tại Trường THCS Lạc Lương để đăng ký và nhận mã kích hoạt.</p>`}
+        : `<p class="bao vang rong"><strong>Liên hệ trực tiếp</strong>Chuyển phiếu cho giáo viên phụ trách Bản Xanh AI tại Trường THCS Lạc Lương. Chưa có số đăng ký trực tuyến.</p><button type="submit" class="nut" data-gui="copy">Chép phiếu để gửi riêng</button><textarea id="dkCopy" class="rong" aria-label="Nội dung cần chép" readonly rows="6" hidden></textarea>`}
       </form>`;
   }
   function noiDungDangKy() {
@@ -1003,7 +1057,8 @@
     if (ev.target.closest('#nutKichHoat')) {
       const ma = $('maKichHoat').value, kq = kiemTraMa(ma);
       if (!kq) { $('loiMa').textContent = 'Mã chưa đúng. Kiểm tra lại từng chữ, hoặc liên hệ nhóm Bản Xanh AI.'; return; }
-      ghiLuu(KHOA_GOI, { goi: kq.goi, ma: String(ma).toUpperCase().trim(), kichHoat: Date.now(), hetHan: Date.now() + kq.ngay * 86400000 });
+      const saved=ghiLuu(KHOA_GOI, { goi: kq.goi, ma: String(ma).toUpperCase().trim(), kichHoat: Date.now(), hetHan: Date.now() + kq.ngay * 86400000 });
+      if(!saved){$('loiMa').textContent='Máy không lưu được mã. Kiểm tra dung lượng và quyền lưu dữ liệu.';return;}
       thongBao(`Đã kích hoạt gói ${TEN_GOI[kq.goi]}.`); veSo(); capNhatNhanNav();
     }
   });
@@ -1011,7 +1066,11 @@
     if (ev.target.id !== 'formDk') return;
     ev.preventDefault();
     const cach = ev.submitter && ev.submitter.dataset.gui, nd = noiDungDangKy(), sdt = SDT_DANG_KY.replace(/\D/g, '');
-    if (cach === 'zalo') {
+    if (!sdt || cach === 'copy') {
+      (navigator.clipboard ? navigator.clipboard.writeText(nd) : Promise.reject()).then(
+        ()=>thongBao('Đã chép phiếu. Bác có thể gửi riêng cho người phụ trách.'),
+        ()=>{const o=$('dkCopy');if(o){o.hidden=false;o.value=nd;o.select();}thongBao('Bác chọn và sao chép nội dung phiếu.');});
+    } else if (cach === 'zalo') {
       (navigator.clipboard ? navigator.clipboard.writeText(nd) : Promise.reject()).then(
         () => thongBao('Đã chép nội dung đăng ký. Mở Zalo, dán vào tin nhắn rồi gửi.'), () => {});
       window.open(`https://zalo.me/${sdt}`, '_blank', 'noopener');
@@ -1031,7 +1090,7 @@
     $('soNgay').value = homNay();
     const cay = CAY_CUA_LOP(lan.nhan);
     $('soCay').value = cay === 'cammuoi' ? (lan.nhan.includes('cam') ? 'Cam' : 'Chanh') : TEN_CAY[cay];
-    $('soVanDe').value = e.ten || '';
+    $('soVanDe').value = canKiemTra(lan)?'Cần kiểm tra thêm':(e.ten || '');
     $('soCach').value = 'canh_tac';
     $('formSo').scrollIntoView({ behavior: 'smooth' });
     $('soBinh').focus({ preventScroll: true });
@@ -1039,6 +1098,7 @@
   $('formSo').addEventListener('submit', (ev) => {
     ev.preventDefault();
     const so = docLuu(KHOA_SO, []);
+    if(!goiHienTai()){veSo();return;}
     so.push({ id: Date.now(), ngay: $('soNgay').value || homNay(), cay: $('soCay').value, vanDe: $('soVanDe').value.trim(),
       cach: $('soCach').value, thuoc: $('soThuoc').value.trim(), binh: $('soBinh').value, dienTich: $('soDienTich').value,
       tien: $('soTien').value, ghiChu: $('soGhiChu').value.trim() });
@@ -1055,7 +1115,7 @@
     const so = docLuu(KHOA_SO, []);
     if (!so.length) { thongBao('Sổ còn trống.'); return; }
     const cot = ['Ngày', 'Cây', 'Cây bị gì', 'Cách xử lý', 'Tên thuốc', 'Số bình', 'Diện tích (sào)', 'Tiền thuốc (đ)', 'Ghi chú'];
-    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const q = v => { const a=String(v??''); return '"'+(/^[\s]*[=+@-]/.test(a)?"'":"")+a.replace(/"/g,'""')+'"'; };
     const dong = so.map((x) => [x.ngay, x.cay, x.vanDe, TEN_CACH[x.cach], x.thuoc, x.binh, x.dienTich, x.tien, x.ghiChu].map(q).join(','));
     const blob = new Blob(['﻿' + [cot.map(q).join(','), ...dong].join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `So_vuon_BanXanhAI_${homNay()}.csv`;
@@ -1076,7 +1136,7 @@
   ['dragleave', 'drop'].forEach((t) => vungTha.addEventListener(t, () => vungTha.classList.remove('dang-keo')));
   vungTha.addEventListener('drop', (ev) => { ev.preventDefault(); const f = ev.dataTransfer && ev.dataTransfer.files[0]; if (f) chanDoan(f); });
   $('chonCay').addEventListener('change', () => {   // tô sáng dòng hướng dẫn của cây đang chọn
-    const cay = document.querySelector('input[name=cay]:checked').value;
+    const cay = document.body.classList.contains('de-dung') ? 'tatca' : document.querySelector('input[name=cay]:checked').value;
     document.querySelectorAll('#goiY li').forEach((li) => li.classList.toggle('dang-chon', li.dataset.cay.split(' ').includes(cay)));
   });
   $('soNgay').value = homNay();
@@ -1088,11 +1148,12 @@
 
   capNhatNhanNav();
   veLichSu();
-  napTatCa().catch((e) => { console.error(e); trangThai('Không tải được AI. Kiểm tra kết nối mạng rồi mở lại trang.', 'loi'); });
+  batNutChup(false);
+  napTatCa().catch(e => { moHinh=null;batNutChup(false);console.warn('Chưa nạp được AI',e);$('thanhTai').parentElement.hidden=true;trangThai('Chưa tải được AI. Hãy kiểm tra kết nối và thử mở lại. Bản đồ và Mùa vụ vẫn có thể sử dụng.', 'loi'); });
 
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {});
   }
-  window.__banXanh = { moMan, kho: () => kho, thongBao, docDanhSach, dungDoc, dangDoc: () => !!dangPhat || ('speechSynthesis' in window && speechSynthesis.speaking),
-    coMuong: () => !!amThanh.muong, giongDangChon, chonGiong: (g) => ghiLuu(KHOA_GIONG, g), coGhiAm: (ngu, ma) => !!(amThanh[ngu] && amThanh[ngu][ma]), CAY_CUA_LOP, TEN_CAY, tenLop: (l) => tenLop(l), laAnhCay, PHAT_AM, duGhiAm: (ngu, ds) => duGhiAm(ngu, ds), chuoiDoc: (lan, e) => chuoiMuong(lan, e), CAU_DOC, maThuoc, kiemTraMa, soKiemTra, anhThanhSo, kiemTraAnh, duDoan, phanTich, tinhPha, docLieu, san: () => !!moHinh };
+  window.__banXanh = { moMan, daThamDinh, canKiemTra, daTaiKho:()=>daTaiKho, kho: () => kho, thongBao, docDanhSach, dungDoc, dangDoc: () => !!dangPhat || ('speechSynthesis' in window && speechSynthesis.speaking),
+    coMuong: () => !!amThanh.muong, giongDangChon, chonGiong: (g) => ghiLuu(KHOA_GIONG, g), coGhiAm: (ngu, ma) => !!(amThanh[ngu] && amThanh[ngu][ma]), CAY_CUA_LOP, TEN_CAY, tenLop: (l) => tenLop(l), laAnhCay, PHAT_AM, duGhiAm: (ngu, ds) => duGhiAm(ngu, ds), chuoiDoc: (lan, e) => chuoiMuong(lan, e), CAU_DOC, maThuoc, anhThanhSo, kiemTraAnh, duDoan, phanTich, tinhPha, docLieu, san: () => !!moHinh };
 })();
