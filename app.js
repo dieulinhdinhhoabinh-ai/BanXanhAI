@@ -403,9 +403,16 @@
     if (e.canh_bao) h += `<div class="bao do" style="margin-top:12px"><strong>${esc(e.canh_bao.tieu_de)}</strong>${esc(e.canh_bao.noi_dung)}</div>`;
     if (e.de_nham) h += `<div class="bao vang" style="margin-top:12px"><strong>${esc(e.de_nham.tieu_de)}</strong>${esc(e.de_nham.noi_dung)}</div>`;
 
-    if (!daThamDinh() || canKiemTra(lan)) {
-      const lyDo = !daThamDinh() ? 'Kho hướng dẫn đang chờ thẩm định chuyên môn.' : 'Ảnh hoặc kết quả cần được kiểm tra thêm.';
-      return h + `<div class="bd-stamp"><strong>${lyDo}</strong> Tạm ẩn thuốc và liều lượng. Bác có thể chụp thêm ảnh rõ hoặc gửi riêng cho cán bộ để đối chiếu.</div>`;
+    if (canKiemTra(lan)) {
+      return h + `<div class="bd-stamp"><strong>Ảnh hoặc kết quả cần được kiểm tra thêm.</strong> Tạm ẩn thuốc và liều lượng. Bác có thể chụp thêm ảnh rõ hoặc gửi riêng cho cán bộ để đối chiếu.</div>`;
+    }
+    if (!daThamDinh()) {
+      // Chờ thẩm định: vẫn hiện bậc 1 (chăm sóc, vệ sinh đồng ruộng, không dùng thuốc); chỉ ẩn thuốc và liều.
+      if (e.loai !== 'khoe' && (e.bac1_canh_tac || []).length) {
+        h += `<section class="bac-thang"><h3>Việc làm ngay, không cần thuốc</h3>
+          <div class="bac bac-1"><h4><b>1</b>Chăm sóc, vệ sinh đồng ruộng</h4><ul>${e.bac1_canh_tac.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></section>`;
+      }
+      return h + `<div class="bd-stamp"><strong>Kho thuốc đang chờ thẩm định chuyên môn.</strong> Tạm ẩn thuốc và liều lượng. Nếu làm các việc trên mà bệnh vẫn lan, hãy hỏi cán bộ BVTV hoặc khuyến nông xã.</div>`;
     }
     h += `<section class="bac-thang"><h3>Xử lý theo 3 bậc</h3><p>Làm từ bậc 1. Chỉ lên bậc trên khi bệnh vẫn lan.</p>`;
     // Bậc 1
@@ -729,7 +736,11 @@
     if (lan.khongKhop) return ['anh_khong_khop'];
     if (lan.tinCay < 0.4) return ['chua_nhan_ra'];
     if (canKiemTra(lan)) return ['chung_mo_dau', lan.muc==='TB'&&!lan.loiAnh?.length?'muc_tb':'muc_thap','chung_hoi_can_bo'];
-    if (!daThamDinh()) return ['chung_mo_dau',lan.nhan+'_ten','chung_hoi_can_bo'];
+    if (!daThamDinh()) {   // chờ thẩm định: đọc tên bệnh và việc bậc 1 (không có thuốc), rồi nhắc hỏi cán bộ
+      const ds = ['chung_mo_dau', lan.nhan + '_ten'];
+      if (e.loai !== 'khoe' && (e.bac1_canh_tac || []).length) ds.push('chung_viec_lam', lan.nhan + '_b1_1', lan.nhan + '_b1_2');
+      return [...ds, 'chung_hoi_can_bo'];
+    }
     const ds = ['chung_mo_dau', lan.nhan + '_ten', { CAO: 'muc_cao', TB: 'muc_tb', THAP: 'muc_thap' }[lan.muc]];
     if (e.loai === 'khoe') { if (lan.muc !== 'THAP') ds.push('chung_khoe'); return ds; }
     if (e.canh_bao) ds.push('canh_bao_vang_la'); else if (e.de_nham) ds.push('chung_de_nham');
