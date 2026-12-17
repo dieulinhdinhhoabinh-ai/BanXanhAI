@@ -34,6 +34,8 @@ Mỗi xã có một khối trong `xa/cac_xa.js`; mã xã viết thường, khôn
 5. Kiểm tra bằng link `?xa=<mã xã>`: tên xã ở Bản đồ và Mùa vụ, các điểm khu vực, ô chọn khu vực, góp thử một phiếu. In mã QR theo đúng link này cho xã đó.
 6. Cây trồng khác 5 cây hiện có cần ảnh và huấn luyện lại mô hình; tiếng dân tộc khác tiếng Mường cần thu âm riêng.
 
+Xã đang chạy thử hoặc để giới thiệu thì thêm `an: true`: xã đó không hiện trong hộp chọn, chỉ mở bằng link `?xa=<mã xã>` và không lưu làm xã mặc định trên máy. Xã `minh-hoa` là ví dụ (dữ liệu giả lập).
+
 Không cần tăng phiên bản `sw.js` khi chỉ thêm hoặc sửa xã: `xa/cac_xa.js` và dữ liệu trong `xa/` luôn được hỏi mạng trước.
 
 ## Cấu trúc và vận hành

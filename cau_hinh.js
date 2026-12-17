@@ -7,15 +7,17 @@
   const KHOA = 'banxanh_xa_v1';
   const ds = window.BXCacXa || {};
   const coXa = (m) => typeof m === 'string' && Object.prototype.hasOwnProperty.call(ds, m);
+  // Xã có an: true (xã minh họa, xã đang chạy thử) chỉ mở được bằng link ?xa=<mã>, không hiện trong hộp chọn.
+  const hien = Object.keys(ds).filter((m) => !ds[m].an);
   const doc = () => { try { return localStorage.getItem(KHOA); } catch (_) { return null; } };
   const luu = (m) => { try { localStorage.setItem(KHOA, m); } catch (_) {} };
 
   let tuLink = null;
   try { tuLink = new URLSearchParams(location.search).get('xa'); } catch (_) {}
   let ma = null, daChon = false;
-  if (coXa(tuLink)) { ma = tuLink; luu(ma); daChon = true; }
-  else if (coXa(doc())) { ma = doc(); daChon = true; }
-  else ma = coXa(MAC_DINH) ? MAC_DINH : Object.keys(ds)[0];
+  if (coXa(tuLink)) { ma = tuLink; if (!ds[ma].an) luu(ma); daChon = true; }
+  else if (coXa(doc()) && !ds[doc()].an) { ma = doc(); daChon = true; }
+  else ma = coXa(MAC_DINH) ? MAC_DINH : hien[0];
 
   const xa = ds[ma] || {};
   const tep = Object.assign({ banDo: 'ban_do.json', muaVu: 'mua_vu.json', banTin: 'ban_tin.json' }, xa.tep || {});
@@ -30,8 +32,9 @@
     lienHe: xa.lienHe || '',
     // Mức dự kiến, đồng. Dùng một nguồn cho bảng giá và nội dung đăng ký.
     gia: Object.freeze({ plus: 99000, tochuc: 1500000, tuvan: 100000, taphuan: 2000000 }),
-    soXa: Object.keys(ds).length,
-    danhSachXa: Object.keys(ds).map((m) => ({ ma: m, ten: ds[m].ten, tinh: ds[m].tinh })),
+    soXa: hien.length,
+    laMinhHoa: !!xa.an,
+    danhSachXa: hien.map((m) => ({ ma: m, ten: ds[m].ten, tinh: ds[m].tinh })),
     chonXa: (m) => { if (coXa(m)) { luu(m); const u = new URL(location.href); u.searchParams.set('xa', m); location.href = u.href; } }
   });
 
@@ -45,7 +48,7 @@
     hop.setAttribute('aria-label', 'Chọn xã');
     const sach = (t) => String(t || '').replace(/[<>&"]/g, '');
     hop.innerHTML = '<div class="bx-chon-xa-the"><h2>Bà con ở xã nào?</h2><p>Chọn một lần, máy sẽ nhớ cho lần sau.</p>' +
-      Object.keys(ds).map((m) => '<button type="button" class="nut' + (m === ma && daChon ? ' chinh' : '') + '" data-xa="' + m + '">Xã ' + sach(ds[m].ten) +
+      hien.map((m) => '<button type="button" class="nut' + (m === ma && daChon ? ' chinh' : '') + '" data-xa="' + m + '">Xã ' + sach(ds[m].ten) +
         (ds[m].tinh ? ', ' + sach(ds[m].tinh) : '') + '</button>').join('') +
       (daChon ? '<button type="button" class="nut phu-xa" data-dong>Để sau</button>' : '') + '</div>';
     hop.addEventListener('click', (e) => {
@@ -56,7 +59,7 @@
     document.body.appendChild(hop);
     const dau = hop.querySelector('button'); if (dau) dau.focus();
   }
-  if (!daChon && Object.keys(ds).length > 1) {
+  if (!daChon && hien.length > 1) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hoiXa); else hoiXa();
   }
   window.BXHoiXa = hoiXa;
