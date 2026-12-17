@@ -23,11 +23,24 @@ Người phụ trách xem ảnh hoặc kiểm tra thực tế trước khi duy�
 
 Các điểm trên sơ đồ là mốc xấp xỉ, tính từ một số tọa độ xóm trong [danh mục địa danh Hòa Bình, Thông tư 46/2013/TT-BTNMT](https://lawplayer.com/vn/act/vn-vbpl-138928). Tên khu vực theo địa bàn trước sắp xếp, thuận tiện cho người dân nhận biết. Không dùng sơ đồ để xác định ranh giới hoặc tìm vị trí hộ.
 
+## Thêm xã mới
+
+Mỗi xã có một khối trong `xa/cac_xa.js`; mã xã viết thường, không dấu, nối bằng gạch ngang (ví dụ `yen-thuy`). Web chọn xã theo thứ tự: đường link `?xa=<mã xã>`, lựa chọn đã lưu trên máy, xã mặc định `lac-luong`. Khi có từ hai xã trở lên, máy chưa chọn sẽ được hỏi một lần; trên bản đồ có nút "Đổi xã".
+
+1. Xã đồng ý tham gia (gói Xã). Cán bộ cung cấp danh sách khu vực (xã cũ hoặc cụm thôn) và tên một xóm ở giữa mỗi khu vực để lấy tọa độ ước tính.
+2. Chép khối `'lac-luong'` trong `xa/cac_xa.js`, đổi mã và sửa: `ten`, `tinh`, `viTri`, `khuVuc` (mã 2 chữ in hoa, không đổi sau khi đã có phiếu), `ghiChuKhuVuc`, `donViLienHe`, `viDuThon`, `lienHe`. Bỏ dòng `chieu` để web tự căn bản đồ.
+3. Tạo thư mục `xa/<mã xã>/` với `ban_do.json` (bắt đầu bằng `{"updated":null,"rows":[]}`), `mua_vu.json` (lịch đã được cán bộ xã xác nhận), `ban_tin.json`; khai báo đường dẫn trong `tep`. Chưa có lịch riêng thì để tạm tệp chung và ghi rõ "chờ cán bộ xã xác nhận".
+4. Nếu dùng sổ Google Sheets: tạo bảng tính và bản Apps Script riêng cho xã, sửa danh sách `zones` trong tệp `.gs` trùng mã khu vực ở bước 2, dán link `/exec` vào `banDoAPI`. Mỗi xã có cán bộ duyệt phiếu riêng.
+5. Kiểm tra bằng link `?xa=<mã xã>`: tên xã ở Bản đồ và Mùa vụ, các điểm khu vực, ô chọn khu vực, góp thử một phiếu. In mã QR theo đúng link này cho xã đó.
+6. Cây trồng khác 5 cây hiện có cần ảnh và huấn luyện lại mô hình; tiếng dân tộc khác tiếng Mường cần thu âm riêng.
+
+Không cần tăng phiên bản `sw.js` khi chỉ thêm hoặc sửa xã: `xa/cac_xa.js` và dữ liệu trong `xa/` luôn được hỏi mạng trước.
+
 ## Cấu trúc và vận hành
 
 - Giữ các thư mục `model/`, `vendor/`, `fonts/`, `img/`, `audio/` cùng `manifest.webmanifest` và ba tệp dữ liệu nghiệp vụ cũ. Bản nâng cấp không thay mô hình MobileNetV2 kế thừa từ đề tài KHKT trước đó. Mô hình chạy bằng TensorFlow.js.
-- `cau_hinh.js` chứa giá dự kiến, thông tin liên hệ công khai nếu có và địa chỉ kết nối tùy chọn. Không ghi mật khẩu hoặc khóa bí mật.
-- `ban_do_core.js` định nghĩa khu vực, loại cây, danh mục dấu hiệu và quy tắc tổng hợp. `cong_dong.js`, `cong_dong.css` điều khiển giao diện. Mặc định chỉ đọc `ban_do.json` cùng thư mục.
+- `xa/cac_xa.js` chứa thông tin riêng của từng xã: tên, vị trí thời tiết, khu vực bản đồ, tệp dữ liệu, liên hệ, đường link Apps Script. `cau_hinh.js` chọn xã đang dùng và giữ giá dự kiến. Không ghi mật khẩu hoặc khóa bí mật vào hai tệp này.
+- `ban_do_core.js` lấy khu vực theo xã đang dùng, định nghĩa loại cây, danh mục dấu hiệu và quy tắc tổng hợp. `cong_dong.js`, `cong_dong.css` điều khiển giao diện. Mặc định chỉ đọc `ban_do.json` cùng thư mục.
 - Chỉ công bố dữ liệu tổng hợp đạt ngưỡng. Giữ bảng tính, thư mục ảnh và mã phiếu riêng. Bản cập nhật Apps Script bổ sung cột H–O, giữ nguyên A–G; chỉ người quản lý triển khai và cấp quyền cho cán bộ được phân công.
 - `mua_vu.json`, `ban_tin.json`, `dieu_tri.json` là các nguồn dữ liệu có thể cập nhật độc lập. Lịch trong bản dùng thử cần được cán bộ địa phương đối chiếu.
 - Đặt tệp âm thanh đã được phép sử dụng vào `audio/vi/` hoặc `audio/muong/`. Thêm cặp mã câu và tên tệp vào đối tượng `cau` trong `danh_sach.json` của ngôn ngữ tương ứng. Kiểm tra từng bản thu trên máy thật.

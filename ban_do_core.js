@@ -2,12 +2,15 @@
    Không cần thư viện, trình duyệt không giữ khóa quản trị. Ngày theo giờ Việt Nam. */
 var BXData = (function () {
   'use strict';
-  const zones = {
+  // Khu vực lấy theo xã đang dùng (xa/cac_xa.js qua cau_hinh.js). Thiếu cấu hình thì dùng khu vực Lạc Lương.
+  const MAC_DINH = {
     LS: { name:'Lạc Sỹ',   lat:20.516, lon:105.572 },
     LL: { name:'Lạc Lương',lat:20.474, lon:105.617 },
     DP: { name:'Đa Phúc',  lat:20.444, lon:105.579 },
     BH: { name:'Bảo Hiệu', ghi:'gồm cả Lạc Hưng cũ', lat:20.453, lon:105.648 }
   };
+  const cauHinh = (typeof window !== 'undefined' && window.BXConfig && window.BXConfig.xa && window.BXConfig.xa.khuVuc) || null;
+  const zones = (cauHinh && Object.keys(cauHinh).length) ? cauHinh : MAC_DINH;
   const crops = {lua:'Lúa', ngo:'Ngô', mia:'Mía', cam:'Cam', chanh:'Chanh'};
   const signs = {
     chua_ro:'Chưa xác định', binh_thuong:'Chưa thấy bất thường', khac:'Dấu hiệu khác',

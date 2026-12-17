@@ -924,7 +924,7 @@
   // ================== GÓI PLUS / TỔ CHỨC ==================
   // Điền số điện thoại (có Zalo) của nhóm để nhận đăng ký. Để trống thì chỉ hiện hướng dẫn liên hệ trực tiếp.
   const SDT_DANG_KY = String(window.BXConfig?.lienHe||'').replace(/[^0-9]/g,'');
-  const GIA = window.BXConfig?.gia || {plus:99000,tochuc:1500000,tuvan:80000,taphuan:2000000};
+  const GIA = window.BXConfig?.gia || {plus:99000,tochuc:1500000,tuvan:100000,taphuan:2000000};
   const giaTuVanHienTai=()=>{ const g=goiHienTai(); return g&&g.goi!=='demo'?GIA.tuvan*0.8:GIA.tuvan; };
   const KHOA_GOI = 'banxanh_goi_v1';
   const TEN_GOI = { plus: 'Nhà vườn Plus', tochuc: 'Tổ chức', demo: 'Dùng thử (trình diễn)' };
@@ -1043,13 +1043,13 @@
         <p class="ghi">Đây là phiếu bày tỏ nhu cầu dùng thử. Chỉ chuyển thông tin cho người phụ trách khi bác chủ động chia sẻ. Không thanh toán qua học sinh.</p>
         <div><label for="dkTen">Họ và tên</label><input type="text" id="dkTen" required autocomplete="name"></div>
         <div><label for="dkSdt">Số điện thoại</label><input type="tel" id="dkSdt" required inputmode="tel" autocomplete="tel"></div>
-        <div class="rong"><label for="dkThon">Thôn, xóm</label><input type="text" id="dkThon" placeholder="Ví dụ: Xóm Nghia, xã Lạc Lương"></div>
+        <div class="rong"><label for="dkThon">Thôn, xóm</label><input type="text" id="dkThon" placeholder="Ví dụ: ${esc((window.BXConfig?.xa?.viDuThon)||'Xóm …, xã …')}"></div>
         <div class="rong"><label for="dkGoi">Đăng ký</label><select id="dkGoi">${Object.entries(DICH_VU).map(([k, v]) => `<option value="${k}">${esc(v.ten)}, ${esc(v.gia)}</option>`).join('')}</select></div>
         <div class="rong" id="dkGhiChuO"><label for="dkGhiChu">Ghi chú</label><input type="text" id="dkGhiChu" placeholder="Ví dụ: cây gì, bị bệnh gì; hoặc ngày muốn tập huấn"></div>
         ${coSdt ? `<button type="submit" class="nut chinh" data-gui="zalo">Gửi đăng ký qua Zalo</button>
         <button type="submit" class="nut" data-gui="sms">Gửi bằng tin nhắn</button>
         <a class="nut" href="tel:${esc(SDT_DANG_KY)}">Gọi điện cho nhóm: ${esc(SDT_DANG_KY)}</a>`
-        : `<p class="bao vang rong"><strong>Liên hệ trực tiếp</strong>Chuyển phiếu cho giáo viên phụ trách Bản Xanh AI tại Trường THCS Lạc Lương. Chưa có số đăng ký trực tuyến.</p><button type="submit" class="nut" data-gui="copy">Chép phiếu để gửi riêng</button><textarea id="dkCopy" class="rong" aria-label="Nội dung cần chép" readonly rows="6" hidden></textarea>`}
+        : `<p class="bao vang rong"><strong>Liên hệ trực tiếp</strong>Chuyển phiếu cho người phụ trách Bản Xanh AI tại ${esc((window.BXConfig?.xa?.donViLienHe)||'đơn vị phụ trách của xã')}. Chưa có số đăng ký trực tuyến.</p><button type="submit" class="nut" data-gui="copy">Chép phiếu để gửi riêng</button><textarea id="dkCopy" class="rong" aria-label="Nội dung cần chép" readonly rows="6" hidden></textarea>`}
       </form>`;
   }
   function noiDungDangKy() {

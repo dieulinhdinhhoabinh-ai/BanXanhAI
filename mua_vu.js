@@ -9,7 +9,11 @@
   // ================== CẤU HÌNH ==================
   const K_MV = 'banxanh_muavu_v1', K_KL = 'banxanh_khamlai_v1', K_TT = 'banxanh_thoitiet_v1', K_VT = 'banxanh_vitri_v1';
   const K_SO = 'banxanh_so_v1', K_GOI = 'banxanh_goi_v1';
-  const VI_TRI_MD = { lat: 20.47, lon: 105.62, ten: 'xã Lạc Lương' };   // khu vực xã Lạc Lương, Phú Thọ
+  const CH = window.BXConfig || {}, XA = CH.xa || {};
+  const TEN_XA = 'xã ' + (XA.ten || 'Lạc Lương');
+  const TEP = Object.assign({ muaVu: 'mua_vu.json', banTin: 'ban_tin.json' }, CH.tep || {});
+  // Vị trí mặc định lấy theo xã đang dùng (xa/cac_xa.js)
+  const VI_TRI_MD = { lat: (XA.viTri && +XA.viTri.lat) || 20.47, lon: (XA.viTri && +XA.viTri.lon) || 105.62, ten: TEN_XA };
   const TT_HAN = 3 * 3600 * 1000;     // dự báo cũ hơn 3 giờ thì tải lại khi có mạng
   const NGAY_KHAM_LAI = 7;
   const TEN_TT = { 0: ['☀️', 'Nắng'], 1: ['🌤️', 'Ít mây'], 2: ['⛅', 'Có mây'], 3: ['☁️', 'Nhiều mây'], 45: ['🌫️', 'Sương mù'], 48: ['🌫️', 'Sương mù'],
@@ -62,8 +66,8 @@
 
   // ================== DỮ LIỆU ==================
   let DL = null, BT = null;
-  const napDL = fetch('mua_vu.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { DL = d; }).catch(() => {});
-  const napBT = fetch('ban_tin.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { BT = d; }).catch(() => { BT = { tin: [], su_kien: [], uu_dai: [] }; });
+  const napDL = fetch(TEP.muaVu, { cache: 'no-cache' }).then((r) => r.json()).then((d) => { DL = d; }).catch(() => {});
+  const napBT = fetch(TEP.banTin, { cache: 'no-cache' }).then((r) => r.json()).then((d) => { BT = d; }).catch(() => { BT = { tin: [], su_kien: [], uu_dai: [] }; });
   const dsMV = () => docLuu(K_MV, []);
   const luuMV = (ds) => ghiLuu(K_MV, ds);
 
@@ -370,7 +374,7 @@
   }
   function veMuaNay(d) {
     return `<section class="mv-khoi" aria-labelledby="tdMuaNay">
-      <h2 id="tdMuaNay">Mùa này ở ${esc(viTri().ten === VI_TRI_MD.ten ? 'xã Lạc Lương' : 'chỗ bà con')}</h2>
+      <h2 id="tdMuaNay">Mùa này ở ${esc(viTri().ten === VI_TRI_MD.ten ? TEN_XA : 'chỗ bà con')}</h2>
       <p class="mv-nho">Tự cập nhật theo ngày hôm nay (${esc(ddmmyy(d))}). Bấm vào từng cây để xem việc cần làm.</p>
       <div class="mv-cay-ds">${muaNay(d).map((x) => {
         const chinh = x.dong[0];
@@ -692,13 +696,13 @@
   }
 
   function layViTri() {
-    if (!navigator.geolocation) { thongBao('Điện thoại không cho lấy vị trí. Dự báo đang dùng khu vực xã Lạc Lương.'); return; }
+    if (!navigator.geolocation) { thongBao('Điện thoại không cho lấy vị trí. Dự báo đang dùng khu vực ' + TEN_XA + '.'); return; }
     if(!confirm('Dùng vị trí làm tròn để hỏi dự báo từ Open-Meteo? Vị trí sẽ được lưu trên máy cho các lần xem thời tiết sau. Bản đồ cộng đồng không sử dụng thông tin này.'))return;
     thongBao('Đang lấy vị trí…');
     navigator.geolocation.getCurrentPosition((p) => {
       ghiLuu(K_VT, { lat: Math.round(p.coords.latitude * 100) / 100, lon: Math.round(p.coords.longitude * 100) / 100, ten: 'Vị trí của bà con' });
       napThoiTiet(true).then((tt) => { veThoiTiet(tt); thongBao(tt?'Đã cập nhật dự báo theo vị trí của bà con.':'Chưa tải được dự báo mới.'); });
-    }, () => thongBao('Chưa lấy được vị trí. Dự báo vẫn dùng khu vực xã Lạc Lương.'), { timeout: 10000, maximumAge: 3600000 });
+    }, () => thongBao('Chưa lấy được vị trí. Dự báo vẫn dùng khu vực ' + TEN_XA + '.'), { timeout: 10000, maximumAge: 3600000 });
   }
 
   function docTin(t) {

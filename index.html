@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>BẢN XANH AI – Ứng dụng trí tuệ nhân tạo chẩn đoán bệnh cây trồng, điều trị an toàn, tiết kiệm</title>
-<meta name="description" content="Bản Xanh AI – Hiểu cây – Giảm chi phí – Xanh bản làng. Hỗ trợ nhận biết dấu hiệu trên 5 cây trồng, theo dõi mùa vụ và xem bản đồ sức khỏe cây trồng tại Lạc Lương.">
+<meta name="description" content="Bản Xanh AI – Hiểu cây – Giảm chi phí – Xanh bản làng. Hỗ trợ nhận biết dấu hiệu trên 5 cây trồng, theo dõi mùa vụ và xem bản đồ sức khỏe cây trồng của xã.">
 <meta name="theme-color" content="#1F4D2B">
 <link rel="icon" type="image/png" href="img/icon-64.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
@@ -513,6 +513,15 @@ nav.duoi button:not([aria-current="page"]):hover{background:#E0F0E4;color:var(--
   #man-kham:has(.chao) .cot-trai .khu-chup .nut.chinh{min-height:56px}
   .chao-noi-dung{padding:10px 18px 12px}
 }
+
+/* ---------- Chọn xã (khi web dùng cho nhiều xã) ---------- */
+.bx-chon-xa{position:fixed;inset:0;z-index:9999;background:rgba(10,40,20,.55);display:flex;align-items:center;justify-content:center;padding:18px}
+.bx-chon-xa-the{background:#fff;border-radius:22px;padding:22px 20px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.bx-chon-xa-the h2{font-size:24px;margin:0;color:var(--rung-2,#0E5A2C)}
+.bx-chon-xa-the p{margin:0 0 6px;color:var(--chu-2,#40584A)}
+.bx-chon-xa-the .nut{min-height:52px;font-size:18px}
+.bx-chon-xa-the .phu-xa{background:none;border-color:transparent;font-size:16px;min-height:44px}
+.bd-lien{background:none;border:0;padding:0 0 0 8px;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;letter-spacing:normal}
 </style>
 <link rel="stylesheet" href="mua_vu.css?v=13">
 <link rel="stylesheet" href="tien_ich.css?v=13">
@@ -649,13 +658,14 @@ nav.duoi button:not([aria-current="page"]):hover{background:#E0F0E4;color:var(--
 </div>
 <div class="thong-bao" id="thongBao" role="status"></div>
 
-<script src="cau_hinh.js?v=13"></script>
-<script src="ban_do_core.js?v=14"></script>
+<script src="xa/cac_xa.js?v=1"></script>
+<script src="cau_hinh.js?v=14"></script>
+<script src="ban_do_core.js?v=15"></script>
 <script src="vendor/tf.min.js" async></script>
 <script src="vendor/html2pdf.bundle.min.js" defer></script>
-<script src="app.js?v=15"></script>
-<script src="mua_vu.js?v=13"></script>
+<script src="app.js?v=16"></script>
+<script src="mua_vu.js?v=14"></script>
 <script src="tien_ich.js?v=13"></script>
-<script src="cong_dong.js?v=14"></script>
+<script src="cong_dong.js?v=15"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 /* Bản Xanh AI – tăng phiên bản khi thay giao diện, tài nguyên hoặc mô hình. */
 const PREFIX='banxanhai:'+self.registration.scope+':';
-const CACHE=PREFIX+'v18-lac-hung';
+const CACHE=PREFIX+'v19-nhieu-xa';
 const ROOT=new URL('./',self.location.href);
-const core=['index.html','app.js','cau_hinh.js','ban_do_core.js','cong_dong.js','cong_dong.css',
+const core=['index.html','app.js','xa/cac_xa.js','cau_hinh.js','ban_do_core.js','cong_dong.js','cong_dong.css',
  'mua_vu.js','mua_vu.css','tien_ich.js','tien_ich.css','dieu_tri.json','mua_vu.json','ban_tin.json','ban_do.json'];
 const extras=['manifest.webmanifest','img/icon-64.png','img/icon-192.png','img/icon-512.png',
  'img/icon-maskable-512.png','img/logo-ngang.png','img/canh-ban.jpg','fonts/fonts.css','vendor/tf.min.js',
@@ -37,7 +37,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
   await self.clients.claim();
 })()));
 // Tệp động có thể đổi trên Pages, luôn hỏi mạng trước. Mã giao diện dùng đồng bộ theo phiên bản.
-const fresh=new Set(['ban_do.json','ban_tin.json','mua_vu.json','dieu_tri.json','cau_hinh.js','audio/vi/danh_sach.json','audio/muong/danh_sach.json']);
+const fresh=new Set(['ban_do.json','ban_tin.json','mua_vu.json','dieu_tri.json','cau_hinh.js','xa/cac_xa.js','audio/vi/danh_sach.json','audio/muong/danh_sach.json']);
 async function respond(req,item){
   const cache=await caches.open(CACHE), url=pathFor(item);
   const saved=await cache.match(url);
@@ -52,7 +52,8 @@ async function respond(req,item){
         'Content-Length':String(end-start+1),'Content-Range':`bytes ${start}-${end}/${bytes.byteLength}`}});
     }
   }
-  if(saved&&!fresh.has(item))return saved;
+  // Dữ liệu riêng của từng xã (xa/<mã xã>/…) luôn hỏi mạng trước, mất mạng thì dùng bản đã lưu.
+  if(saved&&!fresh.has(item)&&!item.startsWith('xa/'))return saved;
   const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),saved?5000:30000);
   try{
     const res=await fetch(req,{cache:'no-cache',signal:ctrl.signal});
@@ -64,7 +65,7 @@ async function respond(req,item){
     return res;
   }catch(err){
     if(saved){
-      if(item==='ban_do.json'){
+      if(item==='ban_do.json'||/^xa\/[a-z0-9-]+\/ban_do\.json$/.test(item)){
         const headers=new Headers(saved.headers);headers.set('X-BX-Source','cached');
         return new Response(saved.body,{headers});
       }
@@ -80,6 +81,6 @@ self.addEventListener('fetch',event=>{
   const url=new URL(req.url);
   if(url.origin!==ROOT.origin||!url.pathname.startsWith(ROOT.pathname))return;
   const item=url.pathname.slice(ROOT.pathname.length)||'index.html';
-  if(!core.includes(item)&&!extras.includes(item)&&!item.startsWith('audio/')&&!item.startsWith('model/'))return;
+  if(!core.includes(item)&&!extras.includes(item)&&!item.startsWith('audio/')&&!item.startsWith('model/')&&!/^xa\/[a-z0-9-]+(\/[a-z0-9_]+\.json)?$|^xa\/cac_xa\.js$/.test(item))return;
   event.respondWith(respond(req,item));
 });

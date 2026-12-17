@@ -7,7 +7,12 @@
   const $=id=>document.getElementById(id);
   const api=String((window.BXConfig||{}).banDoAPI||'').trim();
   const apiOK=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(api);
-  const cacheKey='bx_public_v1_'+location.pathname.replace(/index\.html$/,'')+'|'+api;
+  const CH=window.BXConfig||{}, XA=CH.xa||{};
+  const TEP_BAN_DO=(CH.tep&&CH.tep.banDo)||'ban_do.json';
+  const hoa=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const KICKER=hoa(('Xã '+(XA.ten||'')+(XA.tinh?' · '+XA.tinh:'')).toUpperCase());
+  const GHI_CHU_KV=hoa(XA.ghiChuKhuVuc||'Mỗi điểm đại diện cho một khu vực trong xã.');
+  const cacheKey='bx_public_v1_'+location.pathname.replace(/index\.html$/,'')+'|'+(CH.maXa||'')+'|'+api;
   let actual=null, sample=false, zone='', crop='', weeks=4, ready=false, busy=false, status='', requestId=0;
   const opt=(value,text)=>`<option value="${value}">${text}</option>`;
   const cropOptions=Object.entries(B.crops).map(([v,t])=>opt(v,t)).join('');
@@ -16,6 +21,8 @@
   const ico=(p)=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${p}"/></svg>`;
   const add=ico('M5 12h14M12 5v14'), reload=ico('M3 11a9 9 0 1 1 2 7M3 4v7h7'), dl=ico('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5');
   const getDate=()=>B.dateVN();
+  const MA_KV=Object.keys(B.zones);
+  const doiMa=m=>({LS:MA_KV[0],LL:MA_KV[1%MA_KV.length],DP:MA_KV[2%MA_KV.length],BH:MA_KV[3%MA_KV.length]})[m]||MA_KV[0];
   function example(){
     const current=B.week(getDate());
     const rows=[
@@ -25,7 +32,7 @@
       [2,'LS','lua',{binh_thuong:2,nam:1}],[3,'DP','lua',{binh_thuong:5,duc:2}],
       [5,'LL','ngo',{binh_thuong:7,chay:1}],[6,'BH','lua',{binh_thuong:6,nam:2}],
       [8,'LS','chanh',{binh_thuong:4}],[11,'DP','cam',{binh_thuong:5,mu:2}]
-    ].map(([w,area,crop,counts])=>({week:B.shift(current,-7*w),area,crop,counts}));
+    ].map(([w,area,crop,counts])=>({week:B.shift(current,-7*w),area:doiMa(area),crop,counts}));
     return {updated:getDate(),rows};
   }
   const current=()=>sample?example():actual||{updated:null,rows:[]};
@@ -51,7 +58,22 @@
     file('BanXanhAI_'+(sample?'MINH_HOA_':'tong_hop_')+getDate()+'.csv','\uFEFF'+table.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8');
   }
   // Phép chiếu gần đúng theo vĩ tuyến 20,48° Bắc, cùng tỉ lệ hai trục. Không yêu cầu GPS.
-  const xy=({lon,lat})=>[320+(lon-105.61)*3550,63+(20.516-lat)*3790];
+  // Xã có 'chieu' trong cấu hình thì dùng nguyên; xã mới tự căn theo các khu vực, cùng tỉ lệ hai trục.
+  const CHIEU=(()=>{
+    const c=XA.chieu;
+    if(c&&isFinite(c.lon0)&&isFinite(c.lat0)&&isFinite(c.kx)&&isFinite(c.ky)) return {lon0:+c.lon0,lat0:+c.lat0,kx:+c.kx,ky:+c.ky,y0:isFinite(c.y0)?+c.y0:63};
+    const v=Object.values(B.zones), la=v.map(z=>+z.lat), lo=v.map(z=>+z.lon);
+    const latC=(Math.max(...la)+Math.min(...la))/2, lonC=(Math.max(...lo)+Math.min(...lo))/2, cos=Math.cos(latC*Math.PI/180);
+    const dLon=(Math.max(...lo)-Math.min(...lo))*cos, dLat=Math.max(...la)-Math.min(...la);
+    let k=Math.min(dLon?440/dLon:Infinity, dLat?250/dLat:Infinity); if(!isFinite(k)) k=3790; k=Math.max(600,Math.min(k,12000));
+    return {lon0:lonC,lat0:latC,kx:k*cos,ky:k,y0:207};
+  })();
+  const xy=({lon,lat})=>[320+(lon-CHIEU.lon0)*CHIEU.kx,CHIEU.y0+(CHIEU.lat0-lat)*CHIEU.ky];
+  const THUOC=(()=>{
+    const pxKm=CHIEU.kx/(111.32*Math.cos(CHIEU.lat0*Math.PI/180));
+    const km=[0.5,1,2,5,10,20].find(d=>d*pxKm>=50)||20;
+    return {km:String(km).replace('.',','),px:Math.round(km*pxKm)};
+  })();
   function baseMap(){
     const curves=(x,y,sx,sy,rot,n)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${sx} ${sy})">${Array.from({length:n},(_,i)=>`<path transform="scale(${(i+1)/n})" vector-effect="non-scaling-stroke" d="M-112 4C-122-50-57-56-25-49S13-82 53-60S143-5 113 30S52 32 26 51S-26 62-54 44S-108 55-112 4Z"/>`).join('')}</g>`;
     return `<svg class="bd-nen" viewBox="0 0 640 414" aria-hidden="true">
@@ -68,7 +90,7 @@
       <g transform="translate(586 53)" fill="#284f40" text-anchor="middle" font-size="16" font-weight="700">
         <circle r="33" fill="#fff" opacity=".84"/><text y="-10">B</text><path d="M0-6 10 21 0 15 -10 21Z"/><path d="M0-6 10 21 0 15Z" fill="#80aa81"/>
       </g>
-      <g transform="translate(24 384)" fill="#315744" font-size="16" font-weight="600"><text y="-6">2 km</text><path d="M0 0v6h68v-6" stroke="currentColor" stroke-width="3" fill="none"/></g>
+      <g transform="translate(24 384)" fill="#315744" font-size="16" font-weight="600"><text y="-6">${THUOC.km} km</text><path d="M0 0v6h${THUOC.px}v-6" stroke="currentColor" stroke-width="3" fill="none"/></g>
     </svg>`;
   }
   function pins(){
@@ -80,7 +102,7 @@
   function mount(){
     ready=true;
     root.innerHTML=`<div class="bd-heading">
-      <div><p class="bd-kicker">XÃ LẠC LƯƠNG · PHÚ THỌ</p><h1>Bản đồ sức khỏe cây trồng</h1></div>
+      <div><p class="bd-kicker">${KICKER}${(CH.soXa||0)>1?' <button type="button" data-bd="doi-xa" class="bd-lien">Đổi xã</button>':''}</p><h1>Bản đồ sức khỏe cây trồng</h1></div>
       <div class="bd-actions"><button type="button" data-bd="reload" class="bd-ghost">${reload} Cập nhật</button>
       ${apiOK?'<button type="button" data-bd="lookup" class="bd-ghost">Tra phiếu</button>':''}
       <button type="button" data-bd="new" class="bd-main">${add} Góp phiếu</button></div>
@@ -108,7 +130,7 @@
       </div><div id="bdRows"></div>
     </section>
     <details class="bd-help"><summary>Cách đọc bản đồ và bảo vệ thông tin</summary>
-      <p>Mỗi điểm đại diện cho một khu vực theo tên xã trước sắp xếp năm 2025: Lạc Sỹ, Lạc Lương, Đa Phúc, Bảo Hiệu. Khu vực Bảo Hiệu gồm cả xã Lạc Hưng cũ (nhập vào Bảo Hiệu từ 01/01/2020 theo Nghị quyết 830/NQ-UBTVQH14). Điểm được ước tính từ tọa độ một số xóm trong danh mục địa danh Hòa Bình (Thông tư 46/2013/TT-BTNMT). Nét nền dùng để trang trí. Bản đồ không thể hiện ranh giới hành chính hay vị trí từng vườn.</p>
+      <p>${GHI_CHU_KV} Điểm được ước tính từ tọa độ một số xóm trong danh mục địa danh Hòa Bình (Thông tư 46/2013/TT-BTNMT). Nét nền dùng để trang trí. Bản đồ không thể hiện ranh giới hành chính hay vị trí từng vườn.</p>
       <p>Phiếu phản ánh những lần quan sát tự nguyện. Một hộ có thể có nhiều phiếu. Số liệu không dùng để ước tính tỉ lệ bệnh trong dân hoặc kết luận có dịch.</p>
       <p>Người phụ trách đối chiếu và duyệt trước khi công bố. Chỉ hiện nhóm có ít nhất ${B.minimum} phiếu cùng cây, khu vực và tuần (từ thứ Hai). Tuần hiện tại tính đến hôm nay. Khi lọc khu vực, bản đồ vẫn hiển thị các điểm xung quanh để so sánh.</p>
       <p>Phiếu có thể kèm ảnh cây nếu bác đồng ý. Ảnh và ghi nhận ban đầu được giữ trong sổ và thư mục Drive riêng của cán bộ phụ trách. Bản đồ, CSV và PDF tổng hợp chỉ có số phiếu theo khu vực. Phiếu không yêu cầu tên, số điện thoại hay GPS. Giữ mã để tra trạng thái hoặc gửi thêm ảnh, đề nghị sửa hay rút phiếu qua cán bộ. Bản đã xuất trước đó có thể vẫn còn trên máy người nhận.</p>
@@ -129,6 +151,7 @@
       }
       switch(button.dataset.bd){
         case 'reload': load(); break;
+        case 'doi-xa': if(window.BXHoiXa) window.BXHoiXa(); break;
         case 'new': openForm(); break;
         case 'lookup': openLookup(); break;
         case 'sample': sample=!sample; zone=crop=''; weeks=4; render();break;
@@ -202,7 +225,7 @@
     busy=true;render();
     try{
       if(api&&!apiOK) throw Error('config');
-      const data=B.readPublic(await remote(api||'ban_do.json'));
+      const data=B.readPublic(await remote(api||TEP_BAN_DO));
       if(req!==requestId) return;
       actual=data;status=navigator.onLine&&!data.saved?(api?'Đã đối chiếu với sổ duyệt':'Bản công bố trên website'):'Ngoại tuyến · Bản đã lưu';
       try{localStorage.setItem(cacheKey,JSON.stringify(data));}catch(_){}
