@@ -6,7 +6,7 @@ var BXData = (function () {
     LS: { name:'Lạc Sỹ',   lat:20.516, lon:105.572 },
     LL: { name:'Lạc Lương',lat:20.474, lon:105.617 },
     DP: { name:'Đa Phúc',  lat:20.444, lon:105.579 },
-    BH: { name:'Bảo Hiệu', lat:20.453, lon:105.648 }
+    BH: { name:'Bảo Hiệu', ghi:'gồm cả Lạc Hưng cũ', lat:20.453, lon:105.648 }
   };
   const crops = {lua:'Lúa', ngo:'Ngô', mia:'Mía', cam:'Cam', chanh:'Chanh'};
   const signs = {

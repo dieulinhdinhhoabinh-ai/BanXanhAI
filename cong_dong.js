@@ -11,7 +11,7 @@
   let actual=null, sample=false, zone='', crop='', weeks=4, ready=false, busy=false, status='', requestId=0;
   const opt=(value,text)=>`<option value="${value}">${text}</option>`;
   const cropOptions=Object.entries(B.crops).map(([v,t])=>opt(v,t)).join('');
-  const areaOptions=Object.entries(B.zones).map(([v,t])=>opt(v,t.name)).join('');
+  const areaOptions=Object.entries(B.zones).map(([v,t])=>opt(v,t.ghi?`${t.name} (${t.ghi})`:t.name)).join('');
   const fmt=n=>n.toLocaleString('vi-VN');
   const ico=(p)=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${p}"/></svg>`;
   const add=ico('M5 12h14M12 5v14'), reload=ico('M3 11a9 9 0 1 1 2 7M3 4v7h7'), dl=ico('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5');
@@ -108,7 +108,7 @@
       </div><div id="bdRows"></div>
     </section>
     <details class="bd-help"><summary>Cách đọc bản đồ và bảo vệ thông tin</summary>
-      <p>Mỗi điểm đại diện cho một khu vực theo tên xã trước sắp xếp. Điểm được ước tính từ tọa độ một số xóm trong danh mục địa danh Hòa Bình (Thông tư 46/2013/TT-BTNMT). Nét nền dùng để trang trí. Bản đồ không thể hiện ranh giới hành chính hay vị trí từng vườn.</p>
+      <p>Mỗi điểm đại diện cho một khu vực theo tên xã trước sắp xếp năm 2025: Lạc Sỹ, Lạc Lương, Đa Phúc, Bảo Hiệu. Khu vực Bảo Hiệu gồm cả xã Lạc Hưng cũ (nhập vào Bảo Hiệu từ 01/01/2020 theo Nghị quyết 830/NQ-UBTVQH14). Điểm được ước tính từ tọa độ một số xóm trong danh mục địa danh Hòa Bình (Thông tư 46/2013/TT-BTNMT). Nét nền dùng để trang trí. Bản đồ không thể hiện ranh giới hành chính hay vị trí từng vườn.</p>
       <p>Phiếu phản ánh những lần quan sát tự nguyện. Một hộ có thể có nhiều phiếu. Số liệu không dùng để ước tính tỉ lệ bệnh trong dân hoặc kết luận có dịch.</p>
       <p>Người phụ trách đối chiếu và duyệt trước khi công bố. Chỉ hiện nhóm có ít nhất ${B.minimum} phiếu cùng cây, khu vực và tuần (từ thứ Hai). Tuần hiện tại tính đến hôm nay. Khi lọc khu vực, bản đồ vẫn hiển thị các điểm xung quanh để so sánh.</p>
       <p>Phiếu có thể kèm ảnh cây nếu bác đồng ý. Ảnh và ghi nhận ban đầu được giữ trong sổ và thư mục Drive riêng của cán bộ phụ trách. Bản đồ, CSV và PDF tổng hợp chỉ có số phiếu theo khu vực. Phiếu không yêu cầu tên, số điện thoại hay GPS. Giữ mã để tra trạng thái hoặc gửi thêm ảnh, đề nghị sửa hay rút phiếu qua cán bộ. Bản đã xuất trước đó có thể vẫn còn trên máy người nhận.</p>
