@@ -30,4 +30,25 @@ window.BXCacXa = Object.freeze({
     viDuThon: 'Xóm Nghia, xã Lạc Lương'
   }
 
+  ,
+  // Xã minh họa để giới thiệu cách dùng cho xã khác. an: true nên bà con không thấy trong hộp chọn xã.
+  // Mở bằng link: .../BanXanhAI/?xa=minh-hoa . Số liệu, khu vực đều là giả lập.
+  'minh-hoa': {
+    an: true,
+    ten: 'Minh Họa (dữ liệu giả lập)',
+    tinh: 'Phú Thọ',
+    viTri: { lat: 21.08, lon: 105.30 },
+    khuVuc: {
+      TA: { name: 'Thôn A', lat: 21.105, lon: 105.270 },
+      TB: { name: 'Thôn B', lat: 21.082, lon: 105.318 },
+      TC: { name: 'Thôn C', ghi: 'gồm cả xóm D', lat: 21.058, lon: 105.288 }
+    },
+    ghiChuKhuVuc: 'Đây là xã minh họa với dữ liệu giả lập, dùng để giới thiệu cách Bản Xanh AI mở rộng sang xã khác. Khu vực và tọa độ không phải địa bàn thật.',
+    tep: { banDo: 'xa/minh-hoa/ban_do.json', muaVu: 'mua_vu.json', banTin: 'ban_tin.json' },
+    banDoAPI: '',
+    lienHe: '',
+    donViLienHe: 'đơn vị phụ trách của xã',
+    viDuThon: 'Thôn A, xã Minh Họa'
+  }
+
 });
