@@ -632,7 +632,7 @@
     // ---- câu thêm ngày 15/12/2026: ưu tiên sinh học, việc hôm nay, mùa vụ, thời tiết, tra thuốc ----
     "chung_sinh_hoc_truoc": "Dùng thuốc sinh học trước. Sau năm đến bảy ngày mà bệnh vẫn lan, hỏi cán bộ rồi mới dùng thuốc hóa học.",
     "chung_chua_sinh_hoc": "Bệnh này chưa có thuốc sinh học.",
-    "chung_ghi_phun": "Phun thuốc hóa học xong, bấm nút Tôi đã phun thuốc này để app nhắc kiểm tra lại thời gian cách ly.",
+    "chung_ghi_phun": "Sau khi dùng thuốc hóa học, bấm nút Ghi lần phun để nhắc kiểm tra cách ly. Đối chiếu nhãn thuốc trước khi thu hoạch.",
     "hn_mo_dau": "Việc hôm nay ở ruộng, vườn nhà mình.",
     "hn_chua_co_ruong": "Bà con chưa thêm ruộng, vườn nào để theo dõi. Bấm mục Mùa vụ ở dưới, chọn cây và ngày gieo trồng, app sẽ nhắc việc mỗi ngày.",
     "hn_nhac_doi_chieu": "Sổ có ghi nhận ruộng, vườn đang trong thời gian cách ly. Các mốc trên màn hình chỉ để nhắc kiểm tra. Hãy đối chiếu nhãn và hỏi cán bộ trước khi thu hoạch.",
