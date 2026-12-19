@@ -21,6 +21,11 @@
   const ico=(p)=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${p}"/></svg>`;
   const add=ico('M5 12h14M12 5v14'), reload=ico('M3 11a9 9 0 1 1 2 7M3 4v7h7'), dl=ico('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5');
   const getDate=()=>B.dateVN();
+  // Nút nghe: phát ghi âm câu C (bd_…) của nhóm qua bộ đọc chung trong app.js.
+  const loa=ico('M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13');
+  const nutNghe=(ds,an=false)=>`<button type="button" class="bd-line bd-nghe" data-bd-doc="${ds.join(',')}"${an?' hidden':''}>${loa}Nghe</button>`;
+  const datNghe=(btn,ds)=>{if(!btn)return;btn.dataset.bdDoc=ds.join(',');btn.hidden=!ds.length;};
+  const CAU_TT={waiting:'bd_cho_doi_chieu',pending_basis:'bd_cho_doi_chieu',need_photo:'bd_can_them_anh',reviewed:'bd_da_doi_chieu',rejected:'bd_tu_choi'};
   const MA_KV=Object.keys(B.zones);
   const doiMa=m=>({LS:MA_KV[0],LL:MA_KV[1%MA_KV.length],DP:MA_KV[2%MA_KV.length],BH:MA_KV[3%MA_KV.length]})[m]||MA_KV[0];
   function example(){
@@ -194,7 +199,7 @@
         <p class="bd-note">Số phiếu phản ánh lượt quan sát, không đại diện cho toàn bộ vườn trong vùng.</p>`:
       `<div class="bd-empty">${ico('M12 22V11 M12 15C2 16 3 6 3 6Q11 6 12 15 M12 11Q11 2 21 2Q22 12 12 11')}
       <h3>${busy&&!sample?'Đang kiểm tra dữ liệu…':!actual&&!sample?'Chưa tải được số liệu':src.rows.length?'Chưa có phiếu phù hợp':'Chưa có nhóm phiếu được công bố'}</h3>
-      <p>${!actual&&!sample?'Thử Cập nhật khi có mạng.':src.rows.length?'Thử đổi cây, thời gian hoặc khu vực.':'Cần ít nhất 3 phiếu đã duyệt cho cùng cây, khu vực và tuần. Chưa có số liệu không có nghĩa là cây khỏe.'}</p></div>`);
+      <p>${!actual&&!sample?'Thử Cập nhật khi có mạng.':src.rows.length?'Thử đổi cây, thời gian hoặc khu vực.':'Cần ít nhất 3 phiếu đã duyệt cho cùng cây, khu vực và tuần. Chưa có số liệu không có nghĩa là cây khỏe.'}</p>${actual&&!busy&&!sample?nutNghe(['bd_chua_du_phieu']):''}</div>`);
     $('bdReportTitle').textContent=(sample?'Minh họa · ':'')+'Báo cáo cho hợp tác xã';
     $('bdRange').textContent=title+' · '+(crop?B.crops[crop]:'Tất cả cây')+' · '+(weeks?B.vn(start())+' – '+B.vn(getDate()):'Tất cả các tuần');
     const byKey=new Map();
@@ -374,7 +379,7 @@
     el.className='bd-dialog';el.setAttribute('aria-labelledby','bdHeading');
     el.innerHTML=`<form id="bdForm" class="bd-form">
       <div class="bd-heading"><h2 id="bdHeading">Góp phiếu cho bản đồ</h2><button type="button" data-act="close" class="bd-close" aria-label="Đóng">×</button></div>
-      <p class="bd-note">${lan?'Từ lần khám ngày '+B.vn(date)+'. Kiểm tra lại thông tin bên dưới.':'Ghi nhận điều bác quan sát được tại vườn.'} Cán bộ sẽ đối chiếu để công bố số liệu tổng hợp.</p>
+      <p class="bd-note">${lan?'Từ lần khám ngày '+B.vn(date)+'. Kiểm tra lại thông tin bên dưới.':'Ghi nhận điều bác quan sát được tại vườn.'} Cán bộ sẽ đối chiếu để công bố số liệu tổng hợp. ${nutNghe(lan?['bd_goi_y_ai','bd_huong_dan_phieu','bd_chon_anh','bd_dong_y']:['bd_huong_dan_phieu','bd_dong_y'])}</p>
       <div class="bd-fields">
         <label>Khu vực <select id="bxArea" required>${opt('','Chọn khu vực')}${areaOptions}</select></label>
         <label>Cây trồng <select id="bxPlant" required>${opt('','Chọn cây')}${cropOptions}</select></label>
@@ -398,7 +403,7 @@
       ${apiOK?'<button type="button" class="bd-main" data-act="send">Gửi đến sổ duyệt của nhóm</button><p class="bd-note">Bước này chuyển phiếu và ảnh đã chọn qua Google Apps Script. Ảnh nằm trong thư mục Drive riêng của nhóm.</p><button type="button" class="bd-ghost" data-act="status" hidden>Tra phiếu này</button>':'<p>Chuyển mã và ảnh (nếu có) qua kênh riêng hoặc đưa máy để cán bộ đối chiếu.</p>'}
       <div class="bd-actions"><button type="button" class="bd-ghost" data-act="copy">Chép mã</button>${navigator.share?'<button type="button" class="bd-ghost" data-act="share">Chia sẻ</button>':''}
       <button type="button" class="bd-ghost" data-act="save">Lưu phiếu</button><button type="button" data-act="savePhoto" class="bd-ghost" hidden>Lưu ảnh</button></div>
-      <p class="bd-feedback" id="bxFeedback" role="status"></p>
+      <p class="bd-feedback" id="bxFeedback" role="status"></p>${nutNghe([],true)}
       <div class="bd-actions"><button type="button" class="bd-line" data-act="back">Sửa phiếu</button><button type="button" class="bd-line" data-act="close">Đóng</button></div>
     </div>`;
     const close=displayDialog(el);
@@ -472,11 +477,12 @@
           try{
             const reply=await remote(api,{method:'POST',body:JSON.stringify({v:2,action:'submit',code:token,consent:true,image:proof?.b64||null,ai:meta}),timeout:40000});
             if(!accepted(reply,r)){feedback.textContent=errorText(reply);btn.disabled=false;return;}
+            datNghe(preview.querySelector('.bd-nghe'),reply.duplicate?[CAU_TT[reply.stage]]:['bd_da_nhan',CAU_TT[reply.stage]]);
             feedback.textContent=reply.duplicate?(proof&&!reply.attached?'Phiếu đã có trong sổ. Tra phiếu để gửi thêm ảnh nếu cần. ':'Mã phiếu đã có trong sổ. '):
               (reply.attached?'Đã nhận phiếu và ảnh minh chứng. ':'Đã nhận phiếu. ');
             feedback.textContent+=stateText(reply);
             btn.textContent='Đã nhận phiếu';back.hidden=true;preview.querySelector('[data-act=status]').hidden=false;
-          }catch(_){feedback.textContent='Chưa kiểm tra được trạng thái gửi. Hãy giữ mã, tra phiếu hoặc thử lại với cùng mã.';btn.disabled=false;preview.querySelector('[data-act=status]').hidden=false;}
+          }catch(_){feedback.textContent='Chưa kiểm tra được trạng thái gửi. Hãy giữ mã, tra phiếu hoặc thử lại với cùng mã.';datNghe(preview.querySelector('.bd-nghe'),['bd_chua_kiem_tra']);btn.disabled=false;preview.querySelector('[data-act=status]').hidden=false;}
           finally{sending=false;back.disabled=false;feedback.scrollIntoView({block:'nearest'});}
           return;
         }
@@ -496,7 +502,7 @@
       ${saved.length?`<label>Phiếu đã lưu trên máy<select id="bxRecent">${opt('','Chọn phiếu')}${saved.map(r=>opt(B.encode(r),B.crops[r.crop]+' · '+B.zones[r.area].name+' · '+B.vn(r.day)+' · …'+r.id.slice(-4))).join('')}</select></label>`:''}
       <label>Mã phiếu<input type="text" id="bxFindCode" class="bd-receipt-input" placeholder="BX1-…" maxlength="90" required autocomplete="off" spellcheck="false"></label>
       <button type="submit" class="bd-main" id="bxSearch">Kiểm tra phiếu</button>
-      <p class="bd-feedback" id="bxLookupInfo" role="status">Nhập mã để tra cứu.</p>
+      <p class="bd-feedback" id="bxLookupInfo" role="status">Nhập mã để tra cứu.</p>${nutNghe([],true)}
       <section id="bxExtra" class="bd-extra" hidden>
         <h3>Gửi thêm ảnh</h3><p class="bd-note">Chụp rõ vết bất thường hoặc góc khác của cùng cây, cùng lượt quan sát. Sổ giữ cả ảnh trước và ảnh bổ sung, tối đa 2 ảnh.</p>
         ${photoBox('bxSupplement','Chọn ảnh khác để cán bộ có thêm căn cứ.',false)}
@@ -509,7 +515,8 @@
     let r=null,busy=false,known=false;
     const control=photoControl(el,'bxSupplement',()=>{agree.checked=false;add.disabled=control.busy||!control.photo||busy;});
     const toggle=(v)=>{busy=v;search.disabled=v;input.disabled=v;if($('bxRecent'))$('bxRecent').disabled=v;add.disabled=v||control.busy||!control.photo||!known;};
-    const reset=()=>{r=null;known=false;extra.hidden=true;control.reset();feedback.textContent='Bấm Kiểm tra phiếu sau khi nhập mã.';};
+    const nghe=el.querySelector('.bd-nghe');
+    const reset=()=>{r=null;known=false;extra.hidden=true;control.reset();datNghe(nghe,[]);feedback.textContent='Bấm Kiểm tra phiếu sau khi nhập mã.';};
     input.value=token||saved[0]&&B.encode(saved[0])||'';
     input.addEventListener('input',reset);
     $('bxRecent')?.addEventListener('change',e=>{input.value=e.target.value;reset();});
@@ -517,17 +524,18 @@
       known=reply.canAdd;
       feedback.textContent=stateText(reply)+(reply.stage==='need_photo'&&!reply.canAdd?' Sổ đã có đủ hai ảnh. Hãy liên hệ cán bộ để kiểm tra trực tiếp.':'');
       extra.hidden=!reply.canAdd;control.reset();
+      datNghe(nghe,[CAU_TT[reply.stage]]);
     };
     $('bxLookup').addEventListener('submit',async e=>{
       e.preventDefault();if(busy)return;
-      r=B.parse(input.value);extra.hidden=true;known=false;control.reset();
+      r=B.parse(input.value);extra.hidden=true;known=false;control.reset();datNghe(nghe,[]);
       if(!r){feedback.textContent='Mã chưa đúng. Chép đủ mã BX1-…';return;}
       input.value=B.encode(r);toggle(true);feedback.textContent='Đang kiểm tra…';
       try{
         const reply=await remote(api,{method:'POST',body:JSON.stringify({v:2,action:'status',code:B.encode(r)})});
         if(!accepted(reply,r)){feedback.textContent=errorText(reply);return;}
         remember(B.encode(r));result(reply);
-      }catch(_){feedback.textContent='Chưa kết nối được sổ. Kiểm tra mạng và giữ mã phiếu.';}
+      }catch(_){feedback.textContent='Chưa kết nối được sổ. Kiểm tra mạng và giữ mã phiếu.';datNghe(nghe,['bd_chua_kiem_tra']);}
       finally{toggle(false);}
     });
     add.addEventListener('click',async()=>{
@@ -540,8 +548,9 @@
         const reply=await remote(api,{method:'POST',body:JSON.stringify({v:2,action:'supplement',code:B.encode(r),consent:true,image:p.b64}),timeout:40000});
         if(!accepted(reply,r)){feedback.textContent=errorText(reply);return;}
         result(reply);
+        if(reply.attached&&!reply.samePhoto&&reply.stage==='waiting')datNghe(nghe,['bd_da_nhan_anh']);
         feedback.textContent=(reply.samePhoto?'Ảnh này đã nằm trong sổ. ':reply.attached?'Đã nhận thêm ảnh. ':'Phiếu đã đổi trạng thái. ')+feedback.textContent;
-      }catch(_){feedback.textContent='Chưa kiểm tra được kết quả gửi. Bấm Kiểm tra phiếu trước khi gửi lại ảnh.';}
+      }catch(_){feedback.textContent='Chưa kiểm tra được kết quả gửi. Bấm Kiểm tra phiếu trước khi gửi lại ảnh.';datNghe(nghe,['bd_chua_kiem_tra']);}
       finally{toggle(false);feedback.scrollIntoView({block:'nearest'});}
     });
     el.querySelector('[data-close]').onclick=()=>{if(!busy)close();};
@@ -556,5 +565,10 @@
     const line=box.querySelector('.hanh-dong'); if(line)line.after(btn);
   });
   document.addEventListener('click',e=>{if(e.target.closest('[data-bx-map]'))window.__banXanh.moMan('man-bando');});
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-bd-doc]'),X2=window.__banXanh;if(!b||!X2||!X2.docDanhSach)return;
+    if(X2.dangDoc&&X2.dangDoc()){X2.dungDoc();return;}
+    const ds=b.dataset.bdDoc.split(',').filter(Boolean);if(ds.length)X2.docDanhSach(ds);
+  });
   window.BanXanhBanDo={ve:show};
 })();
