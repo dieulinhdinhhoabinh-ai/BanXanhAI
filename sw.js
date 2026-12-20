@@ -1,8 +1,8 @@
 /* Bản Xanh AI – tăng phiên bản khi thay giao diện, tài nguyên hoặc mô hình. */
 const PREFIX='banxanhai:'+self.registration.scope+':';
-const CACHE=PREFIX+'v23-ghi-am-c';
+const CACHE=PREFIX+'v24-thong-ke';
 const ROOT=new URL('./',self.location.href);
-const core=['index.html','app.js','xa/cac_xa.js','cau_hinh.js','ban_do_core.js','cong_dong.js','cong_dong.css',
+const core=['index.html','app.js','xa/cac_xa.js','cau_hinh.js','ban_do_core.js','cong_dong.js','cong_dong.css','thong_ke.js',
  'mua_vu.js','mua_vu.css','tien_ich.js','tien_ich.css','dieu_tri.json','mua_vu.json','ban_tin.json','ban_do.json'];
 const extras=['manifest.webmanifest','img/icon-64.png','img/icon-192.png','img/icon-512.png',
  'img/icon-maskable-512.png','img/logo-ngang.png','img/canh-ban.jpg','fonts/fonts.css','vendor/tf.min.js',

@@ -847,6 +847,7 @@
   }
   /* Dùng chung cho kết quả khám, "Nghe việc hôm nay", tra thuốc */
   function docDanhSach(ds, khiXong) {
+    try { document.dispatchEvent(new CustomEvent('banxanh:doc', { detail: { ngu: giongDangChon() } })); } catch (_) {}
     if (!amThanh.vi && !amThanh.muong) { docBangMay(ds, khiXong); return; }
     phatGhiAm(ds, giongDangChon(), khiXong);
   }
