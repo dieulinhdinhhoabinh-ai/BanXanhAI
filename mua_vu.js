@@ -423,7 +423,7 @@
         <select id="cg${mv.id}" data-chinh="${esc(mv.id)}">${gd.ds.map((g, i) => `<option value="${i}" ${i === gd.i ? 'selected' : ''}>${esc(g.ten)}</option>`).join('')}</select></div></details>` : '';
     return `<article class="mv-o" data-mvid="${esc(mv.id)}">
       <header><span class="mv-icon" aria-hidden="true">${c.icon}</span><div><h3>${esc(ten)}</h3><p class="mv-nho">${esc(c.ten)}${c.lau_nam ? '' : ', ' + esc(c.vu[mv.vu].ten.toLowerCase())}${mv.dt ? `, ${esc(mv.dt)} sào` : ''}</p></div></header>
-      ${dau}${((window.BanXanhTienIch || {}).htmlRuong || (() => ''))(mv, gd, d)}${thanh}${sau}${viecHtml}${chinhGD}
+      ${dau}${((window.BanXanhMoPhong || {}).htmlRuong || (() => ''))(mv, gd, d)}${((window.BanXanhTienIch || {}).htmlRuong || (() => ''))(mv, gd, d)}${thanh}${sau}${viecHtml}${chinhGD}
       <div class="mv-nut">
         <button type="button" class="nut nut-nho" data-lich="${esc(mv.id)}">📅 Thêm cả vụ vào lịch điện thoại</button>
         <a class="nut nut-nho" target="_blank" rel="noopener" data-gg="${esc(mv.id)}" href="#">🔔 Nhắc thăm đồng hằng tuần (Google Lịch)</a>
@@ -572,6 +572,7 @@
         ${dang.length ? dang.map((m) => veMotMV(m, d)).join('') : '<p class="trong mv-trong">Chưa theo dõi ruộng, vườn nào. Chọn một cây ở mục “Mùa này” bên dưới, hoặc bấm nút dưới đây, để app nhắc việc theo từng ngày.</p><button type="button" class="nut chinh" data-moform>➕ Theo dõi ruộng, vườn đầu tiên</button>'}
         <div id="mvFormO"></div>
       </section>
+      ${((window.BanXanhMoPhong || {}).htmlKhoi || (() => ''))(DL)}
       ${veThoiTietKhung()}
       ${veMuaNay(d)}
       ${veBanTin(d)}
