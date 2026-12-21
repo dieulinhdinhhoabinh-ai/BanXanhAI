@@ -13,6 +13,45 @@
   const sach = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30);
   const ngayVN = (t) => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
 
+  // ----- bộ đếm hiện trên đầu app (máy của nhóm vẫn xem được, chỉ không bị đếm) -----
+  const CSS_DEM = '.bx-dem{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;' +
+    'background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:5px 10px;color:#fff;white-space:nowrap}' +
+    '.bx-dem-so{font-weight:800;font-size:16px}.bx-dem-chu{font-size:12px;opacity:.95}' +
+    '@media (max-width:400px){.bx-dem{padding:4px 8px}.bx-dem-so{font-size:14px}.bx-dem-chu{font-size:11px}}' +
+    // Máy tính: thanh chuyển màn hình nằm trên đầu trang, nên bộ đếm nổi ở góc dưới bên trái.
+    '@media (min-width:1024px){.bx-dem{position:fixed;left:18px;bottom:18px;z-index:40;background:#0A6A33;border-color:#0A6A33;' +
+    'box-shadow:0 4px 14px rgba(0,40,15,.3);padding:7px 14px}}' +
+    '@media print{.bx-dem{display:none}}';
+  function veDem(o) {
+    if (!o || !(Number(o.luot) > 0)) return;
+    const dau = document.querySelector('.dau-trong'); if (!dau) return;
+    let el = document.getElementById('bxDem');
+    if (!el) {
+      const st = document.createElement('style'); st.textContent = CSS_DEM; document.head.appendChild(st);
+      el = document.createElement('div'); el.id = 'bxDem'; el.className = 'bx-dem';
+      el.title = 'Đếm ẩn danh: số lượt mở Bản Xanh AI và số máy đã dùng';
+      el.innerHTML = '<span class="bx-dem-so"></span><span class="bx-dem-chu"></span>';
+    }
+    if (!el.parentNode) dau.appendChild(el);
+    const f = (n) => Math.round(Number(n)).toLocaleString('vi-VN');
+    el.firstChild.textContent = '👁 ' + f(o.luot) + ' lượt dùng';
+    el.lastChild.textContent = Number(o.may) > 0 ? f(o.may) + ' máy đã dùng' : '';
+  }
+  function hienDem() {
+    try { veDem(JSON.parse(doc('bx_tk_dem', 'null'))); } catch (_) {}
+    if (navigator.onLine === false || !window.fetch) return;
+    const ctrl = window.AbortController ? new AbortController() : null;
+    if (ctrl) setTimeout(() => ctrl.abort(), 8000);
+    fetch(DIA_CHI + '?dem=1', { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .then(r => r.ok ? r.json() : null)
+      .then(o => {
+        if (!o || !Number.isFinite(o.luot) || !Number.isFinite(o.may)) return;
+        ghi('bx_tk_dem', JSON.stringify({ luot: o.luot, may: o.may }));
+        veDem(o);
+      }).catch(() => {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hienDem); else hienDem();
+
   // ----- tham số trên link -----
   let q; try { q = new URLSearchParams(location.search); } catch (_) { q = new URLSearchParams(''); }
   if (q.get('thu') === '1') ghi(K.thu, '1');
