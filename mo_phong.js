@@ -1,4 +1,5 @@
-/* Bản Xanh AI – Mô phỏng cây lớn lên theo giai đoạn (hình vẽ minh họa, không theo tỉ lệ thật).
+/* Bản Xanh AI – Mô phỏng cây lớn lên theo giai đoạn (hình minh họa, không theo tỉ lệ thật).
+   Cây nào có ảnh trong img/giai_doan (ảnh minh họa tạo bằng AI) thì dùng ảnh; chưa có hoặc tải lỗi thì dùng hình vẽ bằng mã bên dưới.
    Giai đoạn, số ngày lấy từ mua_vu.json (cùng lịch với mục Mùa vụ).
    1. Trong mỗi ruộng đang theo dõi: hình cây ở ngày hôm nay.
    2. Khối "Cây lớn lên thế nào?": chọn cây, kéo thanh trượt hoặc bấm ▶ để xem cây thay đổi. */
@@ -200,6 +201,54 @@
     else ruot = veCayQua(id, cay, key);
     return `<svg viewBox="0 0 240 170" role="img" aria-label="${esc(nhan)}" xmlns="http://www.w3.org/2000/svg">${ruot}</svg>`;
   }
+  // ================== ẢNH MINH HỌA TẠO BẰNG AI ==================
+  // Thêm cây mới: bỏ ảnh .webp vào img/giai_doan, khai báo ở đây và trong sw.js.
+  const ANH = {
+    lua: { hoi_xanh: 'lua_1', de_nhanh: 'lua_2', lam_dong: 'lua_3', tro: 'lua_4', chin: 'lua_5' },
+    ngo: { moc: 'ngo_1', cay_con: 'ngo_2', xoan_non: ['ngo_3a', 'ngo_3'], tro_co: 'ngo_4', chin: 'ngo_5' },   // giai đoạn có 2 ảnh: chia đều số ngày
+    mia: { nay_mam: 'mia_1', nay_mam_goc: 'mia_1_goc', de_nhanh: 'mia_2', vuon_long: 'mia_3', chin: 'mia_4' },   // _goc: riêng cho vụ mía gốc
+    cam: { thu_hoach: 'cam_1', sau_thu: 'cam_2', ra_hoa: 'cam_3', dau_qua: 'cam_4', mua_mua: 'cam_5', qua_lon: 'cam_6' },
+    chanh: { nghi: 'chanh_1', ra_hoa: 'chanh_2', dau_qua: 'chanh_3', thu_ro: 'chanh_4', loc_thu: 'chanh_5' }
+  };
+  const HONG = new Set();                            // ảnh tải lỗi → quay về hình vẽ
+  function dsTep(cay, key, vuKey) {                  // các ảnh của một giai đoạn, bỏ ảnh tải lỗi
+    const b = ANH[cay] || {}, f = (vuKey && b[key + '_' + vuKey]) || b[key] || [];
+    return [].concat(f).filter((x) => !HONG.has(x));
+  }
+  const chiSo = (ds, q) => Math.min(ds.length - 1, Math.floor(q * ds.length));
+  const theAnh = (f, nhan, them) => `<img class="mp-anh" src="img/giai_doan/${f}.webp" data-tep="${f}" alt="${esc(nhan)}" width="960" height="720" decoding="async" ${them || ''}>`;
+  // Một hình tĩnh: ưu tiên ảnh, không có thì vẽ
+  function hinhTinh(cay, g, s, q, nhan, vuKey) {
+    const a = dsTep(cay, g.key, vuKey), f = a[chiSo(a, q)];
+    if (f) return theAnh(f, nhan, `loading="lazy" data-ve="${esc(JSON.stringify([cay, s, q, nhan, vuKey || g.key]))}"`);
+    return svg(cay, s, q, nhan, vuKey || g.key);
+  }
+  // Hình lớn: chồng ảnh của mọi giai đoạn lên nhau để chuyển êm
+  function hinhLon(cay, ds, i, q, nhan, vuKey) {
+    const nhom = ds.map((g) => dsTep(cay, g.key, vuKey));
+    if (nhom.some((a) => !a.length)) return svg(cay, vuKey ? i : 0, q, nhan, vuKey || ds[i].key);
+    const tep = nhom.flat(), k = nhom.slice(0, i).flat().length + chiSo(nhom[i], q);
+    return `<div class="mp-lop" role="img" aria-label="${esc(nhan)}" data-i="${k}">${tep.map((f, j) => theAnh(f, '', j === k ? 'data-hien' : '')).join('')}</div><small class="mp-ai">Hình minh họa tạo bằng AI</small>`;
+  }
+  let henLop = null;
+  function doiLop(lop, i, nhan) {                    // cây cao dần: ảnh mới hiện từ gốc lên ngọn
+    lop.setAttribute('aria-label', nhan);
+    const cu = +lop.dataset.i; if (cu === i) return;
+    const a = [...lop.children];
+    clearTimeout(henLop);
+    a.forEach((e, j) => { e.classList.remove('len', 'xuong'); e.toggleAttribute('data-hien', j === cu); });
+    void lop.offsetWidth;
+    a[i].classList.add(i > cu ? 'len' : 'xuong');
+    lop.dataset.i = i;
+    henLop = setTimeout(() => a.forEach((e, j) => { e.classList.remove('len', 'xuong'); e.toggleAttribute('data-hien', j === i); }), 950);
+  }
+  document.addEventListener('error', (e) => {
+    const t = e.target; if (!t || !t.classList || !t.classList.contains('mp-anh')) return;
+    HONG.add(t.dataset.tep);
+    if (t.closest('.mp-khoi')) veLai(false);
+    else if (t.dataset.ve) try { t.outerHTML = svg(...JSON.parse(t.dataset.ve)); } catch (_) { t.remove(); }
+  }, true);
+
   const chuNgay = (cay, vuKey) => cay === 'lua' ? 'cấy' : cay === 'ngo' ? 'gieo' : vuKey === 'goc' ? 'chặt vụ trước' : 'trồng';
   const moTa = (cay, g, vuKey) => (g && g.mo_ta) || (cay === 'mia' && vuKey === 'goc' && g && g.key === 'nay_mam' ? 'Mầm mới mọc lại từ gốc mía vụ trước.' : '') || ((MO_TA[cay] || {})[g && g.key]) || '';
 
@@ -208,14 +257,14 @@
     try {
       if (!mv || !gd || gd.chuanBi) return '';
       let h, cap;
-      if (gd.lauNam) { h = svg(mv.cay, 0, 0, 'Minh họa vườn: ' + gd.g.ten, gd.g.key); cap = `Vườn tháng này trông gần như thế này: <b>${esc(gd.g.ten.toLowerCase())}</b>.`; }
-      else if (gd.xong) { const L = gd.vu.giai_doan.length - 1; h = svg(mv.cay, L, 1, 'Minh họa ruộng lúc thu hoạch', mv.vu); cap = 'Ruộng đã đến lúc thu hoạch.'; }
+      if (gd.lauNam) { h = hinhTinh(mv.cay, gd.g, 0, 0, 'Minh họa vườn: ' + gd.g.ten); cap = `Vườn tháng này trông gần như thế này: <b>${esc(gd.g.ten.toLowerCase())}</b>.`; }
+      else if (gd.xong) { const L = gd.vu.giai_doan.length - 1; h = hinhTinh(mv.cay, gd.vu.giai_doan[L], L, 1, 'Minh họa ruộng lúc thu hoạch', mv.vu); cap = 'Ruộng đã đến lúc thu hoạch.'; }
       else {
         const q = kep((gd.n - gd.tu) / Math.max(1, gd.g.den - gd.tu), 0, 1);
-        h = svg(mv.cay, gd.i, q, `Minh họa ruộng ngày thứ ${gd.n}: ${gd.g.ten}`, mv.vu);
+        h = hinhTinh(mv.cay, gd.g, gd.i, q, `Minh họa ruộng ngày thứ ${gd.n}: ${gd.g.ten}`, mv.vu);
         cap = `Ruộng ngày thứ ${gd.n} trông gần như thế này: <b>${esc(gd.g.ten.toLowerCase())}</b>.`;
       }
-      return `<figure class="mp-ruong">${h}<figcaption><span>${cap}</span><small>Hình minh họa, không theo tỉ lệ thật. Bấm “Cây lớn lên thế nào?” bên dưới để xem cả vụ.</small></figcaption></figure>`;
+      return `<figure class="mp-ruong">${h}<figcaption><span>${cap}</span><small>Hình minh họa${h.startsWith('<img') ? ' tạo bằng AI' : ''}, không theo tỉ lệ thật. Bấm “Cây lớn lên thế nào?” bên dưới để xem cả vụ.</small></figcaption></figure>`;
     } catch (_) { return ''; }
   }
 
@@ -232,17 +281,18 @@
     const c = DL.cay[TT.cay], vu = vuHienTai();
     let hinh, chu, dai, truot;
     if (!vu) {
-      const ds = c.theo_thang, i = Math.max(0, ds.findIndex((g) => g.thang.includes(TT.thang))), g = ds[i];
-      hinh = svg(TT.cay, 0, 0, `Minh họa ${c.ten.toLowerCase()} tháng ${TT.thang}: ${g.ten}`, g.key);
+      const dau = (g) => g.thang.includes(1) ? 0 : g.thang[0];           // xếp từ tháng 1 đến tháng 12, khớp thanh trượt
+      const ds = [...c.theo_thang].sort((a, b) => dau(a) - dau(b)), i = Math.max(0, ds.findIndex((g) => g.thang.includes(TT.thang))), g = ds[i];
+      hinh = hinhLon(TT.cay, ds, i, 0, `Minh họa ${c.ten.toLowerCase()} tháng ${TT.thang}: ${g.ten}`);
       chu = `<p class="mp-gd"><b>${esc(g.ten)}</b></p><p class="mv-nho">Tháng ${TT.thang} (giai đoạn này: tháng ${g.thang.join(', ')})</p><p>${esc(moTa(TT.cay, g))}</p>`;
-      dai = ds.map((x, j) => `<li><button type="button" data-mpthang="${x.thang[0]}" aria-current="${j === i}">${svg(TT.cay, 0, 0, x.ten, x.key)}<span>${esc(x.ten)}</span></button></li>`).join('');
+      dai = ds.map((x, j) => `<li><button type="button" data-mpthang="${x.thang[0]}" aria-current="${j === i}">${hinhTinh(TT.cay, x, 0, 0, '')}<span>${esc(x.ten)}</span></button></li>`).join('');
       truot = `<input type="range" id="mpTruot" min="1" max="12" step="1" value="${TT.thang}" aria-label="Tháng trong năm">`;
     } else {
       TT.n = kep(TT.n, 0, vu.tong);
       const [s, q] = viTri(vu, TT.n), g = vu.giai_doan[s], tu = s ? vu.giai_doan[s - 1].den + 1 : 0;
-      hinh = svg(TT.cay, s, q, `Minh họa ${c.ten.toLowerCase()} ngày thứ ${TT.n}: ${g.ten}`, TT.vu);
+      hinh = hinhLon(TT.cay, vu.giai_doan, s, q, `Minh họa ${c.ten.toLowerCase()} ngày thứ ${TT.n}: ${g.ten}`, TT.vu);
       chu = `<p class="mp-gd"><b>${esc(g.ten)}</b></p><p class="mv-nho">Ngày thứ ${TT.n} sau ${chuNgay(TT.cay, TT.vu)} (giai đoạn này: ngày ${tu}–${g.den})</p><p>${esc(moTa(TT.cay, g, TT.vu))}</p>`;
-      dai = vu.giai_doan.map((x, j) => { const a = j ? vu.giai_doan[j - 1].den + 1 : 0, m = Math.round((a + x.den) / 2); return `<li><button type="button" data-mpden="${m}" aria-current="${j === s}">${svg(TT.cay, j, 0.6, x.ten, TT.vu)}<span>${esc(x.ten)}</span></button></li>`; }).join('');
+      dai = vu.giai_doan.map((x, j) => { const a = j ? vu.giai_doan[j - 1].den + 1 : 0, m = Math.round((a + x.den) / 2); return `<li><button type="button" data-mpden="${m}" aria-current="${j === s}">${hinhTinh(TT.cay, x, j, 0.6, '', TT.vu)}<span>${esc(x.ten)}</span></button></li>`; }).join('');
       truot = `<input type="range" id="mpTruot" min="0" max="${vu.tong}" step="1" value="${TT.n}" aria-label="Ngày sau ${chuNgay(TT.cay, TT.vu)}">`;
     }
     const vuNut = vu && Object.keys(c.vu).length > 1 ? `<div class="mp-chon mp-vu" role="group" aria-label="Chọn vụ">${Object.keys(c.vu).map((k) => `<button type="button" data-mpvu="${esc(k)}" aria-pressed="${k === TT.vu}">${esc(c.vu[k].ten)}</button>`).join('')}</div>` : '';
@@ -255,15 +305,21 @@
     if (!DL || !dsCay().length) return '';
     if (!DL.cay[TT.cay]) TT.cay = dsCay()[0];
     return `<section class="mv-khoi mp-khoi" aria-labelledby="tdMP"><h2 id="tdMP">🌱 Cây lớn lên thế nào?</h2>
-      <p class="mv-nho">Chọn cây, kéo thanh trượt hoặc bấm ▶ để xem cây thay đổi qua từng giai đoạn, theo đúng lịch mùa vụ của app. Hình vẽ minh họa, không theo tỉ lệ thật.</p>
+      <p class="mv-nho">Chọn cây, kéo thanh trượt hoặc bấm ▶ để xem cây thay đổi qua từng giai đoạn, theo đúng lịch mùa vụ của app. Hình minh họa, không theo tỉ lệ thật.</p>
       <div class="mp-chon" role="group" aria-label="Chọn cây">${dsCay().map((k) => `<button type="button" data-mpcay="${k}" aria-pressed="${k === TT.cay}">${DL.cay[k].icon || ''} ${esc(DL.cay[k].ten)}</button>`).join('')}</div>
       <div id="mpThan">${khung()}</div></section>`;
   }
   function veLai(chiHinh) {
     const t = document.getElementById('mpThan'); if (!t || !DL) return dung();
     if (chiHinh) {                                     // khi kéo thanh trượt: chỉ thay hình và chữ, giữ thanh trượt đang kéo
-      const tmp = document.createElement('div'); tmp.innerHTML = khung();
-      ['.mp-khung', '.mp-dai'].forEach((s) => { const a = t.querySelector(s), b = tmp.querySelector(s); if (a && b) a.replaceWith(b); });
+      const khuon = document.createElement('template'); khuon.innerHTML = khung(); const tmp = khuon.content;
+      const lop = t.querySelector('.mp-lop'), lopMoi = tmp.querySelector('.mp-lop');
+      if (lop && lopMoi) {                             // cây có ảnh: giữ ảnh đang có, chỉ chuyển giai đoạn
+        t.querySelector('.mp-chu').innerHTML = tmp.querySelector('.mp-chu').innerHTML;
+        const nutMoi = tmp.querySelectorAll('.mp-dai button');
+        t.querySelectorAll('.mp-dai button').forEach((b, j) => b.setAttribute('aria-current', nutMoi[j].getAttribute('aria-current')));
+        doiLop(lop, +lopMoi.dataset.i, lopMoi.getAttribute('aria-label'));
+      } else ['.mp-khung', '.mp-dai'].forEach((s) => { const a = t.querySelector(s), b = tmp.querySelector(s); if (a && b) a.replaceWith(b); });
       const nut = t.querySelector('[data-mpchay]'); if (nut) nut.textContent = hen ? '⏸ Dừng' : '▶ Xem cây lớn';
       const tr = t.querySelector('#mpTruot'); if (tr && document.activeElement !== tr) tr.value = DL.cay[TT.cay].lau_nam ? TT.thang : TT.n;
     } else t.innerHTML = khung();
@@ -273,11 +329,17 @@
     if (hen) return dung();
     const c = DL.cay[TT.cay], vu = vuHienTai();
     if (vu && TT.n >= vu.tong) TT.n = 0;
+    const coAnh = !!document.querySelector('#mpThan .mp-lop');
+    let le = TT.n;                                     // mỗi giai đoạn chạy lâu như nhau, để giai đoạn ngắn vẫn kịp xem
     hen = setInterval(() => {
-      if (vu) { TT.n = Math.min(vu.tong, TT.n + Math.max(1, Math.round(vu.tong / 55))); if (TT.n >= vu.tong) { veLai(true); return dung(); } }
+      if (vu) {
+        const i = viTri(vu, Math.floor(le))[0], tu = i ? vu.giai_doan[i - 1].den + 1 : 0;
+        le = Math.min(vu.tong, le + (vu.giai_doan[i].den + 1 - tu) / 12); TT.n = Math.floor(le);
+        if (TT.n >= vu.tong) { veLai(true); return dung(); }
+      }
       else { TT.thang = TT.thang % 12 + 1; if (TT.thang === new Date().getMonth() + 1) { veLai(true); return dung(); } }
       veLai(true);
-    }, c.lau_nam ? 900 : 140);
+    }, c.lau_nam ? (coAnh ? 1100 : 900) : coAnh ? 180 : 140);
     veLai(true);
   }
   document.addEventListener('click', (e) => {
@@ -310,6 +372,14 @@
 .mp-vu{margin-top:-2px}.mp-vu button{font-size:14px;min-height:36px;padding:4px 12px}
 .mp-khung{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:center;background:#fff;border:1px solid var(--vien,#C6E5CF);border-radius:var(--r-vua,14px);padding:10px}
 .mp-hinh svg{width:100%;height:auto;display:block;border-radius:10px}
+.mp-lop{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#DCEBC8}
+.mp-lop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.mp-lop img[data-hien]{opacity:1;z-index:1}
+.mp-lop img.len,.mp-lop img.xuong{opacity:1;z-index:2;-webkit-mask-size:100% 300%;mask-size:100% 300%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.mp-lop img.len{-webkit-mask-image:linear-gradient(to top,#000 34%,transparent 62%);mask-image:linear-gradient(to top,#000 34%,transparent 62%);animation:mpLen .9s ease-in-out both}
+.mp-lop img.xuong{-webkit-mask-image:linear-gradient(to bottom,#000 34%,transparent 62%);mask-image:linear-gradient(to bottom,#000 34%,transparent 62%);animation:mpLen .9s ease-in-out reverse both}
+@keyframes mpLen{from{-webkit-mask-position:0 0;mask-position:0 0}to{-webkit-mask-position:0 100%;mask-position:0 100%}}
+.mp-ai{display:block;margin-top:5px;font-size:12.5px;color:var(--chu-2,#3F5646)}
 .mp-chu p{margin:0 0 6px}.mp-gd{font-size:18px;color:var(--rung,#0E7C3A)}
 .mp-dieu{display:flex;gap:10px;align-items:center;margin:12px 0 6px}
 .mp-dieu .nut{flex:none;white-space:nowrap}
@@ -317,12 +387,14 @@
 .mp-dai{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px;padding:0;margin:4px 0 0}
 .mp-dai button{width:100%;height:100%;border:2px solid transparent;border-radius:10px;background:#fff;padding:3px 3px 5px;cursor:pointer;font:inherit;font-size:12.5px;line-height:1.25;color:var(--chu-2,#3F5646);display:flex;flex-direction:column;gap:3px}
 .mp-dai button[aria-current="true"]{border-color:var(--doi,#18A34A);color:var(--chu,#14261A);font-weight:700}
-.mp-dai svg{width:100%;height:auto;display:block;border-radius:6px}
+.mp-dai svg,.mp-dai img{width:100%;height:auto;display:block;border-radius:6px}
 .mp-ruong{display:flex;gap:12px;align-items:center;margin:10px 0;padding:0}
 .mp-ruong svg{width:150px;flex:none;height:auto;border-radius:10px;border:1px solid var(--vien,#C6E5CF)}
+.mp-ruong img{width:min(46%,260px);flex:none;height:auto;border-radius:10px;border:1px solid var(--vien,#C6E5CF)}
 .mp-ruong figcaption{display:flex;flex-direction:column;gap:4px;font-size:15px}
 .mp-ruong small{color:var(--chu-2,#3F5646);font-size:12.5px}
 @media (max-width:560px){.mp-khung{grid-template-columns:1fr}.mp-ruong svg{width:120px}}
+@media (prefers-reduced-motion:reduce){.mp-lop img.len,.mp-lop img.xuong{animation:none;-webkit-mask-image:none;mask-image:none}}
 @media print{.mp-khoi{display:none}}`;
   document.head.appendChild(st);
 

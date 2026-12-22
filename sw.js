@@ -1,11 +1,15 @@
 /* Bản Xanh AI – tăng phiên bản khi thay giao diện, tài nguyên hoặc mô hình. */
 const PREFIX='banxanhai:'+self.registration.scope+':';
-const CACHE=PREFIX+'v26-mo-phong';
+const CACHE=PREFIX+'v34-anh-5-cay';
 const ROOT=new URL('./',self.location.href);
 const core=['index.html','app.js','xa/cac_xa.js','cau_hinh.js','ban_do_core.js','cong_dong.js','cong_dong.css','thong_ke.js',
  'mua_vu.js','mo_phong.js','mua_vu.css','tien_ich.js','tien_ich.css','dieu_tri.json','mua_vu.json','ban_tin.json','ban_do.json'];
 const extras=['manifest.webmanifest','img/icon-64.png','img/icon-192.png','img/icon-512.png',
- 'img/icon-maskable-512.png','img/logo-ngang.png','img/canh-ban.jpg','fonts/fonts.css','vendor/tf.min.js',
+ 'img/icon-maskable-512.png','img/logo-ngang.png','img/canh-ban.jpg',
+ ...['lua_1','lua_2','lua_3','lua_4','lua_5','ngo_1','ngo_2','ngo_3a','ngo_3','ngo_4','ngo_5',
+  'mia_1','mia_1_goc','mia_2','mia_3','mia_4',
+  'cam_1','cam_2','cam_3','cam_4','cam_5','cam_6',
+  'chanh_1','chanh_2','chanh_3','chanh_4','chanh_5'].map(t=>`img/giai_doan/${t}.webp`),'fonts/fonts.css','vendor/tf.min.js',
  'vendor/html2pdf.bundle.min.js','model/model.json','model/group1-shard1of1.bin',
  ...['latin','latin-ext','vietnamese'].flatMap(s=>[400,600,800].map(w=>`fonts/be-vietnam-pro-${s}-${w}-normal.woff2`))];
 const pathFor=s=>new URL(s,ROOT).href;
