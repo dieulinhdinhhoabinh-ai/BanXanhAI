@@ -23,7 +23,7 @@ window.BXCacXa = Object.freeze({
     // Tệp dữ liệu riêng của xã. Xã mới đặt trong thư mục xa/<mã xã>/
     tep: { banDo: 'ban_do.json', muaVu: 'mua_vu.json', banTin: 'ban_tin.json' },
     // Link Google Apps Script của xã (kết thúc /exec). Để trống thì dùng tệp banDo ở trên.
-    banDoAPI: '',
+    banDoAPI: 'https://script.google.com/macros/s/AKfycbzkbn45ndZbrDdIKtuaShcfnnrOsuePxVDVya-tlslMhpLf_eL69yFA9c_Pg9m4dwQyrw/exec',
     // Số điện thoại nhận đăng ký dịch vụ của xã. Để trống thì hiện hướng dẫn liên hệ trực tiếp.
     lienHe: '',
     donViLienHe: 'Trường THCS Lạc Lương',
